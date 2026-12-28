@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { EXTRA_ENTRY_PAGES } from '@/lib/extra-pages';
+import { LONG_TAIL_ARTICLES } from '@/lib/articles-registry';
+
+const page = EXTRA_ENTRY_PAGES.find((p) => p.path === '/articles/')!;
+const categories = ['选购决策', '价格周期', '客户端生态', '线路与协议', '故障排查'] as const;
+
+const itemListJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '机场脉搏长尾实战指南目录',
+  numberOfItems: LONG_TAIL_ARTICLES.length,
+  itemListElement: LONG_TAIL_ARTICLES.map((a, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: a.title,
+    url: `https://jichangpulse.com/articles/${a.slug}/`,
+  })),
+};
+
+const faqs = [
+  {
+    question: '这些长尾指南和首页 24 个专题是什么关系？',
+    answer: '首页 24 个专题负责高频主意图与核心交互工具入口；这 16 篇长尾指南则专门拆解高频细分问题（如 VPN 与机场区别、订阅 403 报错、30 天与自然月重置、Soft Router 插件横比等），形成母专题到精准答案的清晰层级。',
+  },
+  {
+    question: '所有指南中的价格与客户端数据都来自真实核实记录吗？',
+    answer: '是的。套餐数据引用 79 家品牌 560 套餐 716 报价分支核实库（2026-12-27），客户端链接仅引用核验过的 28 款官方仓库/商店入口；未执行本站独立测速或实机安装的条目均如实标注“未实测”。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="CollectionPage"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '长尾实战指南' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(itemListJsonLd)} />
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">共收录 {LONG_TAIL_ARTICLES.length} 篇独立长尾指南</span>
+          <span class="badge">均含自动目录与逐字同步 FAQ</span>
+        </div>
+        <h1 class="page-h1">实战指南与长尾问题库：选购、账期、客户端、线路与故障深解</h1>
+        <p class="page-lead">
+          聚焦用户在实际选购、比价、配置客户端与排查故障时最常搜索的 16 个高意图具体问题，每篇文章均采用 Answer-First 直答结构，明确适用前提、数据边界与可执行检查清单。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-ARTICLES-HUB-01"
+        question="如何快速找到与你当前问题最匹配的长尾实战指南？"
+        conclusion="按当前所处阶段直达对应分组：准备下单先看“选购决策”与“价格周期”；安装配置或迁移客户端看“客户端生态”；理解专线与协议边界看“线路与协议”；遇到断连报错、403 或晚高峰丢包看“故障排查”。"
+        evidence="全站已建立 93 个规范页面（24 首页专题 + 15 核心独立页 + 28 客户端独立档案 + 16 篇长尾指南 + 6 篇新增客观品牌档案 + 4 个汇总/数据入口），零孤立页面。"
+      />
+
+      <section class="card-subtle" style="margin:18px 0 24px;padding:18px 20px;" aria-label="推荐阅读路径">
+        <h2 style="margin:0 0 10px;font-size:1.12rem;color:var(--jp-brand-dark);">按用户目标推荐的四条阅读路线</h2>
+        <div class="grid-2" style="gap:10px;font-size:0.9rem;">
+          <div><strong>路线一 · 新手第一次选机场</strong>：<a href="/articles/first-time-airport-checklist/">首次购买检查清单</a> → <a href="/articles/vpn-vs-airport/">VPN 与机场区别</a> → <a href="/articles/monthly-vs-annual-breakeven/">月付与年付回本</a></div>
+          <div><strong>路线二 · 控成本与算清真实账期</strong>：<a href="/articles/traffic-multiplier-explained/">流量倍率陷阱</a> → <a href="/articles/reset-day-30d-vs-calendar/">30 天与自然月重置</a> → <a href="/articles/backup-airport-strategy/">备用机场配置</a></div>
+          <div><strong>路线三 · 客户端安装与多平台迁移</strong>：<a href="/articles/clash-verge-rev-guide/">Clash Verge Rev</a> → <a href="/articles/sing-box-beginner-guide/">sing-box</a> → <a href="/articles/ios-proxy-clients-compare/">iOS 客户端横比</a> → <a href="/articles/openwrt-proxy-comparison/">OpenWrt 方案</a></div>
+          <div><strong>路线四 · 线路理解与故障止损</strong>：<a href="/articles/iepl-vs-iplc-vs-relay/">IEPL/IPLC/中转</a> → <a href="/articles/subscription-403-fix/">订阅 403 修复</a> → <a href="/articles/peak-hour-packet-loss-test/">晚高峰丢包排查</a> → <a href="/articles/airport-shutdown-warning-signs/">跑路预警信号</a></div>
+        </div>
+        <p style="margin:12px 0 0;font-size:0.86rem;color:var(--jp-text-muted);">
+          本库所有长尾指南均与首页 24 个专题、10,996 词库引擎及真实 V4.1.1 数据基线双向联动。若你希望按关键词快速检索，可前往 <a href="/search/">站内搜索与 8 大方向词库</a>；若只需查术语定义，请看 <a href="/glossary/">机场核心术语百科</a>。
+        </p>
+      </section>
+
+      <article class="article-body" data-main-content>
+        {categories.map((cat) => {
+          const list = LONG_TAIL_ARTICLES.filter((a) => a.category === cat);
+          return (
+            <section style="margin-bottom:28px;">
+              <h2>{cat}（{list.length} 篇）</h2>
+              <div class="grid-2" style="gap:14px;">
+                {list.map((art) => (
+                  <article class="card" style="padding:18px;">
+                    <span class="badge badge-verified" style="margin-bottom:8px;">{art.primaryKeyword}</span>
+                    <h3 style="margin:6px 0 8px;font-size:1.06rem;">
+                      <a href={`/articles/${art.slug}/`} style="text-decoration:none;">{art.title}</a>
+                    </h3>
+                    <p style="margin:0 0 10px;font-size:0.88rem;color:var(--jp-text-muted);">{art.description}</p>
+                    <a href={`/articles/${art.slug}/`} style="font-size:0.88rem;font-weight:700;">阅读完整指南 →</a>
+                  </article>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+
+        <h2>常见问题解答（FAQ）</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3 data-faq-question="true">{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</BaseLayout>

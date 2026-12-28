@@ -1,0 +1,140 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/troubleshoot/');
+---
+<BaseLayout
+  page={page}
+  schemaType="CollectionPage"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '测速与技术' }, { name: '机场故障排查' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">症状排障总索引 · T+S</span>
+          <span class="badge">保留全部 4 篇独立排障长文路径</span>
+        </div>
+        <h1 class="page-h1">机场故障排查总索引：按症状定位本地网络、客户端、账户与服务端异常</h1>
+        <p class="page-lead">
+          遇到断连或报错时，不要急着判定停运或盲目重买套餐。按下方四大常见症状直接进入专项排查文章，或立即打开<a href="/tools/diagnosis/">交互式故障自查决策树</a>逐问定位。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-TS-IDX-01"
+        question="机场突然不能用了，按什么顺序排查最不容易误判？"
+        conclusion="严格遵守四层排除顺序：① 先关代理测本地直连与系统时间（排除本机与 Wi-Fi 问题）；② 再查用户面板有效期、剩余流量与重置日（排除账户与额度耗尽）；③ 再核客户端内核版本与订阅格式（排除配置冲突）；④ 最后跨网络对照官网、面板、订阅与节点状态，单次不可达绝不直接判停运。"
+        evidence="对应本站 7 症状本地决策树（src/lib/diagnosis.ts V1.0.0）及全部 4 篇独立故障排查长文。"
+      />
+
+      <div class="callout callout-primary" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+        <div>
+          <p class="callout-title" style="margin:0 0 4px;">不确定属于哪一类故障？</p>
+          <p style="margin:0;font-size:0.92rem;">用交互式故障自查工具按步骤勾选观测现象，本地生成可能原因、已排除项与停止条件（不收集订阅链接或密码）。</p>
+        </div>
+        <a class="btn btn-primary" href="/tools/diagnosis/">启动交互式故障自查</a>
+      </div>
+
+      <article class="article-body" data-main-content>
+        <h2>一、四大核心故障症状独立长文入口</h2>
+        <div class="grid-2" style="margin:16px 0 26px;">
+          <article class="card">
+            <span class="badge badge-verified">症状 01 · P0</span>
+            <h3 style="margin:10px 0 8px;"><a href="/troubleshoot/all-timeout/">节点全部超时怎么办？</a></h3>
+            <p style="margin:0 0 10px;font-size:0.9rem;color:var(--jp-text-muted);">
+              延迟测试全超时或全部连不上时，按 7 步分支排查本地断网、系统时间误差、代理冲突、跨网对照与服务端异常。
+            </p>
+            <a href="/troubleshoot/all-timeout/">进入节点全部超时排查 →</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-verified">症状 02 · P0</span>
+            <h3 style="margin:10px 0 8px;"><a href="/troubleshoot/subscription/">订阅更新失败怎么办？</a></h3>
+            <p style="margin:0 0 10px;font-size:0.9rem;color:var(--jp-text-muted);">
+              区分 403/404、YAML/JSON 格式错配、旧内核不兼容、代理套娃超时与订阅域名切换，零密钥泄露恢复。
+            </p>
+            <a href="/troubleshoot/subscription/">进入订阅更新失败排查 →</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-verified">症状 03 · P1</span>
+            <h3 style="margin:10px 0 8px;"><a href="/troubleshoot/peak-hours/">晚高峰卡顿与测速对照</a></h3>
+            <p style="margin:0 0 10px;font-size:0.9rem;color:var(--jp-text-muted);">
+              白天快晚上卡？先排除家庭 Wi-Fi 干扰与本地宽带 QoS，再用白天/晚高峰同条件对照法定位跨境拥塞。
+            </p>
+            <a href="/troubleshoot/peak-hours/">进入晚高峰排查与对照 →</a>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-verified">症状 04 · P0</span>
+            <h3 style="margin:10px 0 8px;"><a href="/troubleshoot/quota/">流量用完了与提前耗尽</a></h3>
+            <p style="margin:0 0 10px;font-size:0.9rem;color:var(--jp-text-muted);">
+              核对 30 天刷新 vs 自然月 1 日重置、高倍率节点扣减、全局代理偷跑与提前续费重置边界。
+            </p>
+            <a href="/troubleshoot/quota/">进入流量耗尽排查 →</a>
+          </article>
+        </div>
+
+        <h2>二、症状速查与关联核验矩阵</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>观察到的现象</th>
+                <th>首要怀疑层</th>
+                <th>先执行的动作</th>
+                <th>推荐深度页面</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>全部节点延迟显示 Timeout</td>
+                <td>本地网络 / 系统时间 / 套餐过期</td>
+                <td>关代理测直连 → 换手机热点 → 核对时间</td>
+                <td><a href="/troubleshoot/all-timeout/">节点全部超时</a></td>
+              </tr>
+              <tr>
+                <td>官网打不开但节点仍能联网</td>
+                <td>官网域名本地受限或换新域</td>
+                <td>切勿判跑路，核对历史官方发布页</td>
+                <td><a href="/knowledge/status-check/">机场状态核查</a></td>
+              </tr>
+              <tr>
+                <td>点击更新订阅报错 403 / 解析失败</td>
+                <td>代理套娃 / 格式与内核不匹配</td>
+                <td>关闭代理直连重试，核对 Mihomo/sing-box 格式</td>
+                <td><a href="/troubleshoot/subscription/">订阅更新失败</a></td>
+              </tr>
+              <tr>
+                <td>白天正常、每晚 20:00 后缓冲掉速</td>
+                <td>晚高峰出口拥塞 / 局部节点过载</td>
+                <td>切次热门地区，连测 3 晚同条件记录</td>
+                <td><a href="/troubleshoot/peak-hours/">晚高峰测速</a></td>
+              </tr>
+              <tr>
+                <td>有剩余流量但无法联网</td>
+                <td>总有效期已满 / 并发 IP 限制</td>
+                <td>查面板到期时间，断开闲置设备并刷新订阅</td>
+                <td><a href="/troubleshoot/quota/">流量用完了</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-warn">
+          <p class="callout-title">排障安全与隐私底线</p>
+          <p style="margin:0;">
+            任何排查步骤均不需要你向陌生网站、群聊或本站提交真实订阅 URL、节点密钥、账户密码或 Cookie。如怀疑订阅泄露，请立即登录商家官方后台重置订阅令牌。
+          </p>
+        </div>
+      </article>
+
+      <DeepTopicSection slug="troubleshoot" />
+    </div>
+  </div>
+</BaseLayout>

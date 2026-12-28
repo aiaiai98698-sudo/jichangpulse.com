@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageByPath, SITE } from '@/lib/site';
+
+const page = getPageByPath('/contact/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '联系与纠错' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <span class="badge badge-verified">站长纠错联络通道</span>
+        <h1 class="page-h1">联系与纠错</h1>
+        <p class="page-lead">
+          欢迎提交套餐价格变动、条款更新、双值冲突核实线索（如 JC-030-P11）或客户端官方入口勘误。
+        </p>
+      </header>
+
+      <section class="card" style="margin-bottom:24px;">
+        <h2 style="margin:0 0 10px;font-size:1.2rem;color:var(--jp-primary);">唯一站长联系渠道</h2>
+        <p style="margin:0 0 12px;font-size:1.05rem;">
+          站长 Telegram：<strong><code>{SITE.contactTelegram}</code></strong>（
+          <a href={SITE.contactTelegramUrl} target="_blank" rel="noopener noreferrer">打开 Telegram 联系 ↗</a>）
+        </p>
+        <p style="margin:0;font-size:0.9rem;color:var(--jp-text-muted);">
+          仅用于机场脉搏（<code>{SITE.domain}</code>）网站内容纠错、资料补充与研究交流。
+        </p>
+      </section>
+
+      <article class="article-body" data-main-content>
+        <div class="callout callout-warn">
+          <p class="callout-title">重要边界声明：本站不冒充任何机场品牌客服</p>
+          <p style="margin:0;">
+            {SITE.contactTelegram} 仅为机场脉搏站长个人联络号，<strong>不是光速云或任何其他机场服务商的官方客服</strong>。本站无法查询你的机场订单、重置流量、处理退款或解封账号；此类售后问题请务必通过你所购买服务商的官方后台工单处理。
+          </p>
+        </div>
+
+        <h2>提交数据纠错时建议附带的信息</h2>
+        <ul>
+          <li><strong>涉及页面或实体编号</strong>：例如 <code>/brands/guangsuyun/</code>、<code>JC-001-P02</code> 或具体客户端名称；</li>
+          <li><strong>观察日期与时区</strong>：标明你看到该价格、条款或状态变化的具体日期；</li>
+          <li><strong>可公开核验的依据</strong>：例如官方发布说明链接、脱敏后的结算页标价文字（请自行打码去除订单号与邮箱）；</li>
+          <li><strong>具体修订建议</strong>：说明当前原文哪一处与最新事实不符。</li>
+        </ul>
+
+        <h2>安全红线：切勿向本站发送以下敏感信息</h2>
+        <ul>
+          <li>切勿发送你的机场订阅链接（Subscription URL）、节点分享链接或 YAML/JSON 配置文件；</li>
+          <li>切勿发送账户密码、Cookie、登录令牌、支付凭证原图或个人身份信息；</li>
+          <li>如果你因遭遇疑似异常或故障想咨询排查思路，请先使用浏览器本地运行的 <a href="/tools/diagnosis/">交互式故障自查工具</a> 与 <a href="/knowledge/status-check/">运营状态四层核验指南</a>。</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

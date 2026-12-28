@@ -1,0 +1,323 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import research from '@/data/public/monthly-eligibility-research.json';
+
+const page = getPageByPath('/research/monthly-eligibility/');
+const raw = research.cohorts.rawStructure;
+const active = research.cohorts.auditedActiveSale;
+const strict = research.cohorts.strictStandardRetail;
+
+const maxPeriodCount = Math.max(...research.periodBreakdown.map((p) => p.count));
+
+const faqs = [
+  {
+    question: '年付折算价格能按月买吗？为什么 55.38% 只是原始结构口径？',
+    answer: '不能自动认定可以按月买。在原始结构口径（544 个有报价分支套餐）中，130 个含年付套餐有 72 个未见同 ID 月付分支（55.38%）；剔除历史归档与定制展示后得到 513 个审核在售套餐，年付分母 125 个中有 67 个未见同 ID 月付分支（53.60%）。双口径对照可以排除历史旧报价对当前选购判断的干扰。',
+  },
+  {
+    question: '为什么会出现“品牌有月付，但具体套餐不能月付”的高比例错觉？',
+    answer: '复算发现：原始口径中 72 个仅年付无同档月付的套餐涉及 46 家品牌，其中高达 64 个套餐（88.89%）所属品牌的其他高价档存在月付报价（审核在售口径为 59/67 = 88.06%，涉及 45 家品牌）。因此绝不能因为品牌支持月付，就误以为其年付特价档也能按折算月均单月购买。',
+  },
+  {
+    question: '30 天和 31 天周期为什么没有直接算作自然月付？',
+    answer: '因为按天计费周期（30 天、31 天、90 天、92 天等）与自然月在续费日期、跨闰月天数和刷新周期上存在实质差别。本研究将所有按天周期独立建档统计，避免自动合并导致口径失真。',
+  },
+  {
+    question: 'JC-030-P11 为什么被冻结并排除在单位流量比价之外？',
+    answer: '因为原始资料对 JC-030-P11（458 元/次）同时记录了“卡片标注 650GB 总量”与“详情标注 1000GB”两种相互冲突的描述。在未向商家核实前，本站坚持保留双值冲突而不自行二选一，因此暂停对其计算确定性单位流量价格。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Dataset"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '原创研究' }, { name: '月付资格研究' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">第一项原创研究 · S+</span>
+          <span class="badge">复算日期：{research.recalculatedDate}</span>
+          <span class="badge">数据基线：{research.dataBaselineDate}</span>
+        </div>
+        <h1 class="page-h1">月均价能按月付吗？机场套餐实际付款周期研究</h1>
+        <p class="page-lead">
+          基于 79 家品牌、560 个独立套餐 ID 与 716 个报价分支的本地独立复算，回答两个消费核心问题：① 含年付套餐里有多大比例未见同套餐月付分支；② 这些套餐所属的品牌又有多少其实在其他档位提供月付。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-RES-M-01"
+        question="年付折算价格能按月买吗？本批 79 家品牌结构化数据的复算结果是什么？"
+        conclusion={`在原始结构口径（544 个有报价分支套餐）中，含年付分母为 ${raw.yearlyDenominator} 个，其中 ${raw.yearlyWithoutMonthlyCount} 个（${raw.yearlyWithoutMonthlyRatePercent}%）未发现同套餐 ID 月付分支；这 ${raw.brandVsPlan.yearlyOnlyPlansCount} 个套餐涉及 ${raw.brandVsPlan.distinctBrandsInvolved} 家品牌，其中 ${raw.brandVsPlan.plansWhoseBrandHasOtherMonthly} 个（${raw.brandVsPlan.brandHasOtherMonthlyRatePercent}%）所属品牌的其他套餐存在月付。剔除历史与定制展示后的审核在售口径中，年付无同档月付占比为 ${active.yearlyWithoutMonthlyCount}/${active.yearlyDenominator}（${active.yearlyWithoutMonthlyRatePercent}%），品牌他档有月付占比为 ${active.brandVsPlan.plansWhoseBrandHasOtherMonthly}/${active.brandVsPlan.yearlyOnlyPlansCount}（${active.brandVsPlan.brandHasOtherMonthlyRatePercent}%）。`}
+        evidence={research.scopeDisclaimer}
+      />
+
+      <!-- Key Metrics Strip -->
+      <div class="grid-4" style="margin:22px 0;">
+        <div class="card-subtle" style="padding:16px;">
+          <div class="stat-value">{raw.yearlyWithoutMonthlyRatePercent}%</div>
+          <div class="stat-label">原始口径：年付无同档月付（{raw.yearlyWithoutMonthlyCount}/{raw.yearlyDenominator}）</div>
+        </div>
+        <div class="card-subtle" style="padding:16px;">
+          <div class="stat-value">{raw.brandVsPlan.brandHasOtherMonthlyRatePercent}%</div>
+          <div class="stat-label">品牌他档有月付占比（{raw.brandVsPlan.plansWhoseBrandHasOtherMonthly}/{raw.brandVsPlan.yearlyOnlyPlansCount}）</div>
+        </div>
+        <div class="card-subtle" style="padding:16px;">
+          <div class="stat-value">{active.yearlyWithoutMonthlyRatePercent}%</div>
+          <div class="stat-label">在售口径：年付无同档月付（{active.yearlyWithoutMonthlyCount}/{active.yearlyDenominator}）</div>
+        </div>
+        <div class="card-subtle" style="padding:16px;">
+          <div class="stat-value">{research.totals.offersTotalBranches}</div>
+          <div class="stat-label">独立可解析报价分支（05B）</div>
+        </div>
+      </div>
+
+      <!-- Chart 1: Same-Plan Monthly Eligibility by Cohort -->
+      <figure class="card" style="margin:24px 0;">
+        <figcaption style="font-weight:700;color:var(--jp-brand-dark);margin-bottom:12px;">
+          图 1：同套餐月付资格分布 — 三口径下“含年付套餐中未见同 ID 月付”占比（单位：%）
+        </figcaption>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 720 210"
+          width="720"
+          height="210"
+          role="img"
+          aria-label="三统计口径下含年付套餐未见同ID月付分支占比柱状对比图"
+          style="width:100%;height:auto;display:block;"
+        >
+          <rect x="0" y="0" width="720" height="210" fill="#F0F2FF" rx="10" />
+          <text x="16" y="42" fill="#10203A" font-size="13" font-weight="700">原始结构口径（n={raw.yearlyDenominator}）</text>
+          <rect x="240" y="25" width="360" height="24" fill="#DCE1EC" rx="6" />
+          <rect x="240" y="25" width={Math.round(3.6 * raw.yearlyWithoutMonthlyRatePercent)} height="24" fill="#10144D" rx="6" />
+          <text x="610" y="42" fill="#10144D" font-size="13" font-weight="800">{raw.yearlyWithoutMonthlyRatePercent}% ({raw.yearlyWithoutMonthlyCount}/{raw.yearlyDenominator})</text>
+
+          <text x="16" y="102" fill="#10203A" font-size="13" font-weight="700">审核零售在售口径（n={active.yearlyDenominator}）</text>
+          <rect x="240" y="85" width="360" height="24" fill="#DCE1EC" rx="6" />
+          <rect x="240" y="85" width={Math.round(3.6 * active.yearlyWithoutMonthlyRatePercent)} height="24" fill="#173BEB" rx="6" />
+          <text x="610" y="102" fill="#173BEB" font-size="13" font-weight="800">{active.yearlyWithoutMonthlyRatePercent}% ({active.yearlyWithoutMonthlyCount}/{active.yearlyDenominator})</text>
+
+          <text x="16" y="162" fill="#10203A" font-size="13" font-weight="700">严格无条件零售（n={strict.yearlyDenominator}）</text>
+          <rect x="240" y="145" width="360" height="24" fill="#DCE1EC" rx="6" />
+          <rect x="240" y="145" width={Math.round(3.6 * strict.yearlyWithoutMonthlyRatePercent)} height="24" fill="#315CFF" rx="6" />
+          <text x="610" y="162" fill="#315CFF" font-size="13" font-weight="800">{strict.yearlyWithoutMonthlyRatePercent}% ({strict.yearlyWithoutMonthlyCount}/{strict.yearlyDenominator})</text>
+        </svg>
+        <p style="margin:10px 0 0;font-size:0.84rem;color:var(--jp-text-muted);">
+          数据来源：<code>scripts/research-recalculate.ts</code> 本地复算产出；关闭商业模块前后数值完全一致。
+        </p>
+      </figure>
+
+      <!-- Chart 2: Brand-level vs Plan-level Divergence -->
+      <figure class="card" style="margin:24px 0;">
+        <figcaption style="font-weight:700;color:var(--jp-brand-dark);margin-bottom:12px;">
+          图 2：品牌级与套餐级月付资格差异 — 仅年付套餐中“所属品牌他档支持月付”的占比
+        </figcaption>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 720 175"
+          width="720"
+          height="175"
+          role="img"
+          aria-label="品牌级与套餐级月付资格差异水平堆叠条形图：原始口径64/72为88.89%，在售口径59/67为88.06%"
+          style="width:100%;height:auto;display:block;"
+        >
+          <rect x="0" y="0" width="720" height="175" fill="#F0F2FF" rx="10" />
+          <text x="16" y="42" fill="#10203A" font-size="13" font-weight="700">原始结构（{raw.brandVsPlan.distinctBrandsInvolved}家品牌，n={raw.brandVsPlan.yearlyOnlyPlansCount}）</text>
+          <rect x="250" y="24" width="350" height="26" fill="#DCE1EC" rx="6" />
+          <rect x="250" y="24" width={Math.round(3.5 * raw.brandVsPlan.brandHasOtherMonthlyRatePercent)} height="26" fill="#173BEB" rx="6" />
+          <text x="608" y="42" fill="#10144D" font-size="13" font-weight="800">{raw.brandVsPlan.brandHasOtherMonthlyRatePercent}% ({raw.brandVsPlan.plansWhoseBrandHasOtherMonthly}/{raw.brandVsPlan.yearlyOnlyPlansCount})</text>
+
+          <text x="16" y="102" fill="#10203A" font-size="13" font-weight="700">审核在售（{active.brandVsPlan.distinctBrandsInvolved}家品牌，n={active.brandVsPlan.yearlyOnlyPlansCount}）</text>
+          <rect x="250" y="84" width="350" height="26" fill="#DCE1EC" rx="6" />
+          <rect x="250" y="84" width={Math.round(3.5 * active.brandVsPlan.brandHasOtherMonthlyRatePercent)} height="26" fill="#315CFF" rx="6" />
+          <text x="608" y="102" fill="#173BEB" font-size="13" font-weight="800">{active.brandVsPlan.brandHasOtherMonthlyRatePercent}% ({active.brandVsPlan.plansWhoseBrandHasOtherMonthly}/{active.brandVsPlan.yearlyOnlyPlansCount})</text>
+
+          <rect x="250" y="136" width="14" height="14" fill="#173BEB" rx="3" />
+          <text x="270" y="148" fill="#10203A" font-size="12">品牌他档有月付、但当前年付档未见月付</text>
+          <rect x="520" y="136" width="14" height="14" fill="#DCE1EC" rx="3" />
+          <text x="540" y="148" fill="#596477" font-size="12">品牌全线均无月付</text>
+        </svg>
+      </figure>
+
+      <article class="article-body" data-main-content>
+        <h2>一、三种统计口径完整对照表（含分母、品牌级差异与排除理由）</h2>
+        <p>
+          为了防止“历史归档报价”“客服询价型定制展示”或“附条件促销”扭曲结论，本站按三层递进口径分别输出分母、品牌级与套餐级差异及排除原因：
+        </p>
+      </article>
+    </div>
+
+    <div class="table-wrap" aria-label="三种统计口径完整对照表">
+      <table>
+        <thead>
+          <tr>
+            <th>统计口径</th>
+            <th>有效套餐</th>
+            <th>仅月付</th>
+            <th>仅年付</th>
+            <th>月年兼有</th>
+            <th>均无月/年</th>
+            <th>年付无月付占比</th>
+            <th>品牌他档有月付</th>
+            <th>排除/未知</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[raw, active, strict].map((c) => (
+            <tr>
+              <td><strong>{c.cohortName}</strong></td>
+              <td>{c.plansEvaluated}</td>
+              <td>{c.monthlyOnly}</td>
+              <td>{c.yearlyOnly}</td>
+              <td>{c.bothMonthlyAndYearly}</td>
+              <td>{c.neitherMonthlyNorYearly}</td>
+              <td><strong>{c.yearlyWithoutMonthlyRatePercent}%</strong>（{c.yearlyWithoutMonthlyCount}/{c.yearlyDenominator}）</td>
+              <td><strong>{c.brandVsPlan.brandHasOtherMonthlyRatePercent}%</strong>（{c.brandVsPlan.plansWhoseBrandHasOtherMonthly}/{c.brandVsPlan.yearlyOnlyPlansCount}，{c.brandVsPlan.distinctBrandsInvolved}家品牌）</td>
+              <td>排除 {c.excludedPlansCount}（未知 {c.unknownPlansCount}）</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose-container">
+      <article class="article-body" data-main-content>
+        <h3>排除理由明细（审核零售在售口径）</h3>
+        <ul>
+          {active.exclusionReasons.map((r) => (
+            <li><strong>{r.reason}</strong>：{r.count} 个套餐 ID。</li>
+          ))}
+        </ul>
+
+        <h2>二、报价周期分布：30 天与 31 天绝不混入自然月</h2>
+        <p>
+          在全部 716 条可解析报价分支中，除自然月（299 条）、一次性按次（131 条）、自然年（130 条）、季付（76 条）与半年付（54 条）之外，还存在 30 天（4 条）、90 天（3 条）、31 天（2 条）、92 天（2 条）、186 天（2 条）、372 天（2 条）、1 天（1 条）与 10 天（1 条）等按天周期，以及两年（4 条）和三年（5 条）超长周期。本研究严格禁止将 30 天或 31 天自动归入“月付”：
+        </p>
+
+        <!-- Chart 3: Period Distribution -->
+        <figure class="card" style="margin:20px 0;">
+          <figcaption style="font-weight:700;color:var(--jp-brand-dark);margin-bottom:12px;">
+            图 3：全部 716 条结构化报价分支的原始计费周期分布
+          </figcaption>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 720 340"
+            width="720"
+            height="340"
+            role="img"
+            aria-label="716条报价分支按计费周期分布水平条形图"
+            style="width:100%;height:auto;display:block;"
+          >
+            <rect x="0" y="0" width="720" height="340" fill="#F0F2FF" rx="10" />
+            {research.periodBreakdown.slice(0, 10).map((item, idx) => {
+              const y = 20 + idx * 31;
+              const barW = Math.max(6, Math.round((item.count / maxPeriodCount) * 440));
+              return (
+                <g>
+                  <text x="16" y={y + 16} fill="#10203A" font-size="12" font-weight="600">{item.period}（{item.category.slice(0, 4)}）</text>
+                  <rect x="175" y={y + 3} width={barW} height="18" fill={item.period === '年' ? '#10144D' : item.period === '月' ? '#173BEB' : '#5878F5'} rx="4" />
+                  <text x={184 + barW} y={y + 16} fill="#10203A" font-size="12" font-weight="700">{item.count}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </figure>
+
+        <h2>三、14 条双值冲突冻结与 JC-030-P11 重点案例</h2>
+        <p>
+          在 560 个唯一套餐 ID 中，有 16 个套餐没有生成结构化报价分支：其中包括 1 条补差价记录（<code>JC-017</code>）、1 条资格型免费记录（<code>JC-015</code>）以及 14 条双值冲突记录（在原始数据库第 10 区重复列示一次，原始结构行合计 574 条，去重后为 560 个唯一套餐 ID）。
+        </p>
+        <div class="callout callout-warn">
+          <p class="callout-title">重点冲突冻结案例：{research.keyConflictExample.entityId}</p>
+          <p style="margin:0 0 6px;">
+            价格原文为 <strong>{research.keyConflictExample.rawPrice}</strong>，但流量额度同时出现 <strong>{research.keyConflictExample.valuesRecorded.join(' 与 ')}</strong> 两种描述。
+          </p>
+          <p style="margin:0;font-size:0.9rem;">
+            处置规则：{research.keyConflictExample.handlingRule}
+          </p>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <h2 style="margin:0;">四、获准公开的脱敏样本对照表</h2>
+          <button type="button" id="me-export-csv" class="btn btn-outline" style="min-height:38px;padding:0 12px;font-size:0.86rem;">导出脱敏样本 CSV</button>
+        </div>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>样本编号</th>
+                <th>实体/匿名参考</th>
+                <th>结构分类</th>
+                <th>原始标价</th>
+                <th>月均折算</th>
+                <th>独立月付资格</th>
+                <th>流量与口径说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {research.sanitizedSamples.map((s) => (
+                <tr>
+                  <td><code>{s.sampleId}</code></td>
+                  <td>{s.entityRef}</td>
+                  <td>{s.category}</td>
+                  <td>{s.rawPrice}</td>
+                  <td>{s.amortizedMonthly}</td>
+                  <td>{s.monthlyEligible}</td>
+                  <td>{s.quotaNote}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>五、可复算方法、限制与关联应用</h2>
+        <p>
+          本地仓库执行 <code>npm run data:import &amp;&amp; npm run research:recalculate</code> 即可完整复算上述所有分母与比例；执行 <code>npm run promotion:independence</code> 可验证关闭推广后全部结果逐字节一致。本研究结论严格限定于本批资料结构（CNY {research.offerTagSummary.currencyBreakdown.CNY} 条、USD {research.offerTagSummary.currencyBreakdown.USD} 条），不能将“未见报价”写成“实际一定不支持”，也不推断整个市场比例。
+        </p>
+        <p>
+          延伸操作：直接到<a href="/compare/monthly/">月付机场筛选器</a>查看同套餐支持自然月付的在售方案，或进入<a href="/compare/billing/">月付与年付比较</a>、<a href="/tools/renewal/">套餐试算器</a>与<a href="/methodology/">评测方法</a>。
+        </p>
+
+        <h2>常见方法学问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="monthly-eligibility" />
+    </div>
+  </div>
+
+  <script id="me-samples-data" type="application/json" set:html={JSON.stringify(research.sanitizedSamples)} />
+  <script is:inline>
+    (function () {
+      const btn = document.getElementById('me-export-csv');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const rows = JSON.parse(document.getElementById('me-samples-data')?.textContent || '[]');
+        const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const header = ['sampleId', 'entityRef', 'category', 'rawPrice', 'amortizedMonthly', 'monthlyEligible', 'quotaNote'];
+        const lines = [header.join(',')];
+        for (const s of rows) {
+          lines.push([s.sampleId, s.entityRef, s.category, s.rawPrice, s.amortizedMonthly, s.monthlyEligible, s.quotaNote].map(csvCell).join(','));
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'jichangpulse-monthly-eligibility-samples.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+    })();
+  </script>
+</BaseLayout>

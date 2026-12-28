@@ -1,0 +1,150 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import brandsCatalog from '@/data/public/brands-catalog.json';
+
+const page = getPageByPath('/compare/devices/');
+const unlimitedClaimed = brandsCatalog.brands.filter((b) => b.deviceLimitCategory === 'unlimited_claimed');
+const limitedNumeric = brandsCatalog.brands.filter((b) => b.deviceLimitCategory === 'limited_numeric');
+const unknownLimit = brandsCatalog.brands.filter((b) => b.deviceLimitCategory === 'unknown');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '价格与选购' }, { name: '多设备机场' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">多端条款核查 · S</span>
+          <span class="badge badge-warn">未知限制绝不写成无限制</span>
+        </div>
+        <h1 class="page-h1">多设备机场怎么看限制？安装设备数、同时在线、公网 IP 与家庭条款拆解</h1>
+        <p class="page-lead">
+          手机、电脑、平板与软路由同时在线时，页面一句“不限设备”并不总等于“允许跨家庭多人共享”。本页依据 79 家品牌审核资料，拆分四类常见设备限制并严格隔离“未知”条目。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-DEV-01"
+        question="一个机场套餐到底能同时使用多少台设备？为什么不能只看“不限设备”四个字？"
+        conclusion="因为商家条款里至少包含四个彼此独立的限制维度：① 可安装客户端设备数；② 同一时刻在线连接数；③ 同时在线公网出口 IP 数量（最常触发风控）；④ 是否允许路由器局域网共享或跨家庭合租。未写明条款时必须按“未知”处理，绝不能默认推断为无限制。"
+        evidence={`在 79 家审核登记品牌中：资料标注不限设备 ${unlimitedClaimed.length} 家、明确写出数字上限 ${limitedNumeric.length} 家、原始资料未明确标注（归类为未知）${unknownLimit.length} 家。`}
+      />
+
+      <div class="grid-3" style="margin:20px 0 24px;">
+        <div class="card-subtle">
+          <div class="stat-value">{unlimitedClaimed.length}</div>
+          <div class="stat-label">资料标注不限设备（仍须核公网 IP 条款）</div>
+        </div>
+        <div class="card-subtle">
+          <div class="stat-value">{limitedNumeric.length}</div>
+          <div class="stat-label">明确标出设备 / IP 数字上限</div>
+        </div>
+        <div class="card-subtle">
+          <div class="stat-value">{unknownLimit.length}</div>
+          <div class="stat-label">未知（资料未说明，禁止写成无限制）</div>
+        </div>
+      </div>
+
+      <article class="article-body" data-main-content>
+        <h2>一、四类多设备限制概念对照表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>限制维度</th>
+                <th>技术判定方式</th>
+                <th>典型误解</th>
+                <th>下单前核实建议</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>可安装设备数</strong></td>
+                <td>仅限登录或导入订阅的终端数</td>
+                <td>以为装在 5 台设备就能同时在不同宽带联网</td>
+                <td>核对“安装数量”与“同时在线数量”是否分开限制</td>
+              </tr>
+              <tr>
+                <td><strong>同时在线数</strong></td>
+                <td>服务端并发会话或客户端心跳数</td>
+                <td>忽略闲置手机/平板在后台保活占用名额</td>
+                <td>多端切换前关闭闲置设备后台代理</td>
+              </tr>
+              <tr>
+                <td><strong>公网出口 IP 数</strong></td>
+                <td>按进入中转入口的源公网 IP 计数</td>
+                <td>把“不限设备”当成允许给亲友异地合租</td>
+                <td>家庭同一路由器下共享同一公网 IP 通常计 1 个，但蜂窝网+宽带会占 2 个</td>
+              </tr>
+              <tr>
+                <td><strong>家庭与路由器条款</strong></td>
+                <td>服务条款中的合理使用政策（AUP）</td>
+                <td>认为软路由代理全家下载不会触发限速</td>
+                <td>查阅服务条款，严防账号共享触发封禁</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、资料标注不限设备品牌摘录（商家声明，仍须核公网 IP 边界）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>编号与品牌</th>
+                <th>设备摘录原文（商家资料）</th>
+                <th>档案/价格入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {unlimitedClaimed.slice(0, 18).map((b) => (
+                <tr>
+                  <td><strong>{b.name}</strong> <small>({b.brandId})</small></td>
+                  <td>{b.deviceSummary}</td>
+                  <td>{b.profilePath ? <a href={b.profilePath}>完整档案</a> : <a href={`/prices/?q=${encodeURIComponent(b.brandId)}`}>查看套餐</a>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、明确标注设备或 IP 上限的代表品牌</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>编号与品牌</th>
+                <th>限制摘录原文</th>
+                <th>核验状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {limitedNumeric.slice(0, 15).map((b) => (
+                <tr>
+                  <td><strong>{b.name}</strong> <small>({b.brandId})</small></td>
+                  <td>{b.deviceSummary}</td>
+                  <td>{b.evidenceStatus}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-primary">
+          <p class="callout-title">多平台客户端与路由器配置延伸</p>
+          <p style="margin:0;">
+            如果你需要在 Windows、macOS、Android、iOS、Linux 或 OpenWrt 路由器上部署多端代理，请前往<a href="/knowledge/client-compatibility/">机场客户端 28 款官方矩阵</a>与<a href="/guides/">使用教程中心</a>核对对应内核与订阅格式。
+          </p>
+        </div>
+      </article>
+
+      <DeepTopicSection slug="devices" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,60 @@
+---
+// Original Blue Signal Wave Hero Graphic (purely brand visual, NOT a fake speed-test curve)
+---
+<div class="hero-visual-wrap" aria-hidden="true">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 460 280"
+    width="460"
+    height="280"
+    focusable="false"
+    style="width:100%;max-width:460px;height:auto;display:block;"
+  >
+    <defs>
+      <linearGradient id="jpWaveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#173BEB" stop-opacity="0.35" />
+        <stop offset="48%" stop-color="#315CFF" stop-opacity="0.95" />
+        <stop offset="100%" stop-color="#7EA2FF" stop-opacity="0.45" />
+      </linearGradient>
+      <linearGradient id="jpWaveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#315CFF" stop-opacity="0.22" />
+        <stop offset="55%" stop-color="#698BFF" stop-opacity="0.88" />
+        <stop offset="100%" stop-color="#D5FA23" stop-opacity="0.55" />
+      </linearGradient>
+      <radialGradient id="jpOrbGlow" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#EEFF8A" />
+        <stop offset="65%" stop-color="#D5FA23" />
+        <stop offset="100%" stop-color="#A6CC0D" />
+      </radialGradient>
+    </defs>
+
+    <!-- Subtle structural horizon grid lines (brand geometry, not chart axes) -->
+    <g stroke="#315CFF" stroke-opacity="0.16" stroke-width="1">
+      <line x1="20" y1="68" x2="440" y2="68" />
+      <line x1="20" y1="138" x2="440" y2="138" />
+      <line x1="20" y1="208" x2="440" y2="208" />
+    </g>
+
+    <!-- Back continuous blue signal ribbons -->
+    <g class="jp-wave-layer-b" fill="none" stroke-linecap="round">
+      <path d="M12 186 C78 134, 134 226, 206 164 C272 108, 336 196, 448 132" stroke="#173BEB" stroke-opacity="0.55" stroke-width="2.2" />
+      <path d="M12 204 C84 156, 146 238, 222 182 C288 130, 352 212, 448 154" stroke="#315CFF" stroke-opacity="0.42" stroke-width="1.8" />
+      <path d="M12 222 C92 182, 160 250, 238 202 C304 160, 368 228, 448 178" stroke="#6E8FFF" stroke-opacity="0.28" stroke-width="1.5" />
+    </g>
+
+    <!-- Primary undulating blue signal waves -->
+    <g class="jp-wave-layer-a" fill="none" stroke-linecap="round">
+      <path d="M12 162 C72 108, 128 204, 198 138 C264 76, 330 168, 448 98" stroke="url(#jpWaveGrad1)" stroke-width="3.6" />
+      <path d="M12 174 C76 122, 132 216, 202 152 C268 92, 334 182, 448 114" stroke="url(#jpWaveGrad2)" stroke-width="2.6" />
+      <path d="M12 148 C68 96, 124 190, 194 124 C260 62, 326 154, 448 84" stroke="#85A4FF" stroke-opacity="0.52" stroke-width="1.6" />
+    </g>
+
+    <!-- Lime signal sphere positioned above the crest -->
+    <g class="jp-signal-orb">
+      <circle cx="294" cy="76" r="28" fill="#D5FA23" fill-opacity="0.14" />
+      <circle cx="294" cy="76" r="18" fill="#D5FA23" fill-opacity="0.24" />
+      <circle cx="294" cy="76" r="11" fill="url(#jpOrbGlow)" />
+      <circle cx="294" cy="76" r="22" fill="none" stroke="#D5FA23" stroke-opacity="0.45" stroke-width="1.2" />
+    </g>
+  </svg>
+</div>

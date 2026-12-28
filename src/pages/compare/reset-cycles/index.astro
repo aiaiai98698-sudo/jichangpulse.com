@@ -1,0 +1,72 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import { EXTRA_ENTRY_PAGES } from '@/lib/extra-pages';
+import research from '@/data/public/monthly-eligibility-research.json';
+
+const page = EXTRA_ENTRY_PAGES.find((p) => p.path === '/compare/reset-cycles/')!;
+const periods = research.periodBreakdown;
+
+const faqs = [
+  { question: '716 条报价分支里一共出现过多少种不同的计费周期？', answer: `共解析出 ${periods.length} 类不同计费周期标签，除自然月、一次性按次、自然年、季付、半年付外，还包含 30 天、31 天、90 天、92 天、186 天、372 天、两年、三年等周期。` },
+  { question: '为什么 30 天或 31 天周期不能和自然月付混在一起统计？', answer: '按天滚动周期与自然月在跨闰月天数、全年续费次数与账单对齐方式上不同；例如一年按 30 天计费接近 12.17 个周期，混同会导致年化成本与月付资格判断失真。' },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Dataset"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场价格', href: '/prices/' }, { name: '计费与重置周期' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">全周期结构统计 · S</span>
+          <span class="badge">数据基线：{research.dataBaselineDate}</span>
+        </div>
+        <h1 class="page-h1">机场计费与重置周期全量对照：自然月、30天、31天、长周期与按次包</h1>
+        <p class="page-lead">
+          完整公开 79 家品牌 716 条可解析报价分支的全部计费周期分布，严格分离自然月周期、按天滚动周期、多月长周期与一次性按次总量包。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-CYC-01"
+        question="选购机场时除了看“月付/年付”，还有哪些隐藏周期容易让人算错账期？"
+        conclusion="最容易被忽略的是 30 天/31 天/90 天/92 天/186 天/372 天等按天计费周期，以及两年付、三年付超长锁定期。本站统计与筛选全部保留原始周期标签，绝不自动把按天周期合并为自然月。"
+        evidence="数据源：scripts/research-recalculate.ts 复算产物（716 条可解析报价分支）。"
+      />
+
+      <div class="table-wrap" style="margin:20px 0;">
+        <table>
+          <thead><tr><th>原始周期标签</th><th>报价分支数</th><th>周期归类</th><th>统计处理纪律</th></tr></thead>
+          <tbody>
+            {periods.map((p) => (
+              <tr>
+                <td><strong>{p.period}</strong></td>
+                <td>{p.count}</td>
+                <td>{p.category}</td>
+                <td>{p.category.includes('按天') ? '独立建档，不自动等同自然月' : '按原周期独立核算'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <DeepTopicSection slug="reset-cycles" />
+
+      <article class="article-body" data-main-content>
+        <h2>常见问题解答（FAQ）</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3 data-faq-question="true">{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</BaseLayout>

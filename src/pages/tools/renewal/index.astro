@@ -1,0 +1,510 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageByPath } from '@/lib/site';
+import presetsData from '@/data/public/renewal-presets.json';
+
+const page = getPageByPath('/tools/renewal/');
+const presetsPayload = JSON.stringify(presetsData.presets);
+---
+<BaseLayout
+  page={page}
+  schemaType="SoftwareApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '续费与倍率试算器' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">最小货币单位（分）精确计算</span>
+          <span class="badge">不同币种禁止直接混比</span>
+          <span class="badge badge-warn">推广独立性：关闭商业模块结果不变</span>
+        </div>
+        <h1 class="page-h1">机场续费试算与一次性总量倍率计算器</h1>
+        <p class="page-lead">
+          核清“实际一次应付首付”“折算月均”“是否可独立月付”“向上取整回本月份”与“未使用期限比例成本”；一次性总量包单独计算倍率，防止对面板已计费流量重复乘倍率。
+        </p>
+      </header>
+
+      <!-- Quick Presets -->
+      <section class="card-subtle" aria-label="已审核套餐快捷带入" style="margin-bottom:24px;">
+        <h2 style="margin:0 0 10px;font-size:1.05rem;color:var(--jp-primary);">快捷带入已审核样本（可一键填充后自由修改）</h2>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          {presetsData.presets.map((p) => (
+            <button
+              type="button"
+              id={`preset-${p.presetId}`}
+              class="btn btn-outline jp-preset-btn"
+              data-preset-id={p.presetId}
+              style="justify-content:flex-start;text-align:left;min-height:44px;font-size:0.9rem;font-weight:600;padding:8px 14px;"
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <!-- Panel A: Recurring Renewal Calculator -->
+      <section class="card" aria-labelledby="recurring-calc-heading" id="recurring-calc" style="margin-bottom:28px;">
+        <h2 id="recurring-calc-heading" style="margin:0 0 14px;font-size:1.25rem;color:var(--jp-primary);">
+          模块一：周期套餐续费试算（月付 / 季付 / 半年 / 年付 / 按天）
+        </h2>
+
+        <form id="renewal-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="rf-currency">币种</label>
+              <select id="rf-currency" name="currency">
+                <option value="CNY">人民币（CNY ¥）</option>
+                <option value="USD">美元（USD $）</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rf-upfront">实际一次应付首付金额</label>
+              <input id="rf-upfront" name="upfrontAmount" type="number" step="0.01" value="99" required />
+              <span class="field-hint">填写结算页实付总额（例如年付 99 元）</span>
+            </div>
+
+            <div class="field">
+              <label for="rf-cycle">购买账期</label>
+              <select id="rf-cycle" name="cycle">
+                <option value="annual" selected>年付（12 个月）</option>
+                <option value="monthly">月付（1 个月）</option>
+                <option value="quarterly">季付（3 个月）</option>
+                <option value="semiannual">半年付（6 个月）</option>
+                <option value="biennial">两年付（24 个月）</option>
+                <option value="triennial">三年付（36 个月）</option>
+                <option value="days_30">30 天周期（独立按天，不等同自然月）</option>
+                <option value="days_31">31 天周期（独立按天，不等同自然月）</option>
+                <option value="custom_months">自定义月数</option>
+              </select>
+            </div>
+
+            <div class="field" id="rf-custom-wrap" hidden>
+              <label for="rf-custom-months">自定义周期月数</label>
+              <input id="rf-custom-months" name="customMonths" type="number" step="1" min="1" max="120" value="12" />
+            </div>
+
+            <div class="field">
+              <label for="rf-monthly-eligible">该套餐是否支持独立月付？</label>
+              <select id="rf-monthly-eligible" name="monthlyEligible">
+                <option value="no" selected>否（不能单独月付，仅按所选长周期付）</option>
+                <option value="yes">是（同套餐支持独立月付）</option>
+                <option value="unknown">未核实（暂不确定）</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rf-comp-currency">可比月付价币种</label>
+              <select id="rf-comp-currency" name="comparableMonthlyCurrency">
+                <option value="CNY">人民币（CNY ¥）</option>
+                <option value="USD">美元（USD $）</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="rf-comp-price">同套餐真实可比月付价（选填）</label>
+              <input id="rf-comp-price" name="comparableMonthlyPrice" type="number" step="0.01" placeholder="无真实月付请留空" />
+              <span class="field-hint">仅有真实可比月付价时才计算向上取整回本月份</span>
+            </div>
+
+            <div class="field">
+              <label for="rf-expected-months">预计实际使用时长（月，选填）</label>
+              <input id="rf-expected-months" name="expectedUseMonths" type="number" step="1" min="1" max="120" value="12" />
+            </div>
+
+            <div class="field">
+              <label for="rf-used-months">已使用时长（月，选填，估算未使用成本）</label>
+              <input id="rf-used-months" name="usedMonths" type="number" step="0.5" min="0" max="120" value="3" />
+            </div>
+
+            <div class="field">
+              <label for="rf-reset-rule">流量重置规则（选填）</label>
+              <input id="rf-reset-rule" name="resetRule" type="text" value="购买日起每 30 天自动刷新（非自然月 1 日）" />
+            </div>
+
+            <div class="field">
+              <label for="rf-carryover-rule">结转与优惠条件（选填）</label>
+              <input id="rf-carryover-rule" name="carryoverRule" type="text" value="未标注结转；特殊套餐不支持打折" />
+            </div>
+
+            <div class="field">
+              <label for="rf-promo-valid">当前填写价格所用优惠是否有效？</label>
+              <select id="rf-promo-valid" name="promoValid">
+                <option value="true" selected>常规原价或当前有效优惠</option>
+                <option value="false">所参考优惠已过期/失效</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">重新计算周期方案</button>
+          </div>
+        </form>
+
+        <div id="renewal-output" aria-live="polite" style="margin-top:20px;">
+          <div class="grid-2" style="gap:12px;">
+            <div class="card-subtle">
+              <div class="stat-label">实际一次应付首付</div>
+              <div class="stat-value" id="out-upfront">¥99.00</div>
+            </div>
+            <div class="card-subtle">
+              <div class="stat-label">折算月均成本（总价 ÷ 月数）</div>
+              <div class="stat-value" id="out-amortized">¥8.25 / 月</div>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <tbody>
+                <tr><th>独立月付资格</th><td id="out-eligible">不可单独月付（需按所选长周期一次支付）</td></tr>
+                <tr><th>预计月付总支出</th><td id="out-monthly-spend">—（缺少真实可比月付价或预计使用月数）</td></tr>
+                <tr><th>长周期与月付差额</th><td id="out-diff">—（需填写同套餐真实月付价与预计使用月数）</td></tr>
+                <tr><th>理论回本时间（向上取整）</th><td id="out-breakeven">不适用（该套餐不支持独立月付，请勿用折算月均反推回本）</td></tr>
+                <tr><th>尚未使用期限比例成本</th><td id="out-unused">¥74.25（仅比例沉没敞口估算，绝非商家退款金额）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="out-messages"></div>
+        </div>
+      </section>
+
+      <!-- Panel B: One-Time Traffic Pack & Multiplier Calculator -->
+      <section class="card" aria-labelledby="onetime-calc-heading" id="onetime-calc" style="margin-bottom:28px;">
+        <h2 id="onetime-calc-heading" style="margin:0 0 14px;font-size:1.25rem;color:var(--jp-primary);">
+          模块二：一次性总量包与流量倍率核算（独立防重算）
+        </h2>
+        <p style="margin:0 0 14px;font-size:0.93rem;color:var(--jp-text-muted);">
+          一次性总量包（例如 JC-001-P01：147 元/次，共 247 GB）按总量扣减、不按月刷新，不可误写为“247 GB/月”。实际传输量乘以节点倍率等于计费流量；若你填写的是用户面板里已经扣减后的“已计费流量”，勾选下方开关即可避免重复乘倍率。
+        </p>
+
+        <form id="onetime-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ot-currency">币种</label>
+              <select id="ot-currency">
+                <option value="CNY" selected>人民币（CNY ¥）</option>
+                <option value="USD">美元（USD $）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ot-upfront">一次性首付金额</label>
+              <input id="ot-upfront" type="number" step="0.01" value="147" />
+            </div>
+            <div class="field">
+              <label for="ot-total">一次性总流量额度（GB）</label>
+              <input id="ot-total" type="number" step="0.1" value="247" />
+            </div>
+            <div class="field">
+              <label for="ot-usage">本次使用流量数值（GB）</label>
+              <input id="ot-usage" type="number" step="0.1" value="10" />
+            </div>
+            <div class="field">
+              <label for="ot-mult">节点计费倍率（如 1、1.5、2）</label>
+              <input id="ot-mult" type="number" step="0.1" value="2" />
+            </div>
+            <div class="field" style="justify-content:center;">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:22px;">
+                <input id="ot-already-billed" type="checkbox" style="width:20px;height:20px;min-height:20px;" />
+                <span>该数值已是“面板已计费流量”（禁止重复乘倍率）</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="submit" class="btn btn-primary">计算总量包扣减与单价</button>
+          </div>
+        </form>
+
+        <div id="onetime-output" aria-live="polite" style="margin-top:18px;">
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th>一次性总额度</th><td id="ot-out-total">共 247 GB（一次性总量，非每月额度）</td></tr>
+                <tr><th>本次计费流量</th><td id="ot-out-billed">20 GB（10 GB 实际传输 × 2x 倍率）</td></tr>
+                <tr><th>扣减后剩余总量</th><td id="ot-out-remain">227 GB</td></tr>
+                <tr><th>按一次性总量摊算单价</th><td id="ot-out-unit">¥0.60 / GB（不含高倍率折损）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="ot-out-messages"></div>
+        </div>
+      </section>
+
+      <section class="article-body" data-main-content>
+        <h2>口径说明与已知限制</h2>
+        <ul>
+          <li><strong>金额精度</strong>：所有金额均转换为最小货币单位（分 / cent）整数运算，仅在展示时四舍五入至两位小数，避免浮点数累加误差。</li>
+          <li><strong>跨币种禁止混比</strong>：CNY 与 USD 之间若汇率动态波动，直接加减会产生失真，因此系统在币种不一致时拒绝输出差额与回本周期。</li>
+          <li><strong>双值冲突套餐</strong>：如 <code>JC-030-P11</code>（650GB 与 1000GB 双值并存）在未向商家核实前冻结，不提供预设单价带入。</li>
+          <li><strong>比例未使用成本 ≠ 退款</strong>：按剩余时间比例估算的金额仅用于衡量提前停用或服务异常时的资金敞口，不代表商家会执行比例退款。</li>
+        </ul>
+        <h2>三个典型试算示例（直接对照理解公式）</h2>
+        <p>
+          <strong>示例一：99 元/年但无同档月付（光速云 JC-001-P02）。</strong>实际一次应付 99.00 元，折算月均 8.25 元/月，但因为同 ID 不存在可比较的独立月付分支，<strong>无法计算同档回本月份</strong>，只能把它当作“前期敞口 99 元、平均每月 8.25 元”的年付档看待。
+        </p>
+        <p>
+          <strong>示例二：同额度可月付 vs 年付（灵猫网络 JC-020 150 GB 档）。</strong>月付 25 元 × 12 = 300 元，年付 195 元（折合 16.25 元/月），年付节省 105 元，向上取整在第 <strong>8 个月</strong>回本；详见 <a href="/brands/civetnet/">灵猫网络事实档案</a> 与 <a href="/articles/monthly-vs-annual-breakeven/">月付与年付回本计算详解</a>。
+        </p>
+        <p>
+          <strong>示例三：一次性总量包与 2× 倍率防重算。</strong>如果实际传输 10 GB 且节点为 2× 倍率，计费量 = 10 × 2 = <strong>20 GB</strong>；如果输入的是商家面板已经扣减过的 20 GB，勾选“已计费数据”后结果仍为 <strong>20 GB</strong>，不会错误变成 40 GB。
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script id="jp-presets-data" type="application/json" set:html={presetsPayload} />
+  <script is:inline>
+    (function () {
+      const presets = JSON.parse(document.getElementById('jp-presets-data')?.textContent || '[]');
+
+      function fmtCents(cents, currency) {
+        const sym = currency === 'USD' ? '$' : '¥';
+        const sign = cents < 0 ? '-' : '';
+        const abs = Math.abs(cents);
+        return `${sign}${sym}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      const cycleEl = document.getElementById('rf-cycle');
+      const customWrap = document.getElementById('rf-custom-wrap');
+      cycleEl.addEventListener('change', () => {
+        customWrap.hidden = cycleEl.value !== 'custom_months';
+        runRenewalCalc();
+      });
+
+      function runRenewalCalc() {
+        const currency = document.getElementById('rf-currency').value;
+        const upfrontRaw = document.getElementById('rf-upfront').value;
+        const upfront = upfrontRaw === '' ? NaN : Number(upfrontRaw);
+        const cycle = cycleEl.value;
+        const customMonths = Number(document.getElementById('rf-custom-months').value);
+        const eligible = document.getElementById('rf-monthly-eligible').value;
+        const compCurrency = document.getElementById('rf-comp-currency').value;
+        const compRaw = document.getElementById('rf-comp-price').value;
+        const compPrice = compRaw === '' ? null : Number(compRaw);
+        const expRaw = document.getElementById('rf-expected-months').value;
+        const expMonths = expRaw === '' ? null : Number(expRaw);
+        const usedRaw = document.getElementById('rf-used-months').value;
+        const usedMonths = usedRaw === '' ? null : Number(usedRaw);
+        const resetRule = document.getElementById('rf-reset-rule').value.trim();
+        const carryoverRule = document.getElementById('rf-carryover-rule').value.trim();
+        const promoValid = document.getElementById('rf-promo-valid').value === 'true';
+
+        const errors = [];
+        const warnings = [];
+        const notes = [];
+
+        if (!Number.isFinite(upfront) || upfront < 0 || upfront > 1000000) {
+          errors.push('实际首付金额须为 0 至 1,000,000 之间的有效数字。');
+        } else if (upfront === 0) {
+          warnings.push('首付金额为 0：免费或零元展示不能推断为常规续费价。');
+        }
+        if (!promoValid) {
+          warnings.push('所参考优惠已失效：请改用当前结算页有效原价重新试算。');
+        }
+        if (compPrice !== null && compCurrency !== currency) {
+          errors.push(`不同币种（${currency} 与 ${compCurrency}）禁止直接比较。`);
+        }
+        if (compPrice !== null && (!Number.isFinite(compPrice) || compPrice <= 0)) {
+          errors.push('真实可比月付价格必须大于 0（无真实月付请留空）。');
+        }
+        if (expMonths !== null && (!Number.isFinite(expMonths) || expMonths <= 0 || expMonths > 120)) {
+          errors.push('预计使用时长须在 1 至 120 个月之间。');
+        }
+        if (usedMonths !== null && (!Number.isFinite(usedMonths) || usedMonths < 0)) {
+          errors.push('已使用时长不能为负数。');
+        }
+
+        const monthMap = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12, biennial: 24, triennial: 36 };
+        let months = monthMap[cycle] ?? null;
+        if (cycle === 'custom_months') {
+          if (!Number.isFinite(customMonths) || customMonths <= 0) {
+            errors.push('自定义月数必须大于 0。');
+          } else {
+            months = customMonths;
+          }
+        }
+        if (cycle === 'days_30' || cycle === 'days_31') {
+          notes.push(`${cycle === 'days_30' ? '30天' : '31天'}按天周期独立核算，不自动等同自然月。`);
+        }
+
+        const msgBox = document.getElementById('out-messages');
+        if (errors.length > 0) {
+          document.getElementById('out-upfront').textContent = '—';
+          document.getElementById('out-amortized').textContent = '—';
+          document.getElementById('out-eligible').textContent = '输入校验未通过';
+          document.getElementById('out-monthly-spend').textContent = '—';
+          document.getElementById('out-diff').textContent = '—';
+          document.getElementById('out-breakeven').textContent = '—';
+          document.getElementById('out-unused').textContent = '—';
+          msgBox.innerHTML = `<div class="callout callout-warn" style="margin-top:12px;"><strong>校验错误：</strong><ul>${errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+          return;
+        }
+
+        const upfrontCents = Math.round(upfront * 100);
+        document.getElementById('out-upfront').textContent = fmtCents(upfrontCents, currency);
+
+        if (months !== null) {
+          const amort = Math.round(upfrontCents / months);
+          document.getElementById('out-amortized').textContent = `${fmtCents(amort, currency)} / 月`;
+          if (months > 1 && eligible === 'no') {
+            notes.push(`折算月均 ${fmtCents(amort, currency)} 仅为按 ${months} 个月摊算，不支持以该价格单月购买，首次应付为 ${fmtCents(upfrontCents, currency)}。`);
+          }
+        } else {
+          document.getElementById('out-amortized').textContent = '—（按天周期不折算自然月）';
+        }
+
+        document.getElementById('out-eligible').textContent =
+          eligible === 'yes'
+            ? '支持独立月付'
+            : eligible === 'no'
+            ? '不可单独月付（需按所选长周期一次支付）'
+            : '未核实（待查商家结算页）';
+
+        let spendText = '—（缺少真实可比月付价或预计使用月数）';
+        let diffText = '—（需填写同套餐真实月付价与预计使用月数）';
+        let beText =
+          eligible === 'no'
+            ? '不适用（该套餐不支持独立月付，请勿用折算月均反推回本）'
+            : '不适用（未填写真实可比月付价格）';
+
+        if (compPrice !== null && compPrice > 0) {
+          const compCents = Math.round(compPrice * 100);
+          const be = Math.ceil(upfrontCents / compCents);
+          beText =
+            eligible === 'no'
+              ? `约第 ${be} 个月（跨档参考：该档不可月付，请确认对标档条件一致）`
+              : `第 ${be} 个月（向上取整，前提：相同套餐条件与有效在售价格）`;
+          if (expMonths !== null && expMonths > 0) {
+            const spendCents = Math.round(compCents * expMonths);
+            spendText = fmtCents(spendCents, currency);
+            const diff = upfrontCents - spendCents;
+            diffText =
+              diff === 0
+                ? `${fmtCents(0, currency)}（持平）`
+                : diff < 0
+                ? `长周期少付 ${fmtCents(Math.abs(diff), currency)}（前提：按预计时长用满）`
+                : `长周期多付 ${fmtCents(diff, currency)}（按预计时长看月付敞口更低）`;
+          }
+        }
+
+        document.getElementById('out-monthly-spend').textContent = spendText;
+        document.getElementById('out-diff').textContent = diffText;
+        document.getElementById('out-breakeven').textContent = beText;
+
+        if (months !== null && usedMonths !== null) {
+          const remainRatio = usedMonths >= months ? 0 : (months - usedMonths) / months;
+          const unusedCents = Math.round(upfrontCents * remainRatio);
+          document.getElementById('out-unused').textContent = `${fmtCents(unusedCents, currency)}（比例未使用敞口估算，绝非商家可退金额）`;
+        } else {
+          document.getElementById('out-unused').textContent = '—（填写周期月数与已使用时间后估算）';
+        }
+
+        if (!resetRule) notes.push('未填写重置规则：需区分购买日起每 30 天与自然月 1 日。');
+        if (!carryoverRule) notes.push('未填写结转与提前续费规则：无条款前不得假设自动结转或提前续费立即重置。');
+
+        const allNotes = warnings.concat(notes);
+        msgBox.innerHTML = allNotes.length
+          ? `<div class="callout ${warnings.length ? 'callout-warn' : 'callout-primary'}" style="margin-top:12px;"><strong>口径提醒与限制：</strong><ul style="margin:6px 0 0;padding-left:1.3em;">${allNotes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`
+          : '';
+      }
+
+      function runOnetimeCalc() {
+        const currency = document.getElementById('ot-currency').value;
+        const upfront = Number(document.getElementById('ot-upfront').value);
+        const total = Number(document.getElementById('ot-total').value);
+        const usage = Number(document.getElementById('ot-usage').value);
+        const mult = Number(document.getElementById('ot-mult').value);
+        const alreadyBilled = document.getElementById('ot-already-billed').checked;
+        const msgBox = document.getElementById('ot-out-messages');
+
+        const errors = [];
+        const warnings = [];
+        if (!Number.isFinite(upfront) || upfront < 0) errors.push('一次性首付金额不能为负。');
+        if (!Number.isFinite(total) || total <= 0) errors.push('一次性总流量必须大于 0 GB。');
+        if (!Number.isFinite(usage) || usage < 0) errors.push('使用流量不能为负。');
+        if (!Number.isFinite(mult) || mult <= 0 || mult > 100) errors.push('节点倍率须大于 0 且不超过 100。');
+
+        if (errors.length) {
+          msgBox.innerHTML = `<div class="callout callout-warn"><strong>校验错误：</strong>${errors.map(esc).join('；')}</div>`;
+          return;
+        }
+
+        const billed = alreadyBilled
+          ? Math.round(usage * 100) / 100
+          : Math.round(usage * mult * 100) / 100;
+        const remain = Math.round(Math.max(0, total - billed) * 100) / 100;
+        const unitCents = Math.round((Math.round(upfront * 100)) / total);
+
+        document.getElementById('ot-out-total').textContent = `共 ${total} GB（一次性总量，非每月额度）`;
+        document.getElementById('ot-out-billed').textContent = alreadyBilled
+          ? `${billed} GB（已勾选面板已计费，未重复乘 ${mult}x 倍率）`
+          : `${billed} GB（${usage} GB 实际传输 × ${mult}x 倍率）`;
+        document.getElementById('ot-out-remain').textContent = `${remain} GB`;
+        document.getElementById('ot-out-unit').textContent = `${fmtCents(unitCents, currency)} / GB（按 1x 总量摊算）`;
+
+        if (alreadyBilled && mult !== 1) {
+          warnings.push(`已启用防重算保护：输入值按面板已计费流量处理，未再次乘以 ${mult}x。`);
+        }
+        if (billed > total) {
+          warnings.push('本次计费流量已超过总流量池上限。');
+        }
+        msgBox.innerHTML = warnings.length
+          ? `<div class="callout callout-warn" style="margin-top:10px;">${warnings.map(esc).join('<br>')}</div>`
+          : '';
+      }
+
+      document.getElementById('renewal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runRenewalCalc();
+      });
+      document.getElementById('renewal-form').addEventListener('input', runRenewalCalc);
+
+      document.getElementById('onetime-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runOnetimeCalc();
+      });
+      document.getElementById('onetime-form').addEventListener('input', runOnetimeCalc);
+
+      document.querySelectorAll('.jp-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-preset-id');
+          const p = presets.find((x) => x.presetId === id);
+          if (!p) return;
+          if (p.mode === 'recurring') {
+            document.getElementById('rf-currency').value = p.currency;
+            document.getElementById('rf-comp-currency').value = p.currency;
+            document.getElementById('rf-upfront').value = String(p.upfrontAmount);
+            document.getElementById('rf-cycle').value = p.cycle;
+            customWrap.hidden = p.cycle !== 'custom_months';
+            document.getElementById('rf-monthly-eligible').value = p.monthlyEligible;
+            document.getElementById('rf-comp-price').value = p.comparableMonthlyPrice ?? '';
+            document.getElementById('rf-expected-months').value = p.expectedUseMonths ?? '';
+            document.getElementById('rf-used-months').value = p.usedMonths ?? '';
+            document.getElementById('rf-reset-rule').value = p.resetRule ?? '';
+            document.getElementById('rf-carryover-rule').value = p.carryoverRule ?? '';
+            document.getElementById('rf-promo-valid').value = 'true';
+            runRenewalCalc();
+            document.getElementById('recurring-calc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            document.getElementById('ot-currency').value = p.currency;
+            document.getElementById('ot-upfront').value = String(p.upfrontAmount);
+            document.getElementById('ot-total').value = String(p.totalQuotaGB);
+            document.getElementById('ot-usage').value = String(p.inputTrafficGB ?? 10);
+            document.getElementById('ot-mult').value = String(p.multiplier ?? 1);
+            document.getElementById('ot-already-billed').checked = Boolean(p.isAlreadyBilled);
+            runOnetimeCalc();
+            document.getElementById('onetime-calc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      runRenewalCalc();
+      runOnetimeCalc();
+    })();
+  </script>
+</BaseLayout>

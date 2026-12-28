@@ -1,0 +1,44 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { SITE, UTILITY_NAV, getBuildTarget } from '@/lib/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const isPreview = getBuildTarget() === 'preview';
+---
+{isPreview && (
+  <div class="preview-banner" data-pagefind-ignore="all" role="status">
+    <div class="container">
+      私有预览构建（127.0.0.1 本地预览模式｜已强制启用 <code>noindex, nofollow</code>｜非正式上线版本）
+    </div>
+  </div>
+)}
+<header class="site-header" data-pagefind-ignore="all">
+  <div class="container header-inner">
+    <a class="brand-link" href="/" aria-label="返回机场脉搏首页">
+      <BrandLogo size={38} variant="light" />
+      <span class="brand-title-wrap">
+        <span class="brand-name">{SITE.nameZh}</span>
+        <span class="brand-en">{SITE.nameEn} · {SITE.domain}</span>
+      </span>
+    </a>
+
+    <nav class="utility-bar" aria-label="顶部功能入口">
+      {UTILITY_NAV.map((item) => {
+        const isCurrent = currentPath === item.matchPath;
+        return (
+          <a
+            href={item.href}
+            class:list={['utility-pill', { 'is-primary': item.key === 'airports' && !isCurrent }]}
+            aria-current={isCurrent ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>

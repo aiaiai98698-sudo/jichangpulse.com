@@ -1,0 +1,110 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import { EXTRA_ENTRY_PAGES } from '@/lib/extra-pages';
+import plansCatalog from '@/data/public/plans-catalog.json';
+import research from '@/data/public/monthly-eligibility-research.json';
+
+const page = EXTRA_ENTRY_PAGES.find((p) => p.path === '/compare/currencies/')!;
+const cnyPlans = plansCatalog.plans.filter((p) => p.currency === 'CNY' && !p.hasConflict && !p.isHistorical).slice(0, 10);
+const usdPlans = plansCatalog.plans.filter((p) => p.currency === 'USD' && !p.hasConflict && !p.isHistorical).slice(0, 10);
+const cur = research.offerTagSummary.currencyBreakdown;
+
+const faqs = [
+  { question: '为什么美元计价机场和人民币机场禁止直接按数字排高低？', answer: '除了动态汇率波动外，美元计价通常涉及外币卡/支付手续费、结算时点汇率差与退款折损；未锁定同日参考汇率与通道成本前直接混排会导致严重失真。' },
+  { question: '本批 716 条报价分支里人民币和美元各占多少？', answer: `依据项目方核实数据库 V4.1.1 复算，716 条可解析报价分支中包含人民币（CNY）${cur.CNY} 条、美元（USD）${cur.USD} 条、其他/未知 ${cur.OTHER} 条。` },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Dataset"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '机场价格', href: '/prices/' }, { name: '币种对照' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">分币种统计专题 · S</span>
+          <span class="badge">数据基线：{research.dataBaselineDate}</span>
+        </div>
+        <h1 class="page-h1">人民币 CNY vs 美元 USD 机场套餐对比：716 报价分支分币种核查</h1>
+        <p class="page-lead">
+          把 CNY 与 USD 报价彻底拆成两套独立账本，量化本批 79 家品牌中的币种分布，并解析跨币种支付通道成本、汇率波动及续费折算风险。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-CUR-01"
+        question="在 716 条已审核报价分支中，人民币与美元报价的真实分布如何？"
+        conclusion={`共包含人民币（CNY）${cur.CNY} 条与美元（USD）${cur.USD} 条（另有其他币种 ${cur.OTHER} 条）。在机场脉搏的机场价格、机场对比与套餐试算器中，CNY 与 USD 严格分组比较，跨币种拒绝输出差额或直接排序。`}
+        evidence="数据源：scripts/research-recalculate.ts 复算产物（src/data/public/monthly-eligibility-research.json）。"
+      />
+
+      <div class="grid-3" style="margin:20px 0;">
+        <div class="card-subtle">
+          <div class="stat-value">{cur.CNY}</div>
+          <div class="stat-label">人民币（CNY）报价分支数</div>
+        </div>
+        <div class="card-subtle">
+          <div class="stat-value">{cur.USD}</div>
+          <div class="stat-label">美元（USD）报价分支数</div>
+        </div>
+        <div class="card-subtle">
+          <div class="stat-value">{cur.OTHER}</div>
+          <div class="stat-label">其他/未知币种分支数</div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.25rem;color:var(--jp-brand-dark);">美元（USD）计价代表套餐样本</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号与品牌</th><th>套餐名</th><th>原文报价</th><th>流量额度</th><th>真实月付资格</th></tr></thead>
+          <tbody>
+            {usdPlans.map((p) => (
+              <tr>
+                <td><strong>{p.brandName}</strong> <small>({p.planId})</small></td>
+                <td>{p.rawName}</td>
+                <td>{p.rawPriceCycle}</td>
+                <td>{p.rawQuota}</td>
+                <td>{p.planMonthlyEligible ? `支持（$${p.realMonthlyPrice}/月）` : '未见同档月付'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:1.25rem;color:var(--jp-brand-dark);">人民币（CNY）计价代表套餐样本</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号与品牌</th><th>套餐名</th><th>原文报价</th><th>流量额度</th><th>真实月付资格</th></tr></thead>
+          <tbody>
+            {cnyPlans.map((p) => (
+              <tr>
+                <td><strong>{p.brandName}</strong> <small>({p.planId})</small></td>
+                <td>{p.rawName}</td>
+                <td>{p.rawPriceCycle}</td>
+                <td>{p.rawQuota}</td>
+                <td>{p.planMonthlyEligible ? `支持（¥${p.realMonthlyPrice}/月）` : '未见同档月付'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <DeepTopicSection slug="currencies" />
+
+      <article class="article-body" data-main-content>
+        <h2>常见问题解答（FAQ）</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3 data-faq-question="true">{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</BaseLayout>

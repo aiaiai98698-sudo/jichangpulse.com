@@ -1,0 +1,223 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import plansCatalog from '@/data/public/plans-catalog.json';
+
+const page = getPageByPath('/compare/budget/');
+const realMonthlyUnder20 = plansCatalog.plans
+  .filter((p) => p.currency === 'CNY' && p.planMonthlyEligible && (p.realMonthlyPrice ?? 999) <= 20)
+  .sort((a, b) => (a.realMonthlyPrice ?? 999) - (b.realMonthlyPrice ?? 999));
+
+const annualUnder100NoMonthly = plansCatalog.plans
+  .filter((p) => p.currency === 'CNY' && !p.planMonthlyEligible && p.hasYearlyOffer && !p.isHistorical && (p.minUpfront ?? 999) <= 100)
+  .sort((a, b) => (a.minUpfront ?? 999) - (b.minUpfront ?? 999));
+
+const payload = JSON.stringify(
+  plansCatalog.plans
+    .filter((p) => p.currency === 'CNY' && !p.hasConflict && !p.isHistorical && !p.isCustomDisplay && p.minUpfront !== null)
+    .map((p) => ({
+      planId: p.planId,
+      brandName: p.brandName,
+      rawName: p.rawName,
+      rawPriceCycle: p.rawPriceCycle,
+      rawQuota: p.rawQuota,
+      minUpfront: p.minUpfront,
+      realMonthlyPrice: p.realMonthlyPrice,
+      amortizedMonthlyPrice: p.amortizedMonthlyPrice,
+      planMonthlyEligible: p.planMonthlyEligible,
+      hasYearlyOffer: p.hasYearlyOffer,
+      hasOneTimeOffer: p.hasOneTimeOffer,
+      profilePath: p.profilePath,
+    }))
+);
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '价格与选购' }, { name: '便宜机场' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">预算实付专题 · S</span>
+          <span class="badge">年付折算不归入低价月付</span>
+        </div>
+        <h1 class="page-h1">便宜机场怎么选？按当次实际可付预算筛选，避开“月均很低却只能年付”</h1>
+        <p class="page-lead">
+          衡量“便宜”的第一标准不是宣传海报里的折算月均，而是你今天实际愿意并能够掏出的首付金额与预计持有期限。本页严格将“真实低价月付”与“年付折算低月均”分表隔离。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-BUD-01"
+        question="为什么 99 元/年（折合 8.25 元/月）不能归入“10 元以内低价月付机场”？"
+        conclusion="因为该套餐首次实际付款为 99 元且不支持按 8.25 元单月购买。如果你的当次试错预算只有 15–20 元，它并不满足你的支付门槛；只有当你明确准备持有 12 个月且能接受 99 元一次性敞口时，才应将其纳入年付低预算候选。"
+        evidence={`当前审核人民币在售结构中，真实月付 ≤ ¥20 的套餐共 ${realMonthlyUnder20.length} 条；首付 ≤ ¥100 但仅年付无同档月付的套餐共 ${annualUnder100NoMonthly.length} 条，两者严禁混排。`}
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、按当次预算与持有期限筛选（CNY 实付口径）</h2>
+        <p>
+          先选定你本次愿意掏出的真实首付上限与持有模式，系统只输出满足当次实付条件的审核方案：
+        </p>
+      </article>
+
+      <section class="card" aria-label="便宜机场预算筛选器" style="margin:18px 0 26px;">
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="bd-cap">当次最高实付金额（CNY）</label>
+            <select id="bd-cap">
+              <option value="15">≤ ¥15（极低首付试错）</option>
+              <option value="25" selected>≤ ¥25（常规低预算）</option>
+              <option value="50">≤ ¥50</option>
+              <option value="100">≤ ¥100（含百元内年付）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bd-mode">持有期限与最低付款模式</label>
+            <select id="bd-mode">
+              <option value="real_monthly" selected>只看可单月真实月付（排除年付折算）</option>
+              <option value="onetime">低频一次性总量包（按次实付）</option>
+              <option value="annual_upfront">接受一次性年付首付</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <a class="btn btn-outline" href="/tools/renewal/">带入套餐试算器核算</a>
+          </div>
+        </div>
+        <div id="bd-status" style="margin:12px 0 8px;font-size:0.9rem;font-weight:600;color:var(--jp-brand-dark);" aria-live="polite"></div>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌与套餐</th>
+                <th>当次实际首付</th>
+                <th>真实月付资格</th>
+                <th>折算月均</th>
+                <th>流量额度</th>
+              </tr>
+            </thead>
+            <tbody id="bd-tbody">
+              {realMonthlyUnder20.slice(0, 12).map((p) => (
+                <tr>
+                  <td><strong>{p.brandName}</strong> · {p.rawName} <small>({p.planId})</small></td>
+                  <td><strong>¥{p.realMonthlyPrice}</strong>（{p.rawPriceCycle}）</td>
+                  <td><span class="badge badge-verified">真实月付</span></td>
+                  <td>¥{p.realMonthlyPrice}/月</td>
+                  <td>{p.rawQuota}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <article class="article-body" data-main-content>
+        <h2>二、年付百元内低折算档位（独立分表，不混入低价月付）</h2>
+        <p>
+          以下代表档位折算月均较低，但必须按年一次性支付，适合已充分了解风险、希望控制全年总支出的轻度用户；下单前请务必先核对<a href="/offers/">优惠与续费条件</a>与<a href="/prices/">完整价格总表</a>：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>套餐编号与名称</th>
+                <th>实际一次首付</th>
+                <th>折算月均（非月付）</th>
+                <th>同档月付资格</th>
+                <th>流量额度</th>
+              </tr>
+            </thead>
+            <tbody>
+              {annualUnder100NoMonthly.slice(0, 12).map((p) => (
+                <tr>
+                  <td><strong>{p.brandName}</strong> · {p.rawName} <small>({p.planId})</small></td>
+                  <td><strong>¥{p.minUpfront}</strong>（{p.rawPriceCycle}）</td>
+                  <td>{p.amortizedMonthlyPrice !== null ? `¥${p.amortizedMonthlyPrice}/月` : '—'}</td>
+                  <td><span class="badge badge-warn">未见同档月付</span></td>
+                  <td>{p.rawQuota}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、低价套餐选购四项必查限制</h2>
+        <ul>
+          <li><strong>首单价与续费价是否一致</strong>：核对是否仅为首月或首年促销价，续费时是否恢复高价（见<a href="/offers/">优惠与续费</a>）。</li>
+          <li><strong>节点倍率与限速条款</strong>：部分低价套餐标称高流量但高倍率节点占比大，或晚高峰限速严重。</li>
+          <li><strong>设备与 IP 上限</strong>：低价入门档常限制同时在线设备数或禁用路由器共享（见<a href="/compare/devices/">多设备机场</a>）。</li>
+          <li><strong>“一元机场”等多义词甄别</strong>：在中文检索中，“一元机场”既可能是品牌名，也可能泛指极低预算档，选购时需先确认真实主体与计费周期。</li>
+        </ul>
+      </article>
+
+      <DeepTopicSection slug="budget" />
+    </div>
+  </div>
+
+  <script id="bd-data" type="application/json" set:html={payload} />
+  <script is:inline>
+    (function () {
+      const plans = JSON.parse(document.getElementById('bd-data')?.textContent || '[]');
+      const capEl = document.getElementById('bd-cap');
+      const modeEl = document.getElementById('bd-mode');
+      const statusEl = document.getElementById('bd-status');
+      const tbodyEl = document.getElementById('bd-tbody');
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function render() {
+        const cap = Number(capEl.value);
+        const mode = modeEl.value;
+        const list = plans.filter((p) => {
+          if (mode === 'real_monthly') {
+            return p.planMonthlyEligible && p.realMonthlyPrice !== null && p.realMonthlyPrice <= cap;
+          }
+          if (mode === 'onetime') {
+            return p.hasOneTimeOffer && p.minUpfront !== null && p.minUpfront <= cap;
+          }
+          return p.hasYearlyOffer && p.minUpfront !== null && p.minUpfront <= cap;
+        });
+
+        list.sort((a, b) => {
+          const pa = mode === 'real_monthly' ? (a.realMonthlyPrice ?? 999999) : (a.minUpfront ?? 999999);
+          const pb = mode === 'real_monthly' ? (b.realMonthlyPrice ?? 999999) : (b.minUpfront ?? 999999);
+          return pa - pb;
+        });
+
+        statusEl.textContent = `符合当前实付预算（≤ ¥${cap}）的审核套餐共 ${list.length} 条（展示前 ${Math.min(list.length, 25)} 条）。`;
+        if (list.length === 0) {
+          tbodyEl.innerHTML = '<tr><td colspan="5">当前实付预算下暂无匹配方案，可适当提高预算或切换持有期限模式。</td></tr>';
+          return;
+        }
+        tbodyEl.innerHTML = list
+          .slice(0, 25)
+          .map((p) => {
+            const upfront = mode === 'real_monthly' ? `¥${p.realMonthlyPrice}/月` : `¥${p.minUpfront}（${esc(p.rawPriceCycle)}）`;
+            const elig = p.planMonthlyEligible
+              ? '<span class="badge badge-verified">支持真实月付</span>'
+              : '<span class="badge badge-warn">不可单月付</span>';
+            const amort = p.amortizedMonthlyPrice !== null ? `¥${p.amortizedMonthlyPrice}/月` : '—';
+            return `<tr>
+              <td><strong>${esc(p.brandName)}</strong> · ${esc(p.rawName)} <small style="color:var(--jp-text-muted);">(${esc(p.planId)})</small></td>
+              <td><strong>${upfront}</strong></td>
+              <td>${elig}</td>
+              <td>${amort}</td>
+              <td>${esc(p.rawQuota)}</td>
+            </tr>`;
+          })
+          .join('');
+      }
+
+      capEl.addEventListener('change', render);
+      modeEl.addEventListener('change', render);
+      render();
+    })();
+  </script>
+</BaseLayout>

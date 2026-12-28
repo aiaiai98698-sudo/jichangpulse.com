@@ -1,0 +1,192 @@
+---
+import type { MarkdownInstance } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import {
+  EXTRA_BRAND_DOSSIERS,
+  getBrandDossierManifestEntries,
+  type BrandDossierMeta,
+} from '@/lib/brands-registry';
+import { isPromoEnabled, SITE } from '@/lib/site';
+import brandsCatalog from '@/data/public/brands-catalog.json';
+import plansCatalog from '@/data/public/plans-catalog.json';
+import promoLinksData from '@/data/public/promo-links.json';
+
+export function getStaticPaths() {
+  const entries = getBrandDossierManifestEntries();
+  return EXTRA_BRAND_DOSSIERS.map((meta, idx) => {
+    const brand = brandsCatalog.brands.find((b) => b.brandId === meta.brandId);
+    const plans = plansCatalog.plans.filter((p) => p.brandId === meta.brandId);
+    if (!brand) throw new Error(`Missing brand ${meta.brandId} in brands-catalog.json`);
+    return {
+      params: { slug: meta.slug },
+      props: { meta, page: entries[idx], brand, plans },
+    };
+  });
+}
+
+interface Props {
+  meta: BrandDossierMeta;
+  page: ReturnType<typeof getBrandDossierManifestEntries>[number];
+  brand: (typeof brandsCatalog.brands)[number];
+  plans: typeof plansCatalog.plans;
+}
+
+const { meta, page, brand, plans } = Astro.props;
+const promoOn = isPromoEnabled();
+const promoEntry = promoOn
+  ? promoLinksData.links.find((l) => l.brandId === meta.brandId) ?? null
+  : null;
+
+const modules = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
+  '../../content/brands-deep/*.md',
+  { eager: true }
+);
+const mod = modules[`../../content/brands-deep/${meta.slug}.md`];
+if (!mod) {
+  throw new Error(`Missing brand dossier markdown: src/content/brands-deep/${meta.slug}.md`);
+}
+const Content = mod.Content;
+const headings = mod.getHeadings().filter((h) => h.depth === 2);
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场导航', href: '/airports/' },
+    { name: `${meta.name}（${meta.brandId}）` },
+  ]}
+  faqs={meta.faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">实体编号：{meta.brandId}</span>
+          <span class="badge">{promoEntry ? '推广组 · 商业链接隔离' : '仅收录不推广 · 客观档案'}</span>
+          <span class="badge badge-warn">实测状态：暂未实测</span>
+        </div>
+        <h1 class="page-h1">{meta.name}（{meta.brandId}）事实档案与全部 {plans.length} 款套餐核对</h1>
+        <p class="page-lead">
+          {meta.description} {promoEntry ? '本页推广入口独立隔离于事实区之外，关闭推广后全部数据与分析不变。' : '本页不包含任何商业推广链接，仅基于项目方核实数据库 V4.1.1 做客观条款拆解。'}
+        </p>
+      </header>
+
+      {promoEntry && (
+        <aside class="card" style="margin:0 0 20px;border-left:4px solid var(--jp-primary);background:#F0F2FF;" aria-label="推广注册入口（与事实区隔离）">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-warn" style="margin-bottom:6px;">推广位{promoEntry.isCandidate ? ' · 候选入口' : ''}</span>
+              <div style="font-weight:700;color:var(--jp-brand-dark);font-size:1rem;">
+                {meta.name} 注册入口{promoEntry.promoCode ? `（资料记载优惠/邀请码：${promoEntry.promoCode}）` : ''}
+              </div>
+              <p style="margin:4px 0 0;font-size:0.84rem;color:var(--jp-text-muted);">
+                {SITE.promoDisclosureText} 优惠码适用范围与最终实付以商家结算页为准。
+              </p>
+            </div>
+            <a
+              class="btn btn-primary"
+              href={promoEntry.promoUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              style="white-space:nowrap;"
+            >
+              前往官网注册 ↗
+            </a>
+          </div>
+        </aside>
+      )}
+
+      <AnswerCard
+        answerId={meta.answerId}
+        question={meta.answerQuestion}
+        conclusion={meta.answerConclusion}
+        evidence={meta.answerEvidence}
+      />
+
+      <div class="grid-3" style="margin:20px 0;">
+        <div class="card-subtle" style="padding:14px;">
+          <div class="stat-value" style="font-size:1.35rem;">{brand.minUpfrontCNY !== null ? `¥${brand.minUpfrontCNY}` : '—'}</div>
+          <div class="stat-label">最低实际首付（CNY，含试用/按次）</div>
+        </div>
+        <div class="card-subtle" style="padding:14px;">
+          <div class="stat-value" style="font-size:1.35rem;">{brand.minRealMonthlyCNY !== null ? `¥${brand.minRealMonthlyCNY}` : '—'}</div>
+          <div class="stat-label">最低真实月付（可独立按月买）</div>
+        </div>
+        <div class="card-subtle" style="padding:14px;">
+          <div class="stat-value" style="font-size:1.35rem;">{plans.length} 款</div>
+          <div class="stat-label">无冲突可审计套餐（{meta.focusTag}）</div>
+        </div>
+      </div>
+
+      <article class="article-body" data-main-content>
+        <h2>核心资料摘要与限制声明</h2>
+        <ul>
+          <li><strong>正式名称 / 别名</strong>：{meta.name}（{meta.aliasLabel}）</li>
+          <li><strong>设备与并发限制</strong>：{brand.deviceSummary}</li>
+          <li><strong>线路与协议声明（商家资料，暂未实测）</strong>：{brand.lineSummary}</li>
+          <li><strong>资料库结构备注</strong>：{brand.summary}</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="table-wrap" aria-label={`${meta.name} 全部 ${plans.length} 款套餐对照表`} style="margin:18px 0 26px;">
+      <table>
+        <thead>
+          <tr>
+            <th>套餐 ID</th>
+            <th>套餐名称</th>
+            <th>原始标价与周期</th>
+            <th>真实月付</th>
+            <th>折算月均（仅计算）</th>
+            <th>月付资格</th>
+            <th>流量与刷新口径</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plans.map((p) => (
+            <tr>
+              <td><code>{p.planId}</code></td>
+              <td>
+                <strong>{p.rawName}</strong>
+                {p.isCustomDisplay && <span class="badge badge-warn" style="margin-left:6px;font-size:0.72rem;">定制分栏</span>}
+              </td>
+              <td>{p.rawPriceCycle}</td>
+              <td>{p.realMonthlyPrice !== null ? `¥${p.realMonthlyPrice}` : '—'}</td>
+              <td>{p.amortizedMonthlyPrice !== null ? `¥${p.amortizedMonthlyPrice.toFixed(2)}/月` : '—'}</td>
+              <td>{p.isCustomDisplay ? '定制询价待核' : p.planMonthlyEligible ? '支持月付' : '不可单独月付'}</td>
+              <td style="font-size:0.86rem;">{p.rawQuota}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose-container">
+      {headings.length > 0 && (
+        <nav class="toc-box" aria-label="本页深度研读目录" data-exclude-wordcount="true" data-pagefind-ignore="all">
+          <strong style="color:var(--jp-brand-dark);font-size:0.96rem;">本页深度研读目录（目录不计入正文有效字数）</strong>
+          <ol>
+            {headings.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <article class="article-body" data-main-content>
+        <Content />
+
+        <h2>常见核对问答</h2>
+        {meta.faqs.map((f) => (
+          <div>
+            <h3 data-faq-question="true">{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</BaseLayout>

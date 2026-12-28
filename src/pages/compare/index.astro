@@ -1,0 +1,355 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import plansCatalog from '@/data/public/plans-catalog.json';
+
+const page = getPageByPath('/compare/');
+const comparePayload = JSON.stringify(
+  plansCatalog.plans.map((p) => ({
+    planId: p.planId,
+    brandId: p.brandId,
+    brandName: p.brandName,
+    rawName: p.rawName,
+    rawPriceCycle: p.rawPriceCycle,
+    rawQuota: p.rawQuota,
+    currency: p.currency,
+    productCategory: p.productCategory,
+    minUpfront: p.minUpfront,
+    realMonthlyPrice: p.realMonthlyPrice,
+    amortizedMonthlyPrice: p.amortizedMonthlyPrice,
+    planMonthlyEligible: p.planMonthlyEligible,
+    brandHasOtherMonthly: p.brandHasOtherMonthly,
+    billingPeriods: p.billingPeriods,
+    quotaCategory: p.quotaCategory,
+    monthlyQuotaGB: p.monthlyQuotaGB,
+    onetimeQuotaGB: p.onetimeQuotaGB,
+    hasConflict: p.hasConflict,
+    isHistorical: p.isHistorical,
+    isCustomDisplay: p.isCustomDisplay,
+    deviceSummary: p.deviceSummary,
+    lineSummary: p.lineSummary,
+    evidenceStatus: p.evidenceStatus,
+    verifiedDate: p.verifiedDate,
+    profilePath: p.profilePath,
+  }))
+);
+
+const defaultCompareIds = ['JC-001-P02', 'JC-001-P03', 'JC-001-P01'];
+const defaultPlans = defaultCompareIds
+  .map((id) => plansCatalog.plans.find((p) => p.planId === id))
+  .filter((x): x is (typeof plansCatalog.plans)[number] => Boolean(x));
+---
+<BaseLayout
+  page={page}
+  schemaType="SoftwareApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推荐与评测' }, { name: '机场对比' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">交互工具二 · T+S</span>
+          <span class="badge">覆盖 560 个审核套餐</span>
+          <span class="badge badge-warn">不同币种/类别分组 · 未知不填 0</span>
+        </div>
+        <h1 class="page-h1">机场对比工具：多品牌与套餐首付、月付资格、额度与限制并排核对</h1>
+        <p class="page-lead">
+          选择 2 至 4 个套餐进行并排结构化对比。系统强制检查币种（CNY 与 USD 不混排）、产品类别（周期订阅与一次性总量包分开解读）以及数据缺失/冲突冻结项（如 JC-030-P11），所有对比在浏览器本地执行。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-CMP-01"
+        question="不同机场套餐横比时，哪些情况必须标示“不可直接排序”？"
+        conclusion="出现以下四类情形之一时禁止强行排高低：① 币种不同（CNY 与 USD 未锁定同日汇率）；② 计费形态不同（每月刷新周期套餐 vs 一次性按次总量包）；③ 存在未核实双值冲突（如 JC-030-P11 同时记载 650GB 与 1000GB）；④ 属于历史归档价或定制询价展示。"
+        evidence="依据机场脉搏统一事实版本（V4.1.1 核实基线 2026-12-27）；未知字段一律显示“未知”，严禁以 0 或“无限制”填充。"
+      />
+    </div>
+
+    <!-- Interactive Comparison Workbench -->
+    <section class="card" aria-label="多套餐对比操作区" style="margin:22px 0 28px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:1.2rem;color:var(--jp-brand-dark);">选择要对比的品牌与套餐（支持 2–4 个对象）</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="cmp-preset-gsy" style="min-height:40px;padding:0 12px;font-size:0.86rem;">载入光速云三档对照</button>
+          <button type="button" class="btn btn-outline" id="cmp-preset-conflict" style="min-height:40px;padding:0 12px;font-size:0.86rem;">演示冲突/跨币种警告</button>
+          <button type="button" class="btn btn-outline" id="cmp-clear" style="min-height:40px;padding:0 12px;font-size:0.86rem;">重置默认</button>
+        </div>
+      </div>
+
+      <div class="form-grid-3" style="margin-bottom:16px;">
+        <div class="field">
+          <label for="cmp-filter-group">先按分组缩小候选范围</label>
+          <select id="cmp-filter-group">
+            <option value="all" selected>全部 560 个套餐（含冲突与历史标记）</option>
+            <option value="cny_recurring">CNY · 周期订阅（月/季/半年/年）</option>
+            <option value="cny_onetime">CNY · 一次性总量包（按次）</option>
+            <option value="usd_all">USD · 美元计价套餐</option>
+            <option value="conflict_only">仅看双值冲突冻结项（14 条）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cmp-search-box">按品牌名或套餐 ID 搜索</label>
+          <input id="cmp-search-box" type="search" placeholder="输入 光速云、JC-030-P11、JustMySocks…" />
+        </div>
+        <div class="field">
+          <label for="cmp-add-select">将套餐加入对比栏</label>
+          <div style="display:flex;gap:8px;">
+            <select id="cmp-add-select" aria-label="候选套餐列表"></select>
+            <button type="button" id="cmp-add-btn" class="btn btn-primary" style="flex:0 0 auto;padding:0 16px;">加入</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cmp-selected-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" aria-label="已选对比对象"></div>
+      <div id="cmp-warnings" aria-live="polite"></div>
+
+      <div class="table-wrap" aria-label="多套餐对比结果表">
+        <table id="cmp-table">
+          <thead>
+            <tr id="cmp-thead-row">
+              <th>对比维度</th>
+              {defaultPlans.map((p) => (
+                <th>{p.brandName} · {p.rawName}<br><small>{p.planId}</small></th>
+              ))}
+            </tr>
+          </thead>
+          <tbody id="cmp-tbody">
+            <tr>
+              <th>币种与产品类别</th>
+              {defaultPlans.map((p) => <td>{p.currency} · {p.productCategory === 'onetime_pack' ? '一次性总量包' : '周期订阅'}</td>)}
+            </tr>
+            <tr>
+              <th>实际首次应付</th>
+              {defaultPlans.map((p) => <td><strong>{p.minUpfront !== null ? `¥${p.minUpfront}` : '未知'}</strong>（{p.rawPriceCycle}）</td>)}
+            </tr>
+            <tr>
+              <th>真实月付资格</th>
+              {defaultPlans.map((p) => (
+                <td>{p.planMonthlyEligible ? `是（¥${p.realMonthlyPrice}/月）` : p.brandHasOtherMonthly ? '当前套餐未见月付（同品牌其他档有月付）' : '不支持/未见月付'}</td>
+              ))}
+            </tr>
+            <tr>
+              <th>折算月均（非月付价）</th>
+              {defaultPlans.map((p) => <td>{p.amortizedMonthlyPrice !== null ? `¥${p.amortizedMonthlyPrice}/月` : '—（不适用）'}</td>)}
+            </tr>
+            <tr>
+              <th>流量额度与形态</th>
+              {defaultPlans.map((p) => <td>{p.rawQuota}</td>)}
+            </tr>
+            <tr>
+              <th>设备与使用限制</th>
+              {defaultPlans.map((p) => <td>{p.deviceSummary}</td>)}
+            </tr>
+            <tr>
+              <th>线路声明（未实测）</th>
+              {defaultPlans.map((p) => <td>{p.lineSummary}</td>)}
+            </tr>
+            <tr>
+              <th>核验日期与研究状态</th>
+              {defaultPlans.map((p) => <td>{p.verifiedDate} · {p.evidenceStatus}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <noscript>
+        <p style="font-size:0.88rem;color:var(--jp-text-muted);margin-top:10px;">
+          当前未启用脚本：上方已静态展示光速云三类典型结构（年付轻量、常规月付、一次性总量包）的核心字段对照；如需自定义价格回本计算，请参阅<a href="/compare/billing/">月付与年付比较</a>。
+        </p>
+      </noscript>
+    </section>
+
+    <div class="prose-container">
+      <article class="article-body" data-main-content>
+        <h2>对比口径说明与延伸工具</h2>
+        <p>
+          横比只能解决“账面条款与付款结构差异”，不能替代当地宽带下的实际晚高峰体验验证。建议先通过本页锁定 2 至 3 个符合预算与月付条件的候选，再使用<a href="/tools/renewal/">套餐试算器</a>核算预计使用月数与回本点，并参考<a href="/stability/">稳定机场评测指南</a>进行小额试错。
+        </p>
+      </article>
+
+      <DeepTopicSection slug="compare" />
+    </div>
+  </div>
+
+  <script id="cmp-plans-data" type="application/json" set:html={comparePayload} />
+  <script is:inline>
+    (function () {
+      const allPlans = JSON.parse(document.getElementById('cmp-plans-data')?.textContent || '[]');
+      const byId = new Map(allPlans.map((p) => [p.planId, p]));
+
+      const groupEl = document.getElementById('cmp-filter-group');
+      const searchEl = document.getElementById('cmp-search-box');
+      const selectEl = document.getElementById('cmp-add-select');
+      const addBtn = document.getElementById('cmp-add-btn');
+      const pillsEl = document.getElementById('cmp-selected-pills');
+      const warnEl = document.getElementById('cmp-warnings');
+      const theadRow = document.getElementById('cmp-thead-row');
+      const tbodyEl = document.getElementById('cmp-tbody');
+
+      const params = new URLSearchParams(window.location.search);
+      const urlIds = (params.get('plans') || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter((id) => byId.has(id));
+
+      let selectedIds = urlIds.length >= 1 ? urlIds.slice(0, 4) : ['JC-001-P02', 'JC-001-P03', 'JC-001-P01'];
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function catLabel(cat) {
+        const map = {
+          recurring_subscription: '周期订阅',
+          onetime_pack: '一次性总量包',
+          conflict_frozen: '双值冲突冻结',
+          historical: '历史归档报价',
+          custom_display: '定制展示询价',
+          unstructured: '非结构化行',
+        };
+        return map[cat] || '未知';
+      }
+
+      function populateDropdown() {
+        const g = groupEl.value;
+        const q = searchEl.value.trim().toLowerCase();
+        const filtered = allPlans.filter((p) => {
+          if (g === 'cny_recurring' && !(p.currency === 'CNY' && p.productCategory === 'recurring_subscription')) return false;
+          if (g === 'cny_onetime' && !(p.currency === 'CNY' && p.productCategory === 'onetime_pack')) return false;
+          if (g === 'usd_all' && p.currency !== 'USD') return false;
+          if (g === 'conflict_only' && !p.hasConflict) return false;
+          if (q) {
+            const hay = `${p.planId} ${p.brandName} ${p.rawName} ${p.rawPriceCycle}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        selectEl.innerHTML = filtered
+          .slice(0, 120)
+          .map((p) => `<option value="${esc(p.planId)}">${esc(p.planId)}｜${esc(p.brandName)} - ${esc(p.rawName)} (${esc(p.rawPriceCycle)})</option>`)
+          .join('') || '<option value="">无匹配套餐</option>';
+      }
+
+      function renderComparison() {
+        const items = selectedIds.map((id) => byId.get(id)).filter(Boolean);
+
+        pillsEl.innerHTML = items
+          .map(
+            (p) =>
+              `<span class="badge badge-verified" style="gap:8px;padding:6px 12px;">${esc(p.brandName)} · ${esc(p.rawName)} (${esc(p.planId)}) <button type="button" data-remove-id="${esc(p.planId)}" aria-label="移除 ${esc(p.planId)}" style="border:none;background:none;color:inherit;font-weight:800;cursor:pointer;padding:0 2px;">×</button></span>`
+          )
+          .join('');
+
+        pillsEl.querySelectorAll('[data-remove-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rid = btn.getAttribute('data-remove-id');
+            selectedIds = selectedIds.filter((x) => x !== rid);
+            renderComparison();
+          });
+        });
+
+        const warnings = [];
+        const currencies = new Set(items.map((p) => p.currency).filter((c) => c !== 'UNKNOWN'));
+        if (currencies.size > 1) {
+          warnings.push('所选对象包含不同币种（如 CNY 与 USD），系统禁止直接按标价高低混排，请分组比较。');
+        }
+        const cats = new Set(items.map((p) => p.productCategory));
+        if (cats.has('onetime_pack') && cats.has('recurring_subscription')) {
+          warnings.push('所选对象同时包含“一次性总量包”与“周期刷新订阅”，两类产品不具有同一月均口径，请结合使用频率分别核算。');
+        }
+        const conflicts = items.filter((p) => p.hasConflict);
+        if (conflicts.length > 0) {
+          warnings.push(`所选对象包含双值冲突冻结项（${conflicts.map((c) => c.planId).join('、')}），未解决前不得参与确定性单位流量价格排序。`);
+        }
+        const hist = items.filter((p) => p.isHistorical || p.isCustomDisplay);
+        if (hist.length > 0) {
+          warnings.push(`所选对象包含历史归档或定制展示报价（${hist.map((c) => c.planId).join('、')}），非当前标准零售结算价。`);
+        }
+        if (items.length < 2) {
+          warnings.push('当前仅选中少于 2 个套餐，请再添加一个套餐以进行并排比较。');
+        }
+
+        warnEl.innerHTML = warnings.length
+          ? `<div class="callout callout-warn" style="margin:0 0 14px;"><strong>可比性与缺失提示：</strong><ul style="margin:6px 0 0;padding-left:1.3em;">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`
+          : '';
+
+        theadRow.innerHTML =
+          '<th>对比维度</th>' +
+          items
+            .map(
+              (p) =>
+                `<th>${esc(p.brandName)} · ${esc(p.rawName)}<br><small style="font-weight:500;">${esc(p.planId)}</small></th>`
+            )
+            .join('');
+
+        const fmtAmt = (val, cur) => {
+          if (val === null || val === undefined) return '未知（不填 0）';
+          return cur === 'USD' ? `$${val}` : `¥${val}`;
+        };
+
+        const rows = [
+          ['币种与产品类别', (p) => `${esc(p.currency)} · ${catLabel(p.productCategory)}`],
+          ['实际首次应付', (p) => `<strong>${fmtAmt(p.minUpfront, p.currency)}</strong>（${esc(p.rawPriceCycle)}）`],
+          [
+            '真实月付资格',
+            (p) =>
+              p.planMonthlyEligible
+                ? `<span class="badge badge-verified">支持（${fmtAmt(p.realMonthlyPrice, p.currency)}/月）</span>`
+                : p.brandHasOtherMonthly
+                ? '<span class="badge badge-warn">当前档未见月付（同品牌他档有月付）</span>'
+                : '未见自然月付分支',
+          ],
+          ['折算月均（非月付价）', (p) => (p.amortizedMonthlyPrice !== null ? `${fmtAmt(p.amortizedMonthlyPrice, p.currency)} / 月` : '—（不适用）')],
+          ['可用计费周期标签', (p) => (p.billingPeriods.length ? esc(p.billingPeriods.join(' / ')) : '未知')],
+          ['流量额度与形态', (p) => esc(p.rawQuota || '未知')],
+          ['设备与并发限制', (p) => esc(p.deviceSummary)],
+          ['线路资料（商家声明）', (p) => esc(p.lineSummary)],
+          ['核验日期与研究状态', (p) => `${esc(p.verifiedDate)} · ${esc(p.evidenceStatus)}`],
+          ['独立实测结论', () => '暂未实测（不虚构测速）'],
+          ['详情入口', (p) => (p.profilePath ? `<a href="${p.profilePath}">进入品牌档案</a>` : '<a href="/airports/#search">在品牌查询中查看</a>')],
+        ];
+
+        tbodyEl.innerHTML = rows
+          .map(
+            ([label, fn]) =>
+              `<tr><th>${label}</th>${items.map((p) => `<td>${fn(p)}</td>`).join('')}</tr>`
+          )
+          .join('');
+      }
+
+      addBtn.addEventListener('click', () => {
+        const id = selectEl.value;
+        if (!id || !byId.has(id)) return;
+        if (!selectedIds.includes(id)) {
+          if (selectedIds.length >= 4) selectedIds.shift();
+          selectedIds.push(id);
+          renderComparison();
+        }
+      });
+
+      document.getElementById('cmp-preset-gsy').addEventListener('click', () => {
+        selectedIds = ['JC-001-P02', 'JC-001-P03', 'JC-001-P01'];
+        renderComparison();
+      });
+      document.getElementById('cmp-preset-conflict').addEventListener('click', () => {
+        selectedIds = ['JC-001-P02', 'JC-030-P11', 'JC-060-P01'].filter((id) => byId.has(id));
+        renderComparison();
+      });
+      document.getElementById('cmp-clear').addEventListener('click', () => {
+        selectedIds = ['JC-001-P02', 'JC-001-P03'];
+        renderComparison();
+      });
+
+      groupEl.addEventListener('change', populateDropdown);
+      searchEl.addEventListener('input', populateDropdown);
+
+      populateDropdown();
+      renderComparison();
+    })();
+  </script>
+</BaseLayout>

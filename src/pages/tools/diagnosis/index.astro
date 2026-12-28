@@ -1,0 +1,353 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageByPath } from '@/lib/site';
+import {
+  DIAGNOSIS_SYMPTOMS,
+  DIAGNOSIS_QUESTIONS,
+  DIAGNOSIS_OUTCOMES,
+  DIAGNOSIS_VERSION,
+} from '@/lib/diagnosis';
+
+const page = getPageByPath('/tools/diagnosis/');
+const diagnosisPayload = JSON.stringify({
+  version: DIAGNOSIS_VERSION,
+  symptoms: DIAGNOSIS_SYMPTOMS,
+  questions: DIAGNOSIS_QUESTIONS,
+  outcomes: DIAGNOSIS_OUTCOMES,
+});
+---
+<BaseLayout
+  page={page}
+  schemaType="SoftwareApplication"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '交互式故障自查' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">浏览器本地逻辑 · 零数据上传</span>
+          <span class="badge">规则树版本 v{DIAGNOSIS_VERSION}</span>
+          <span class="badge badge-warn">不直接断言任何品牌跑路</span>
+        </div>
+        <h1 class="page-h1">交互式机场故障自查工具</h1>
+        <p class="page-lead">
+          先分清本地网络、设备环境、客户端配置、账户额度与服务端波动，再决定是否核验运营状态或调整续费策略。全程在浏览器本地执行，绝不要求输入订阅链接、账户密码或节点密钥。
+        </p>
+      </header>
+
+      <section class="callout callout-primary" aria-label="安全与判断边界声明">
+        <p class="callout-title">隐私红线与诊断原则</p>
+        <p style="margin:0;font-size:0.94rem;">
+          本工具不会静默扫描你的本地端口、网络环境或第三方机场域名，也不接受订阅地址上传。任何单次节点超时或订阅更新报错都不能直接作为“跑路”证据；输出结论均明确列出“可能原因”“已排除原因”“待核实证据”与“停止条件”，绝不强制导向购买页面。
+        </p>
+      </section>
+
+      <!-- Interactive Diagnosis App -->
+      <section class="card" aria-label="交互式症状诊断器" id="diagnosis-app" style="margin:24px 0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <h2 style="margin:0;font-size:1.2rem;color:var(--jp-primary);" id="diag-step-title">
+            第一步：选择你当前最主要的异常症状（7 选 1）
+          </h2>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="diag-back-btn" class="btn btn-outline" style="min-height:40px;padding:0 14px;font-size:0.9rem;" hidden>
+              返回上一步
+            </button>
+            <button type="button" id="diag-reset-btn" class="btn btn-outline" style="min-height:40px;padding:0 14px;font-size:0.9rem;" hidden>
+              重新开始
+            </button>
+          </div>
+        </div>
+
+        <div id="diag-breadcrumb" style="font-size:0.86rem;color:var(--jp-text-muted);margin-bottom:14px;" aria-live="polite"></div>
+
+        <!-- Symptom picker (rendered statically so screen readers & no-JS also see all 7 symptoms!) -->
+        <div id="diag-symptom-list" class="grid-2" style="gap:12px;">
+          {DIAGNOSIS_SYMPTOMS.map((sym, idx) => (
+            <button
+              type="button"
+              class="card-subtle diag-symptom-btn"
+              data-symptom-id={sym.symptomId}
+              style="text-align:left;cursor:pointer;border:1px solid var(--jp-border-strong);transition:border-color 0.15s ease;"
+            >
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <span class="topic-code">0{idx + 1}</span>
+                <strong style="font-size:1.02rem;color:var(--jp-primary);">{sym.title}</strong>
+              </div>
+              <span style="display:block;font-size:0.86rem;color:var(--jp-text-muted);line-height:1.5;">
+                {sym.shortDesc}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Active question container -->
+        <div id="diag-question-box" hidden></div>
+
+        <!-- Outcome container -->
+        <div id="diag-outcome-box" hidden aria-live="polite"></div>
+      </section>
+
+      <!-- Static no-JS & full reference fallback table -->
+      <section class="article-body" aria-labelledby="static-fallback-heading">
+        <h2 id="static-fallback-heading">无脚本静态排查路径（全部 7 类症状速查）</h2>
+        <p>
+          若当前浏览器禁用了 JavaScript，或你希望一次性对照所有排查分支的预期结果与停止条件，可直接按以下静态路径逐项核对：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>入口症状</th>
+                <th>首步自查动作</th>
+                <th>预期区分结果</th>
+                <th>对应深度排查指南</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>01 全部节点超时</strong></td>
+                <td>关闭代理与 TUN 后测直连，再切 4G/5G 热点并校对系统时间（误差 &lt; 60 秒）</td>
+                <td>直连失败→本地断网；换网恢复→原网阻断；跨网有效套餐全超时→服务端待核验</td>
+                <td><a href="/troubleshoot/all-timeout/">节点全超时指南</a></td>
+              </tr>
+              <tr>
+                <td><strong>02 部分节点异常</strong></td>
+                <td>切换同套餐其他地区节点，并用浏览器实际打开页面对照 URLTest 测速</td>
+                <td>其他地区正常→局部维护；测速超时但网页可开→测速目标 URL 误判</td>
+                <td><a href="/knowledge/status-check/">运营状态核验</a></td>
+              </tr>
+              <tr>
+                <td><strong>03 订阅更新失败</strong></td>
+                <td>关闭代理直连拉取，核对 HTTP 状态码（403/404/5xx）与 Clash/sing-box 格式匹配</td>
+                <td>直连恢复→代理套娃；403/解析错→格式、UA 或订阅重置问题</td>
+                <td><a href="/troubleshoot/subscription/">订阅更新失败手册</a></td>
+              </tr>
+              <tr>
+                <td><strong>04 官网或面板打不开</strong></td>
+                <td>同时核对现有节点连通性与官方公告频道</td>
+                <td>节点仍通→仅官网域名本地受限或换域名；多层异常→高风险观察并暂缓续费</td>
+                <td><a href="/knowledge/status-check/">运营状态核验</a></td>
+              </tr>
+              <tr>
+                <td><strong>05 晚高峰卡顿</strong></td>
+                <td>同设备、同客户端分别记录本地直连基线与白天/晚高峰至少 3 组样本</td>
+                <td>全天慢→本地 Wi-Fi/设备瓶颈；仅晚间恶化→晚高峰跨境拥塞</td>
+                <td><a href="/troubleshoot/peak-hours/">晚高峰卡顿对照法</a></td>
+              </tr>
+              <tr>
+                <td><strong>06 有额度无法使用</strong></td>
+                <td>核对套餐总有效期、并发在线设备数并重新拉取订阅</td>
+                <td>有效期满或未同步新订阅→账户同步问题；账户无误→转入全超时分支</td>
+                <td><a href="/troubleshoot/quota/">流量与重置规则</a></td>
+              </tr>
+              <tr>
+                <td><strong>07 流量提前耗尽</strong></td>
+                <td>检查是否误用高倍率节点、开启全局模式或后台云盘/系统更新同步</td>
+                <td>倍率/全局消耗→切回规则模式并核对倍率；全 1x 异常激增→立即重置订阅防泄露</td>
+                <td><a href="/troubleshoot/quota/">流量与重置规则</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="article-body" data-main-content style="margin:24px 0;">
+        <h2>三个典型排障案例（快速区分本地问题与服务端波动）</h2>
+        <p>
+          <strong>案例一：节点全部超时，但官网与账号面板能打开。</strong>最常见原因是本地系统时间偏差超过 60 秒（TLS/VMess 握手直接失败）、TUN 虚拟网卡与系统代理冲突、或订阅地址已过期未更新。先核对系统自动校时、切换热点交叉验证，再判断是否属于服务端线路故障，切勿仅凭单次超时就判定服务停运。
+        </p>
+        <p>
+          <strong>案例二：订阅更新报 403 / 404 错误。</strong>这通常不是节点本身宕机，而是旧版订阅 Token 已失效、请求头 User-Agent 被拦截、或客户端使用了过期的协议解析内核。建议登录官方后台核对最新订阅状态，参考 <a href="/articles/subscription-403-fix/">订阅 403/404 报错修复指南</a> 与 <a href="/knowledge/client-compatibility/">28 款官方客户端矩阵</a>。
+        </p>
+        <p>
+          <strong>案例三：白天速度正常、每晚 20:00–23:00 明显卡顿。</strong>优先区分是家庭宽带 Wi-Fi/光猫瓶颈、同一节点拥挤，还是运营商晚高峰国际出口波动。建议在相同目标下对比白天与晚高峰样本，并查阅 <a href="/articles/peak-hour-packet-loss-test/">晚高峰丢包排查指南</a> 与 <a href="/renewal/">续费止损指南</a>。
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script id="jp-diagnosis-data" type="application/json" set:html={diagnosisPayload} />
+  <script is:inline>
+    (function () {
+      const dataEl = document.getElementById('jp-diagnosis-data');
+      if (!dataEl) return;
+      const DATA = JSON.parse(dataEl.textContent || '{}');
+
+      const stepTitle = document.getElementById('diag-step-title');
+      const backBtn = document.getElementById('diag-back-btn');
+      const resetBtn = document.getElementById('diag-reset-btn');
+      const breadcrumbEl = document.getElementById('diag-breadcrumb');
+      const symptomListEl = document.getElementById('diag-symptom-list');
+      const questionBoxEl = document.getElementById('diag-question-box');
+      const outcomeBoxEl = document.getElementById('diag-outcome-box');
+
+      let activeSymptom = null;
+      let stack = []; // array of { questionId, chosenLabel? }
+      let activeOutcome = null;
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        const hasProgress = Boolean(activeSymptom);
+        resetBtn.hidden = !hasProgress;
+        backBtn.hidden = !hasProgress;
+
+        if (!activeSymptom) {
+          stepTitle.textContent = '第一步：选择你当前最主要的异常症状（7 选 1）';
+          breadcrumbEl.textContent = '当前位置：选择入口症状';
+          symptomListEl.hidden = false;
+          questionBoxEl.hidden = true;
+          outcomeBoxEl.hidden = true;
+          return;
+        }
+
+        symptomListEl.hidden = true;
+        const symObj = DATA.symptoms.find((s) => s.symptomId === activeSymptom);
+        const trail = [`症状：${symObj ? symObj.title : activeSymptom}`].concat(
+          stack.filter((x) => x.chosenLabel).map((x, i) => `步骤${i + 1}：${x.chosenLabel}`)
+        );
+        breadcrumbEl.textContent = trail.join(' → ');
+
+        if (activeOutcome) {
+          questionBoxEl.hidden = true;
+          outcomeBoxEl.hidden = false;
+          stepTitle.textContent = `诊断结论（${activeOutcome.outcomeId}）`;
+          outcomeBoxEl.innerHTML = `
+            <div class="callout callout-primary" style="margin-top:0;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="badge badge-verified">分级：${esc(activeOutcome.statusLevel)}</span>
+                <span class="badge">规则版本：v${esc(activeOutcome.version)}</span>
+              </div>
+              <h3 style="margin:0 0 10px;font-size:1.15rem;color:var(--jp-primary);">${esc(activeOutcome.headline)}</h3>
+              <p style="margin:0;font-size:0.9rem;"><strong>停止条件：</strong>${esc(activeOutcome.stopCondition)}</p>
+            </div>
+            <div class="grid-2" style="gap:14px;margin-top:14px;">
+              <div class="card-subtle">
+                <h4 style="margin:0 0 8px;color:var(--jp-primary);">可能原因</h4>
+                <ul style="margin:0;padding-left:1.25em;font-size:0.92rem;">
+                  ${activeOutcome.possibleCauses.map((c) => `<li>${esc(c)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="card-subtle">
+                <h4 style="margin:0 0 8px;color:var(--jp-primary);">本路径已排除原因</h4>
+                <ul style="margin:0;padding-left:1.25em;font-size:0.92rem;">
+                  ${activeOutcome.excludedCauses.map((c) => `<li>${esc(c)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="card-subtle">
+                <h4 style="margin:0 0 8px;color:var(--jp-primary);">仍需补充核实的证据</h4>
+                <ul style="margin:0;padding-left:1.25em;font-size:0.92rem;">
+                  ${activeOutcome.evidenceNeeded.map((c) => `<li>${esc(c)}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="card-subtle">
+                <h4 style="margin:0 0 8px;color:var(--jp-warn-text);">尚未核实边界</h4>
+                <ul style="margin:0;padding-left:1.25em;font-size:0.92rem;">
+                  ${activeOutcome.unverifiedNotes.map((c) => `<li>${esc(c)}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+            <div class="card-subtle" style="margin-top:14px;">
+              <h4 style="margin:0 0 8px;color:var(--jp-primary);">建议下一步操作</h4>
+              <ol style="margin:0 0 14px;padding-left:1.3em;font-size:0.94rem;">
+                ${activeOutcome.recommendedAction.map((a) => `<li>${esc(a)}</li>`).join('')}
+              </ol>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="btn btn-primary" href="${esc(activeOutcome.relatedArticle)}">阅读：${esc(activeOutcome.relatedArticleTitle)}</a>
+                <a class="btn btn-outline" href="/knowledge/status-check/">查看运营状态四层核验</a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        outcomeBoxEl.hidden = true;
+        questionBoxEl.hidden = false;
+        const current = stack[stack.length - 1];
+        const q = DATA.questions[current.questionId];
+        stepTitle.textContent = `核查问题（${q.questionId}）`;
+        questionBoxEl.innerHTML = `
+          <p style="font-size:1.08rem;font-weight:700;margin:0 0 8px;">${esc(q.prompt)}</p>
+          <p style="font-size:0.9rem;color:var(--jp-text-muted);margin:0 0 16px;">${esc(q.helpText)}</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${q.availableOptions
+              .map(
+                (opt) => `
+                <button
+                  type="button"
+                  class="btn btn-outline diag-opt-btn"
+                  data-option-id="${esc(opt.optionId)}"
+                  style="justify-content:flex-start;text-align:left;padding:12px 16px;height:auto;font-weight:600;"
+                >
+                  ${esc(opt.label)}
+                </button>`
+              )
+              .join('')}
+          </div>
+          <div class="card-subtle" style="margin-top:16px;font-size:0.86rem;color:var(--jp-text-muted);">
+            <strong>本步停止条件：</strong>${esc(q.stopCondition)}
+          </div>
+        `;
+
+        questionBoxEl.querySelectorAll('.diag-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const optId = btn.getAttribute('data-option-id');
+            const opt = q.availableOptions.find((o) => o.optionId === optId);
+            if (!opt) return;
+            current.chosenLabel = opt.label;
+            if (opt.outcomeId && DATA.outcomes[opt.outcomeId]) {
+              activeOutcome = DATA.outcomes[opt.outcomeId];
+            } else if (opt.nextQuestion && DATA.questions[opt.nextQuestion]) {
+              stack.push({ questionId: opt.nextQuestion });
+            }
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll('.diag-symptom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const symId = btn.getAttribute('data-symptom-id');
+          const sym = DATA.symptoms.find((s) => s.symptomId === symId);
+          if (!sym) return;
+          activeSymptom = symId;
+          activeOutcome = null;
+          stack = [{ questionId: sym.firstQuestionId }];
+          render();
+        });
+      });
+
+      backBtn.addEventListener('click', () => {
+        if (activeOutcome) {
+          activeOutcome = null;
+          if (stack.length > 0) delete stack[stack.length - 1].chosenLabel;
+          render();
+          return;
+        }
+        if (stack.length > 1) {
+          stack.pop();
+          delete stack[stack.length - 1].chosenLabel;
+          render();
+          return;
+        }
+        activeSymptom = null;
+        stack = [];
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        activeSymptom = null;
+        activeOutcome = null;
+        stack = [];
+        render();
+      });
+    })();
+  </script>
+</BaseLayout>

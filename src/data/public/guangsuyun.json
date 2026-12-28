@@ -1,0 +1,352 @@
+{
+  "brandId": "JC-001",
+  "slug": "guangsuyun",
+  "name": "光速云",
+  "originalIdentifier": "guangsuyun",
+  "foundedYearInSource": "2020年（资料记载，未经独立工商或域名连续性核验）",
+  "sourceDocument": "通用机场品牌数据库 V4.1.1（项目方核实通过版）",
+  "sourceConfirmedDate": "2026-12-27",
+  "lastEditorialReview": "2026-12-28",
+  "siteSpeedTestStatus": "未执行本站独立实测（NOT_RUN）",
+  "commercial": {
+    "promoEnabled": true,
+    "isPrimaryPromotedBrand": true,
+    "promoUrl": "https://sahude.gsyvipaff.com/#/?code=keqgvT5Y",
+    "promoCode": "AMM",
+    "promoCodeNote": "新人优惠码 AMM（原资料明确永久C套餐与轻量B版不支持优惠打折；其余套餐适用范围与实付金额以结算页为准）",
+    "disclosure": "含推广链接，通过链接注册可能为本站带来佣金。",
+    "paymentMethodsInSource": [
+      "支付宝",
+      "微信",
+      "USDT（以收银台为准）"
+    ],
+    "largePaymentNote": "页面提示超过 500 元的套餐若一次性支付失败，需联系人工客服处理。"
+  },
+  "editorialSummary": "光速云（JC-001）在项目方核实数据库中共收录 7 条原始套餐记录（JC-001-P01 至 P07），包含 1 款一次性总量包（147 元/次，共 247 GB）、1 款年付轻量档（99 元/年，69 GB/月，折合 8.25 元/月但不可按 8.25 元单月购买）、4 款常规 30 天刷新月付档（25/34/68/138 元/月）以及 1 款展示价 680 元/月的定制方案。本站尚未在自有授权环境执行光速云节点延迟、晚高峰吞吐或流媒体解锁实测，所有线路、峰值速率与解锁条目均严格标注为“商家资料描述”。",
+  "plans": [
+    {
+      "planId": "JC-001-P01",
+      "offerId": "JC-001-P01-O01",
+      "rawName": "致敬斯诺克147永久C套餐",
+      "currency": "CNY",
+      "rawPriceCycle": "147 元/次",
+      "rawQuota": "共 247 GB",
+      "statusTags": "已核实通过",
+      "sourceType": "项目方核实资料（源自商家页面整理，非本站实测）",
+      "evidenceDate": "2026-12-27",
+      "billingType": "onetime_total",
+      "monthlyEligible": "no",
+      "upfrontAmount": 147,
+      "billingCycleLabel": "147 元/次",
+      "amortizedMonthly": null,
+      "quotaSummary": "共 247 GB（一次性总量，非每月额度）",
+      "quotaNumericGB": 247,
+      "quotaIsMonthly": false,
+      "resetRule": "不按周期刷新，扣减同一份 247 GB 总量，用完为止",
+      "carryoverRule": "商家页面标注永久不过期、随用随停；实际存续以服务持续运营为前提",
+      "multiplier": "全节点 1 倍计费（商家资料记载）",
+      "deviceLimit": "不限设备数量（并发公网 IP 与账号共享规则待核实）",
+      "lineClaim": "商家描述：全 IEPL，单节点标称峰值 2.5 Gbps，标注不限速/晚高峰不限速（未经本站实测）",
+      "discountRule": "特殊套餐，原资料明确不支持优惠打折，不参加长期订阅折扣",
+      "pendingChecks": [
+        "未执行本站独立测速",
+        "叠加续购与退款细则以结算页为准"
+      ],
+      "positioning": "适合低频出差、临时查资料或作为主备冗余流量池，不可误写为 247GB/月。"
+    },
+    {
+      "planId": "JC-001-P02",
+      "offerId": "JC-001-P02-O01",
+      "rawName": "光速云 · 轻量B版",
+      "currency": "CNY",
+      "rawPriceCycle": "99 元/年",
+      "rawQuota": "69 GB/月",
+      "statusTags": "已核实通过",
+      "sourceType": "项目方核实资料（源自商家页面整理，非本站实测）",
+      "evidenceDate": "2026-12-27",
+      "billingType": "annual_monthly_reset",
+      "monthlyEligible": "no",
+      "upfrontAmount": 99,
+      "billingCycleLabel": "99 元/年",
+      "amortizedMonthly": 8.25,
+      "quotaSummary": "69 GB/月（购买日起每 30 天刷新）",
+      "quotaNumericGB": 69,
+      "quotaIsMonthly": true,
+      "resetRule": "购买日起每 30 天自动刷新（非自然月 1 日）",
+      "carryoverRule": "周期刷新套餐，未标注剩余流量结转",
+      "multiplier": "全节点 1 倍计费（商家资料记载）",
+      "deviceLimit": "不限制同时使用的客户端数量（并发 IP 规则以服务条款为准）",
+      "lineClaim": "商家描述：全 IPLC，单节点标称峰值 2.5 Gbps，60+ 节点（台湾 ×10、含韩国/阿根廷等；未经本站实测）",
+      "discountRule": "特殊套餐，原资料明确不支持优惠打折",
+      "pendingChecks": [
+        "折合 8.25 元/月仅为年付摊算，页面未提供 8.25 元单月购买选项",
+        "未执行本站独立测速"
+      ],
+      "positioning": "适合每月用量稳定在 69 GB 内且接受一次性年付 99 元敞口的用户。"
+    },
+    {
+      "planId": "JC-001-P03",
+      "offerId": "JC-001-P03-O01",
+      "rawName": "光速云 · 极速A版",
+      "currency": "CNY",
+      "rawPriceCycle": "25 元/月",
+      "rawQuota": "168 GB/月",
+      "statusTags": "已核实通过",
+      "sourceType": "项目方核实资料（源自商家页面整理，非本站实测）",
+      "evidenceDate": "2026-12-27",
+      "billingType": "monthly_reset",
+      "monthlyEligible": "yes",
+      "upfrontAmount": 25,
+      "billingCycleLabel": "25 元/月",
+      "amortizedMonthly": 25,
+      "quotaSummary": "168 GB/月（每 30 天自动刷新）",
+      "quotaNumericGB": 168,
+      "quotaIsMonthly": true,
+      "resetRule": "月付，每 30 天自动刷新",
+      "carryoverRule": "周期刷新，未标注结转",
+      "multiplier": "全节点 1 倍计费（商家资料记载）",
+      "deviceLimit": "多设备不限量同时在线（电脑、手机、路由器）",
+      "lineClaim": "商家描述：全 IEPL，单节点标称峰值 2.5 Gbps，60+ 节点，标注 7×24 运维（未经本站实测）",
+      "discountRule": "新人优惠码 AMM 与长期订阅折扣适用范围以结算页为准",
+      "pendingChecks": [
+        "实付折扣与续费价格需在结算页核实",
+        "未执行本站独立测速"
+      ],
+      "positioning": "支持按月试错、降低前期资金敞口的基础月付档位。"
+    },
+    {
+      "planId": "JC-001-P04",
+      "offerId": "JC-001-P04-O01",
+      "rawName": "光速云 · 流光C版",
+      "currency": "CNY",
+      "rawPriceCycle": "34 元/月",
+      "rawQuota": "268 GB/月",
+      "statusTags": "已核实通过",
+      "sourceType": "项目方核实资料（源自商家页面整理，非本站实测）",
+      "evidenceDate": "2026-12-27",
+      "billingType": "monthly_reset",
+      "monthlyEligible": "yes",
+      "upfrontAmount": 34,
+      "billingCycleLabel": "34 元/月",
+      "amortizedMonthly": 34,
+      "quotaSummary": "268 GB/月（每 30 天自动刷新）",
+      "quotaNumericGB": 268,
+      "quotaIsMonthly": true,
+      "resetRule": "月付，每 30 天自动刷新",
+      "carryoverRule": "周期刷新，未标注结转",
+      "multiplier": "全节点 1 倍计费（商家资料记载）",
+      "deviceLimit": "多设备不限量同时在线",
+      "lineClaim": "商家描述：全 IEPL，单节点标称峰值 2.5 Gbps，60+ 节点（未经本站实测）",
+      "discountRule": "优惠适用范围与续费金额以结算页为准",
+      "pendingChecks": [
+        "未执行本站独立测速",
+        "提前续费是否重置当期额度待核实"
+      ],
+      "positioning": "比极速A版每月多 9 元、增加 100 GB，适合月均约 200 GB 用户。"
+    },
+    {
+      "planId": "JC-001-P05",
+      "offerId": "JC-001-P05-O01",
+      "rawName": "光速云 · 量子B版",
+      "currency": "CNY",
+      "rawPriceCycle": "68 元/月",
+      "rawQuota": "568 GB/月",
+      "statusTags": "已核实通过",
+      "sourceType": "项目方核实资料（源自商家页面整理，非本站实测）",
+      "evidenceDate": "2026-12-27",
+      "billingType": "monthly_reset",
+      "monthlyEligible": "yes",
+      "upfrontAmount": 68,
+      "billingCycleLabel": "68 元/月",
+      "amortizedMonthly": 68,
+      "quotaSummary": "568 GB/月（每 30 天自动刷新）",
+      "quotaNumericGB": 568,
+      "quotaIsMonthly": true,
+      "resetRule": "月付，每 30 天自动刷新",
+      "carryoverRule": "周期刷新，未标注结转",
+      "multiplier": "全节点 1 倍计费（商家资料记载）",
+      "deviceLimit": "多设备不限量同时在线",
+      "lineClaim": "商家描述：全 IEPL，单节点标称峰值 2.5 Gbps，60+ 节点，列出专业客服（未单列 7×24 运维；未经本站实测）",
+      "discountRule": "优惠适用范围与续费金额以结算页为准",
+      "pendingChecks": [
+        "未执行本站独立测速",
+        "超过 500 元大额长周期支付提示需人工客服"
+      ],
+      "positioning": "四款常规月付中满额折算单 GB 标价较低的高流量月付档。"
+    },
+    {
+      "planId": "JC-001-P06",
+      "offerId": "JC-001-P06-O01",
+      "rawName": "光速云 · 无界A版",
+      "currency": "CNY",
+      "rawPriceCycle": "138 元/月",
+      "rawQuota": "938 GB/月",
+      "statusTags": "已核实通过",
+      "sourceType": "项目方核实资料（源自商家页面整理，非本站实测）",
+      "evidenceDate": "2026-12-27",
+      "billingType": "monthly_reset",
+      "monthlyEligible": "yes",
+      "upfrontAmount": 138,
+      "billingCycleLabel": "138 元/月",
+      "amortizedMonthly": 138,
+      "quotaSummary": "938 GB/月（每 30 天自动刷新）",
+      "quotaNumericGB": 938,
+      "quotaIsMonthly": true,
+      "resetRule": "月付，每 30 天自动刷新",
+      "carryoverRule": "周期刷新，未标注结转",
+      "multiplier": "全节点 1 倍计费（商家资料记载）",
+      "deviceLimit": "多设备不限量同时在线",
+      "lineClaim": "商家描述：全 IEPL，单节点标称峰值 2.5 Gbps，60+ 节点，标注 7×24 运维（未经本站实测）",
+      "discountRule": "优惠适用范围与续费金额以结算页为准",
+      "pendingChecks": [
+        "未执行本站独立测速"
+      ],
+      "positioning": "面向月流量持续超过 568 GB 的重度流量需求。"
+    },
+    {
+      "planId": "JC-001-P07",
+      "offerId": "JC-001-P07-O01",
+      "rawName": "光速云 · 定制套餐",
+      "currency": "CNY",
+      "rawPriceCycle": "展示价 680 元/月",
+      "rawQuota": "500 GB/月",
+      "statusTags": "已核实通过，定制/展示",
+      "sourceType": "项目方核实资料（源自商家页面整理，非本站实测）",
+      "evidenceDate": "2026-12-27",
+      "billingType": "custom_display",
+      "monthlyEligible": "unknown",
+      "upfrontAmount": 680,
+      "billingCycleLabel": "展示价 680 元/月（定制询价）",
+      "amortizedMonthly": 680,
+      "quotaSummary": "500 GB/月（页面写明每月赠送，可按需调整）",
+      "quotaNumericGB": 500,
+      "quotaIsMonthly": true,
+      "resetRule": "刷新日期需向客服确认",
+      "carryoverRule": "定制条款需向客服确认",
+      "multiplier": "流量倍率与带宽上限需向客服确认",
+      "deviceLimit": "不限客户端数量，支持多端同时在线（独享 IP 条件需确认）",
+      "lineClaim": "商家描述：全 IPLC 接入，宣称提供美国原生家宽/静态 IP（其他地区 IP 类型需逐项确认；未经本站实测）",
+      "discountRule": "定制展示价，不参与常规价格表直接横比，最终报价与部署费以客服确认为准",
+      "pendingChecks": [
+        "展示价非标准结算价",
+        "独享条件/超额收费/退款与 SLA 均须书面向客服确认",
+        "未执行本站独立测速"
+      ],
+      "positioning": "独立分栏展示的定制询价方案，不可直接混入常规零售月付排行。"
+    }
+  ],
+  "regionsInSource": {
+    "standardPlansNote": "适用于永久C套餐、极速A版、流光C版、量子B版、无界A版",
+    "standardExplicitCounts": [
+      {
+        "region": "香港",
+        "count": 20
+      },
+      {
+        "region": "台湾",
+        "count": 5
+      },
+      {
+        "region": "日本",
+        "count": 10
+      },
+      {
+        "region": "新加坡",
+        "count": 10
+      },
+      {
+        "region": "美国",
+        "count": 10
+      },
+      {
+        "region": "马来西亚",
+        "count": 2
+      }
+    ],
+    "standardExplicitTotal": 57,
+    "standardOtherListed": [
+      "英国",
+      "法国",
+      "德国",
+      "土耳其",
+      "泰国",
+      "巴西等（未标具体数量）"
+    ],
+    "lightweightBExplicitCounts": [
+      {
+        "region": "香港",
+        "count": 20
+      },
+      {
+        "region": "台湾",
+        "count": 10
+      },
+      {
+        "region": "日本",
+        "count": 10
+      },
+      {
+        "region": "新加坡",
+        "count": 10
+      },
+      {
+        "region": "美国",
+        "count": 10
+      },
+      {
+        "region": "韩国",
+        "count": 2
+      },
+      {
+        "region": "阿根廷",
+        "count": 2
+      }
+    ],
+    "lightweightBExplicitTotal": 64,
+    "lightweightBOtherListed": [
+      "马来西亚（未单列数量）",
+      "越南",
+      "菲律宾",
+      "泰国",
+      "印度",
+      "德国",
+      "法国",
+      "英国等"
+    ],
+    "caveat": "实时在线节点数量会随运维动态波动，标称 2.5 Gbps 峰值不可直接推算实际单线程下载速度。"
+  },
+  "clientEntriesInSource": [
+    {
+      "platform": "Android",
+      "osVersion": "5.0+",
+      "clientCount": "2 个",
+      "method": "直接下载、扫码"
+    },
+    {
+      "platform": "iOS",
+      "osVersion": "12.0+",
+      "clientCount": "1 个",
+      "method": "直接下载、扫码"
+    },
+    {
+      "platform": "macOS",
+      "osVersion": "10.15+",
+      "clientCount": "1 个",
+      "method": "直接下载、扫码"
+    },
+    {
+      "platform": "Windows",
+      "osVersion": "10+",
+      "clientCount": "1 个",
+      "method": "直接下载、扫码"
+    }
+  ],
+  "clientVerificationCaveat": "页面可确认提供上述下载入口及仪表盘（知识库、购买订阅、节点状态、我的工单、流量明细）；客户端开发归属、具体软件名称、第三方 Clash/sing-box/Shadowrocket 订阅兼容性与实机安装结果尚未经本站独立核实。",
+  "mediaClaimsInSource": "前六款商家页面列出 Netflix、Disney+、ChatGPT、TikTok；定制套餐列出 ChatGPT、Claude、TikTok 直播及流媒体访问。以上均为商家页面列举，未经本站各地区登录、播放或内容库独立测试。",
+  "pendingVerificationList": [
+    "本站独立延迟、丢包、晚高峰吞吐与长期可用率实测（当前状态：NOT_RUN，缺自有授权测试环境）",
+    "退款政策与提前续费是否立即重置当期流量的具体条款（资料未提供完整退款细则，须下单前向商家核实）",
+    "同时在线公网 IP 数量上限与账号共享边界（“不限设备数量”不自动等同允许跨家庭共享账号）",
+    "第三方客户端（Clash Verge Rev / Mihomo / sing-box / Shadowrocket）实际订阅格式兼容性"
+  ]
+}

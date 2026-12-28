@@ -1,0 +1,300 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath, isPromoEnabled, SITE } from '@/lib/site';
+import brandsCatalog from '@/data/public/brands-catalog.json';
+import promoLinksData from '@/data/public/promo-links.json';
+import { EXTRA_BRAND_DOSSIERS } from '@/lib/brands-registry';
+
+const promoOn = isPromoEnabled();
+const promoByBrand = new Map(promoLinksData.links.map((l) => [l.brandId, l]));
+const dossierMap = new Map(EXTRA_BRAND_DOSSIERS.map((d) => [d.brandId, `/brands/${d.slug}/`]));
+const enrichedBrands = brandsCatalog.brands.map((b) => ({
+  ...b,
+  profilePath: b.profilePath || dossierMap.get(b.brandId) || null,
+}));
+
+const page = getPageByPath('/airports/');
+const brandsPayload = JSON.stringify(enrichedBrands);
+const monthlyBrandsCount = brandsCatalog.brands.filter((b) => b.hasMonthlyPlanInBrand).length;
+const onetimeBrandsCount = brandsCatalog.brands.filter((b) => b.hasOneTimePackInBrand).length;
+const conflictBrandsCount = brandsCatalog.brands.filter((b) => b.hasConflictPlans).length;
+---
+<BaseLayout
+  page={page}
+  schemaType="CollectionPage"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推荐与评测' }, { name: '机场导航与品牌查询' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">交互工具一 · 品牌查询 · T</span>
+          <span class="badge">已登记品牌：{brandsCatalog.totalBrands} 家</span>
+          <span class="badge">数据基线：{brandsCatalog.baselineDate}</span>
+        </div>
+        <h1 class="page-h1">机场导航与品牌查询：79 家已审核登记品牌全量本地检索</h1>
+        <p class="page-lead">
+          顶部“品牌查询”与本页共用唯一规范路径（<code>/airports/#search</code>），不另建重复页面。支持中文名称、英文别名、付款周期、实际首付预算、流量规模、设备限制与证据状态组合筛选；严格区分“品牌存在月付产品”与“某具体套餐支持月付”。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-AIR-01"
+        question="在 79 家已登记机场品牌中，如何区分品牌级月付与套餐级月付？"
+        conclusion={`本库 79 家品牌中共有 ${monthlyBrandsCount} 家至少存在 1 款常规自然月付套餐，${onetimeBrandsCount} 家提供按次总量包，${conflictBrandsCount} 家存在双值冲突待核实项。注意：品牌目录标注“品牌有月付”仅表示该品牌下存在某款月付档位，不代表该品牌下的年付特价档也能按月付购买（需到“月付机场”或“机场价格”按具体套餐 ID 核对）。`}
+        evidence="数据源为通用机场品牌数据库 V4.1.1 脱敏索引（0 原始推广参数泄露，全部 79 家实测状态统一标为未实测）。"
+      />
+    </div>
+
+    <!-- Tool #1: Brand Search (#search) -->
+    <section id="search" class="card" aria-label="品牌查询筛选器" style="margin:22px 0 28px;scroll-margin-top:90px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <h2 style="margin:0;font-size:1.22rem;color:var(--jp-brand-dark);">品牌查询（支持中英文名、账期、预算、设备与证据状态）</h2>
+        <button type="button" id="bs-clear" class="btn btn-outline" style="min-height:40px;padding:0 14px;font-size:0.88rem;">清除全部条件</button>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label for="bs-query">品牌中文名 / 英文别名 / 编号</label>
+          <input id="bs-query" type="search" placeholder="如：光速云、guangsuyun、JustMySocks、JC-001" />
+        </div>
+        <div class="field">
+          <label for="bs-cycle">品牌账期包含条件</label>
+          <select id="bs-cycle">
+            <option value="all" selected>全部付款周期</option>
+            <option value="monthly_brand">品牌有自然月付套餐</option>
+            <option value="yearly_brand">品牌有年付套餐</option>
+            <option value="onetime_brand">品牌有一次性总量包</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bs-budget">最低首付预算（CNY 档位）</label>
+          <select id="bs-budget">
+            <option value="all" selected>不限（含 CNY、USD 及未知）</option>
+            <option value="20">CNY 最低首付 ≤ ¥20</option>
+            <option value="50">CNY 最低首付 ≤ ¥50</option>
+            <option value="100">CNY 最低首付 ≤ ¥100</option>
+            <option value="usd">仅美元（USD）报价品牌</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bs-quota">流量规模</label>
+          <select id="bs-quota">
+            <option value="all" selected>全部流量规模</option>
+            <option value="high">含 ≥ 500 GB 大流量方案</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bs-device">设备限制声明</label>
+          <select id="bs-device">
+            <option value="all" selected>全部（含未知）</option>
+            <option value="unlimited_claimed">资料标注不限设备</option>
+            <option value="limited_numeric">明确限制设备/IP 数量</option>
+            <option value="unknown">未知（资料未明确标注）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bs-evidence">资料与证据状态</label>
+          <select id="bs-evidence">
+            <option value="all" selected>全部 79 家</option>
+            <option value="batch1">已建深度档案（7 家）</option>
+            <option value="active">在售资料已核实（排除纯历史）</option>
+            <option value="conflict">含双值冲突待核实项</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bs-status" style="margin:16px 0 8px;font-size:0.92rem;font-weight:600;color:var(--jp-brand-dark);" aria-live="polite">
+        当前共显示 {brandsCatalog.totalBrands} 家已审核登记品牌。
+      </div>
+      {promoOn && (
+        <p style="margin:0 0 8px;font-size:0.84rem;color:var(--jp-text-muted);">
+          商业披露：{SITE.promoDisclosureText} 仅 34 家获授权推广组品牌显示注册入口（详见 <a href="/offers/#authorized-registrations">34 家注册入口与优惠码一览</a>），45 家仅收录品牌不设推广链接；列表按数据库编号排列，非实力排名。
+        </p>
+      )}
+
+      <div class="table-wrap" style="margin-top:8px;">
+        <table id="bs-table">
+          <thead>
+            <tr>
+              <th>编号与品牌名（别名）</th>
+              <th>付款周期标签</th>
+              <th>最低首付 / 品牌月付起步</th>
+              <th>设备条款摘录</th>
+              <th>线路声明（暂未实测）</th>
+              <th>证据与建档状态</th>
+              {promoOn && <th>注册入口</th>}
+            </tr>
+          </thead>
+          <tbody id="bs-tbody">
+            {enrichedBrands.map((b) => (
+              <tr data-brand-id={b.brandId}>
+                <td>
+                  <strong>{b.name}</strong>
+                  {b.aliases.length > 0 && <span style="color:var(--jp-text-muted);font-size:0.84rem;"> ({b.aliases.join(', ')})</span>}
+                  <br />
+                  <small style="color:var(--jp-text-muted);">{b.brandId} · {b.planCount} 条原始套餐</small>
+                </td>
+                <td>
+                  {b.billingPeriods.length > 0 ? b.billingPeriods.join(' / ') : '未知'}
+                  <br />
+                  <small style="color:var(--jp-text-muted);">
+                    {b.hasMonthlyPlanInBrand ? '品牌有月付档（需核具体套餐）' : '资料未见常规自然月付'}
+                  </small>
+                </td>
+                <td>
+                  {b.minUpfrontCNY !== null && <div>CNY 首付起：<strong>¥{b.minUpfrontCNY}</strong></div>}
+                  {b.minUpfrontUSD !== null && <div>USD 首付起：<strong>${b.minUpfrontUSD}</strong></div>}
+                  {b.minUpfrontCNY === null && b.minUpfrontUSD === null && <div>未知/历史归档</div>}
+                  {b.minRealMonthlyCNY !== null && <small style="color:var(--jp-primary);">自然月付起 ¥{b.minRealMonthlyCNY}/月</small>}
+                  {b.minRealMonthlyUSD !== null && <small style="color:var(--jp-primary);">自然月付起 ${b.minRealMonthlyUSD}/月</small>}
+                </td>
+                <td style="font-size:0.86rem;">{b.deviceSummary}</td>
+                <td style="font-size:0.86rem;">{b.lineSummary}</td>
+                <td>
+                  <span class:list={['badge', b.profilePath ? 'badge-verified' : b.hasConflictPlans ? 'badge-warn' : '']}>
+                    {b.evidenceStatus}
+                  </span>
+                  {b.hasConflictPlans && <div><small style="color:var(--jp-warn-text);">含冲突冻结项</small></div>}
+                  {b.profilePath || dossierMap.get(b.brandId) ? (
+                    <div style="margin-top:4px;"><a href={b.profilePath || dossierMap.get(b.brandId)}>查看完整档案 →</a></div>
+                  ) : (
+                    <div style="margin-top:4px;"><a href={`/prices/?q=${encodeURIComponent(b.brandId)}`}>查看套餐价格</a></div>
+                  )}
+                </td>
+                {promoOn && (
+                  <td style="white-space:nowrap;">
+                    {promoByBrand.has(b.brandId) ? (
+                      <div>
+                        <a
+                          class="btn btn-outline"
+                          href={promoByBrand.get(b.brandId)!.promoUrl}
+                          target="_blank"
+                          rel="nofollow sponsored noopener"
+                          style="min-height:32px;padding:0 10px;font-size:0.8rem;"
+                        >
+                          官网注册 ↗
+                        </a>
+                        {promoByBrand.get(b.brandId)!.isCandidate && (
+                          <div><small style="color:var(--jp-warn-text);">候选入口</small></div>
+                        )}
+                      </div>
+                    ) : (
+                      <small style="color:var(--jp-text-muted);">仅收录（无推广）</small>
+                    )}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="prose-container" style="margin-bottom:28px;">
+      <article class="article-body" data-main-content>
+        <h2>首批已建深度事实档案的品牌（7 家）</h2>
+        <p>
+          为避免机械生成 79 篇仅替换品牌名称的空壳评测页，本站仅对条款完整、无冲突且具备典型计费研究价值的品牌分批建立独立档案。除首批示范与主推品牌 <a href="/brands/guangsuyun/">光速云（JC-001）</a> 外，现已上线以下 6 份非推广客观品牌档案：
+        </p>
+        <ul>
+          {EXTRA_BRAND_DOSSIERS.map((d) => (
+            <li>
+              <a href={`/brands/${d.slug}/`}><strong>{d.name}（{d.brandId}）</strong></a> — {d.focusTag}
+            </li>
+          ))}
+        </ul>
+        <h2>79 家品牌登记口径与冲突冻结规则</h2>
+        <p>
+          本目录直接基于 V4.1.1 脱敏基线生成，严格执行三条核验准则：第一，<strong>品牌有月付 ≠ 具体套餐可月付</strong>，必须下钻至具体套餐 ID 核对报价分支；第二，原文未标注设备数量上限的品牌一律标记为<strong>未知</strong>，不得写成“不限设备”；第三，存在双值冲突的条目（如 <code>JC-030-P11</code> 同时出现 650 GB 与 1000 GB 描述）保持冻结标注，暂不参与确定性单位流量排序。
+        </p>
+      </article>
+    </div>
+  </div>
+
+  <script id="bs-brands-data" type="application/json" set:html={brandsPayload} />
+  <script is:inline>
+    (function () {
+      const brands = JSON.parse(document.getElementById('bs-brands-data')?.textContent || '[]');
+      const queryEl = document.getElementById('bs-query');
+      const cycleEl = document.getElementById('bs-cycle');
+      const budgetEl = document.getElementById('bs-budget');
+      const quotaEl = document.getElementById('bs-quota');
+      const deviceEl = document.getElementById('bs-device');
+      const evidenceEl = document.getElementById('bs-evidence');
+      const clearBtn = document.getElementById('bs-clear');
+      const statusEl = document.getElementById('bs-status');
+      const rows = [...document.querySelectorAll('#bs-tbody tr')];
+      const byId = new Map(brands.map((b) => [b.brandId, b]));
+
+      function applyFilter() {
+        const q = queryEl.value.trim().toLowerCase();
+        const cycle = cycleEl.value;
+        const budget = budgetEl.value;
+        const quota = quotaEl.value;
+        const device = deviceEl.value;
+        const evidence = evidenceEl.value;
+
+        let shown = 0;
+        let unknownDeviceShown = 0;
+        for (const tr of rows) {
+          const b = byId.get(tr.getAttribute('data-brand-id'));
+          if (!b) continue;
+          let ok = true;
+          if (q) {
+            const hay = `${b.brandId} ${b.name} ${(b.aliases || []).join(' ')} ${b.researchDirection}`.toLowerCase();
+            if (!hay.includes(q)) ok = false;
+          }
+          if (ok && cycle === 'monthly_brand' && !b.hasMonthlyPlanInBrand) ok = false;
+          if (ok && cycle === 'yearly_brand' && !b.hasYearlyPlanInBrand) ok = false;
+          if (ok && cycle === 'onetime_brand' && !b.hasOneTimePackInBrand) ok = false;
+
+          if (ok && budget !== 'all') {
+            if (budget === 'usd') {
+              if (b.minUpfrontUSD === null) ok = false;
+            } else {
+              const lim = Number(budget);
+              if (b.minUpfrontCNY === null || b.minUpfrontCNY > lim) ok = false;
+            }
+          }
+          if (ok && quota === 'high' && !b.hasHighDataPlan) ok = false;
+          if (ok && device !== 'all' && b.deviceLimitCategory !== device) ok = false;
+          if (ok && evidence === 'batch1' && !b.profilePath) ok = false;
+          if (ok && evidence === 'active' && b.allHistorical) ok = false;
+          if (ok && evidence === 'conflict' && !b.hasConflictPlans) ok = false;
+
+          tr.hidden = !ok;
+          if (ok) {
+            shown++;
+            if (b.deviceLimitCategory === 'unknown') unknownDeviceShown++;
+          }
+        }
+
+        if (shown === 0) {
+          statusEl.textContent = '筛选结果：0 家品牌匹配当前组合条件。点击“清除全部条件”可恢复 79 家完整列表。';
+        } else {
+          statusEl.textContent = `筛选结果：共 ${shown} / ${brands.length} 家品牌匹配（其中 ${unknownDeviceShown} 家设备限制字段标注为“未知”，未按无限制处理）。`;
+        }
+      }
+
+      [queryEl, cycleEl, budgetEl, quotaEl, deviceEl, evidenceEl].forEach((el) => {
+        el.addEventListener('input', applyFilter);
+        el.addEventListener('change', applyFilter);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        queryEl.value = '';
+        cycleEl.value = 'all';
+        budgetEl.value = 'all';
+        quotaEl.value = 'all';
+        deviceEl.value = 'all';
+        evidenceEl.value = 'all';
+        applyFilter();
+      });
+
+      applyFilter();
+    })();
+  </script>
+</BaseLayout>

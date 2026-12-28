@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import { EXTRA_ENTRY_PAGES } from '@/lib/extra-pages';
+
+const page = EXTRA_ENTRY_PAGES.find((p) => p.path === '/glossary/')!;
+const faqs = [
+  { question: '什么是“折算月均”与“真实月付”的核心差别？', answer: '折算月均是把长周期应付总额除以覆盖月数得到的平均展示值（如 99 元/年 = 8.25 元/月）；真实月付则是指同一套餐 ID 下确实允许按单月独立付款结算。' },
+  { question: '什么是代理客户端的 TUN 模式？', answer: 'TUN 模式在操作系统创建一张虚拟网卡接管全局 IP 层流量，比仅设置 HTTP/SOCKS 系统代理覆盖面更广，但需注意系统权限与虚拟网卡驱动冲突回退。' },
+  { question: '什么是连接成功率的正确分母？', answer: '成功率 = 成功数 ÷（成功数 + 失败数）。失败样本必须计入分母，未执行样本单独记录不计入；分母为 0 时记为未知，绝不能写成 0%。' },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '术语百科' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">统一实体词典 · S</span>
+          <span class="badge">复核日期：{page.dateModified}</span>
+        </div>
+        <h1 class="page-h1">机场与代理网络核心术语百科</h1>
+        <p class="page-lead">
+          将计费账期、线路传输、代理协议、客户端内核与性能统计五大领域的高频易混概念集中统一定义，确保全站研究、工具、评测与问答使用同一事实语言。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-GLOSSARY-01"
+        question="为什么看机场评测与套餐页前必须先对齐关键术语定义？"
+        conclusion="因为商家常用“折算月均”“不限设备”“不限时”“全专线”“2.5Gbps 峰值”等模糊说法制造认知落差；只有先分清物理概念、计费口径与统计分母，才能避免为错觉买单。"
+        evidence="所有定义均与机场脉搏 /methodology/、/research/monthly-eligibility/ 与 /stability/ 口径保持一致。"
+      />
+
+      <DeepTopicSection slug="glossary" />
+
+      <article class="article-body" data-main-content>
+        <h2>常见问题解答（FAQ）</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3 data-faq-question="true">{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</BaseLayout>

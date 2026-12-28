@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageByPath, SITE } from '@/lib/site';
+
+const page = getPageByPath('/about/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '关于我们' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <span class="badge badge-verified">站点定位与编辑原则</span>
+        <h1 class="page-h1">关于{SITE.nameZh}（{SITE.nameEn}）</h1>
+        <p class="page-lead">{SITE.slogan}</p>
+      </header>
+
+      <article class="article-body" data-main-content>
+        <h2>为什么建设{SITE.nameZh}</h2>
+        <p>
+          在中文网络搜索中，准备续费或遭遇节点断连的用户最容易看到的往往是两类极端内容：一类是堆满“天花板”“全网第一”口号的综合推荐排行榜，另一类是只凭单次打不开官网就喊“跑路了”的情绪帖。两者都无法回答用户真正关心的问题：当前异常到底出在我的设备、本地宽带、客户端配置，还是机场服务端？标着“月均 8 元”的年付到底能不能按月买？继续续费的资金敞口有多大？
+        </p>
+        <p>
+          {SITE.nameZh}（<code>{SITE.domain}</code>）是一个专注<strong>机场稳定性研究、网络异常交互式诊断、运营状态证据分层与续费成本决策</strong>的独立原创网站。我们不把本站做成普通综合机场排行榜的复制站，也不通过虚构实时在线率或专家头衔来制造权威幻觉。
+        </p>
+
+        <h2>我们专注什么，以及暂不主攻什么</h2>
+        <p><strong>核心服务五类真实场景：</strong></p>
+        <ul>
+          <li>准备购买或续费机场服务、希望先算清首付与回本周期的用户；</li>
+          <li>遇到全部节点超时或订阅更新失败、需要逐步排查而非盲目重买的用户；</li>
+          <li>遇到官网打不开或局部波动、想按四层证据核对服务运营状态的用户；</li>
+          <li>希望用同条件对照方法判断晚高峰稳定性与实际吞吐质量的用户；</li>
+          <li>想厘清一次性总量包、周期刷新套餐与提前续费条款差异的用户。</li>
+        </ul>
+        <p><strong>当前明确暂不主攻的方向：</strong></p>
+        <p>
+          本站暂不建设综合 VPN 下载站、免费节点大全、完整软件下载站、通用 AI 工具大全、AI 短剧制作、跨境电商代理销售或游戏加速器大全。相关行业知识仅在直接辅助本站核心排障与稳定性研究时按需引用。
+        </p>
+
+        <h2>编辑底线与数据边界</h2>
+        <ul>
+          <li>不虚构作者资历、虚拟团队成员、历史运营年限或虚假用户评价。</li>
+          <li>不编造实时监控在线率、7 天/30 天历史曲线或未经授权环境的实测测速结果。</li>
+          <li>不在文章中自动刷最新日期制造“伪更新”，每次更新均基于真实数据或方法修订。</li>
+          <li>严格隔离商业推广区与独立研究/工具逻辑，详见 <a href="/disclosure/">推广披露</a> 与 <a href="/methodology/">研究方法</a>。</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

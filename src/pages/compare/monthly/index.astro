@@ -1,0 +1,210 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import plansCatalog from '@/data/public/plans-catalog.json';
+import research from '@/data/public/monthly-eligibility-research.json';
+
+const page = getPageByPath('/compare/monthly/');
+const raw = research.cohorts.rawStructure;
+const active = research.cohorts.auditedActiveSale;
+
+const eligiblePlans = plansCatalog.plans.filter((p) => p.planMonthlyEligible);
+const brandMonthlyButPlanNot = plansCatalog.plans.filter((p) => !p.planMonthlyEligible && p.brandHasOtherMonthly && p.hasYearlyOffer);
+const dayCyclePlans = plansCatalog.plans.filter(
+  (p) => (p.billingPeriods as string[]).includes('30天') || (p.billingPeriods as string[]).includes('31天')
+);
+
+const payload = JSON.stringify(
+  eligiblePlans.map((p) => ({
+    planId: p.planId,
+    brandName: p.brandName,
+    rawName: p.rawName,
+    currency: p.currency,
+    realMonthlyPrice: p.realMonthlyPrice,
+    rawPriceCycle: p.rawPriceCycle,
+    rawQuota: p.rawQuota,
+    monthlyQuotaGB: p.monthlyQuotaGB,
+    isPromoConditional: p.isPromoConditional,
+    deviceSummary: p.deviceSummary,
+    profilePath: p.profilePath,
+  }))
+);
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '价格与选购' }, { name: '月付机场' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">套餐级真实月付筛选 · T+S</span>
+          <span class="badge">关联原创月付资格研究</span>
+        </div>
+        <h1 class="page-h1">月付机场筛选：只看当前套餐真实支持自然月付的方案</h1>
+        <p class="page-lead">
+          “这家机场有月付”不等于“你看中的这个低价套餐能按月买”。本页严格以 716 个审核报价分支中的<strong>同套餐 ID 自然月分支</strong>为入选门槛，剔除历史归档、定制展示与 30 天/31 天按天周期，并公开全部排除项。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-MON-01"
+        question="为什么必须区分“品牌有月付”和“当前套餐支持月付”？"
+        conclusion={`原创复算显示：在原始结构 72 个仅年付无同档月付的套餐（涉及 ${raw.brandVsPlan.distinctBrandsInvolved} 家品牌）中，高达 ${raw.brandVsPlan.plansWhoseBrandHasOtherMonthly} 个（${raw.brandVsPlan.brandHasOtherMonthlyRatePercent}%）所属品牌的其他高价档存在月付（例如光速云有 25 元/月极速A版，但 99 元/年轻量B版不能按 8.25 元月付）。若按品牌级打标，会把这 64 个只能年付的套餐错误放进月付清单。`}
+        evidence={`审核在售口径下，共筛选出 ${eligiblePlans.length} 个当前套餐具备真实自然月付分支的方案；另有 ${brandMonthlyButPlanNot.length} 个同品牌他档有月付但本档仅年付的套餐已被严格隔离。`}
+      />
+
+      <div class="grid-3" style="margin:20px 0 24px;">
+        <div class="card-subtle">
+          <div class="stat-value">{eligiblePlans.length}</div>
+          <div class="stat-label">入选：审核在售同档自然月付套餐</div>
+        </div>
+        <div class="card-subtle">
+          <div class="stat-value">{brandMonthlyButPlanNot.length}</div>
+          <div class="stat-label">隔离：品牌有月付但本档仅年付</div>
+        </div>
+        <div class="card-subtle">
+          <div class="stat-value">{dayCyclePlans.length}</div>
+          <div class="stat-label">单列：30天 / 31天按天计费套餐</div>
+        </div>
+      </div>
+
+      <article class="article-body" data-main-content>
+        <h2>一、真实月付套餐交互筛选（仅限同套餐 ID 存在自然月付分支）</h2>
+        <p>
+          下方筛选器已自动屏蔽“品牌其他套餐有月付、当前套餐没有”的全部条目，并严格分币种展示。想进一步核算月付 vs 年付回本周期，请进入<a href="/compare/billing/">月付与年付比较</a>或<a href="/tools/renewal/">套餐试算器</a>。
+        </p>
+      </article>
+
+      <section class="card" aria-label="真实月付套餐筛选器" style="margin:18px 0 26px;">
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="mo-query">品牌或套餐名搜索</label>
+            <input id="mo-query" type="search" placeholder="如：光速云、极速A版…" />
+          </div>
+          <div class="field">
+            <label for="mo-currency">币种分组</label>
+            <select id="mo-currency">
+              <option value="CNY" selected>人民币（CNY）</option>
+              <option value="USD">美元（USD）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mo-cap">真实月付价格上限</label>
+            <select id="mo-cap">
+              <option value="99999" selected>不限</option>
+              <option value="20">≤ 20</option>
+              <option value="35">≤ 35</option>
+              <option value="60">≤ 60</option>
+              <option value="100">≤ 100</option>
+            </select>
+          </div>
+        </div>
+        <div id="mo-status" style="margin:12px 0 8px;font-size:0.9rem;font-weight:600;color:var(--jp-brand-dark);" aria-live="polite"></div>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>套餐编号与名称</th>
+                <th>真实月付价</th>
+                <th>原文价格周期</th>
+                <th>流量额度</th>
+                <th>设备条款摘录</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="mo-tbody">
+              {eligiblePlans.filter((p) => p.currency === 'CNY').slice(0, 15).map((p) => (
+                <tr>
+                  <td><strong>{p.brandName}</strong> · {p.rawName} <small>({p.planId})</small></td>
+                  <td><strong>¥{p.realMonthlyPrice} / 月</strong></td>
+                  <td>{p.rawPriceCycle}</td>
+                  <td>{p.rawQuota}</td>
+                  <td style="font-size:0.84rem;">{p.deviceSummary}</td>
+                  <td><a href={`/compare/?plans=${encodeURIComponent(p.planId)}`}>加入对比</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <article class="article-body" data-main-content>
+        <h2>二、被明确排除出本页筛选的四类项目</h2>
+        <ul>
+          <li><strong>品牌其他套餐有月付但当前套餐仅年付（{brandMonthlyButPlanNot.length} 个在售套餐）</strong>：例如 <code>JC-001-P02</code>（光速云轻量B版 99 元/年），绝不因光速云存在 25 元/月极速A版而将轻量B版误归入月付列表。</li>
+          <li><strong>30 天 / 31 天按天计费周期（{dayCyclePlans.length} 个套餐）</strong>：按天数滚动结算与自然月在跨闰月及续费日期上不同，单列留档而不自动混入自然月付。</li>
+          <li><strong>历史归档与定制询价展示</strong>：如 <code>JC-034</code> 全部历史报价行与 <code>JC-001-P07</code> 定制展示档（680 元/月展示价非标准零售价）。</li>
+          <li><strong>双值冲突冻结套餐（14 条）</strong>：未核实解决前不参与任何确定性比价排序。</li>
+        </ul>
+
+        <div class="callout callout-primary">
+          <p class="callout-title">深入阅读原创数据研究</p>
+          <p style="margin:0;">
+            查阅完整三口径对照表与三组统计图表：<a href="/research/monthly-eligibility/">月均价能按月付吗？机场套餐实际付款周期研究</a>（原始口径 55.38%｜在售口径 {active.yearlyWithoutMonthlyRatePercent}%），或直接进入<a href="/compare/billing/">月付与年付比较</a>与<a href="/tools/renewal/">套餐试算器</a>。
+          </p>
+        </div>
+      </article>
+
+      <DeepTopicSection slug="monthly" />
+    </div>
+  </div>
+
+  <script id="mo-data" type="application/json" set:html={payload} />
+  <script is:inline>
+    (function () {
+      const plans = JSON.parse(document.getElementById('mo-data')?.textContent || '[]');
+      const qEl = document.getElementById('mo-query');
+      const curEl = document.getElementById('mo-currency');
+      const capEl = document.getElementById('mo-cap');
+      const statusEl = document.getElementById('mo-status');
+      const tbodyEl = document.getElementById('mo-tbody');
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function render() {
+        const q = qEl.value.trim().toLowerCase();
+        const cur = curEl.value;
+        const cap = Number(capEl.value);
+        const sym = cur === 'USD' ? '$' : '¥';
+
+        const list = plans
+          .filter((p) => {
+            if (p.currency !== cur) return false;
+            if ((p.realMonthlyPrice ?? 999999) > cap) return false;
+            if (q && !`${p.planId} ${p.brandName} ${p.rawName}`.toLowerCase().includes(q)) return false;
+            return true;
+          })
+          .sort((a, b) => (a.realMonthlyPrice ?? 999999) - (b.realMonthlyPrice ?? 999999));
+
+        statusEl.textContent = `当前币种（${cur}）下符合条件的同档真实月付套餐共 ${list.length} 条（展示前 ${Math.min(list.length, 30)} 条）。`;
+        if (list.length === 0) {
+          tbodyEl.innerHTML = '<tr><td colspan="6">暂无匹配的同档真实月付套餐。</td></tr>';
+          return;
+        }
+        tbodyEl.innerHTML = list
+          .slice(0, 30)
+          .map((p) => `<tr>
+            <td><strong>${esc(p.brandName)}</strong> · ${esc(p.rawName)}<br><small style="color:var(--jp-text-muted);">${esc(p.planId)}</small></td>
+            <td><strong>${sym}${p.realMonthlyPrice} / 月</strong>${p.isPromoConditional ? '<br><small style="color:var(--jp-warn-text);">含促销条件</small>' : ''}</td>
+            <td>${esc(p.rawPriceCycle)}</td>
+            <td>${esc(p.rawQuota)}</td>
+            <td style="font-size:0.84rem;">${esc(p.deviceSummary)}</td>
+            <td><a href="/compare/?plans=${encodeURIComponent(p.planId)}">加入对比</a></td>
+          </tr>`)
+          .join('');
+      }
+
+      qEl.addEventListener('input', render);
+      curEl.addEventListener('change', render);
+      capEl.addEventListener('change', render);
+      render();
+    })();
+  </script>
+</BaseLayout>

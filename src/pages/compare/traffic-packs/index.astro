@@ -1,0 +1,134 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/compare/traffic-packs/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '续费与比较' }, { name: '不限时套餐' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">分表对比 · S</span>
+          <span class="badge badge-warn">一次性总量与月度刷新严禁混表</span>
+        </div>
+        <h1 class="page-h1">不限时流量包 vs 周期流量套餐：总量规则、剩余价值与适用人群对比</h1>
+        <p class="page-lead">
+          一次性不限时流量包能避免“月底流量清零浪费”，但也伴随着更长的服务存续依赖与高倍率扣减风险。本页严格将一次性总量额度与按月刷新额度分表呈现，帮你算清真实单价与边界。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-PACK-01"
+        question="什么情况下选不限时流量包更划算，什么情况下反而不划算？"
+        conclusion="如果你的月均流量极低（例如每月 5–25 GB）、使用高度不规律（出差/查资料集中在少数月份）或仅作主备冗余，不限时总量包通常比反复续月付更省心；但如果每月稳定消耗超过 50–80 GB，周期刷新套餐的单位流量成本往往显著更低。同时务必牢记：不限时流量包标注的是“总量”，绝不可写成“GB/月”。"
+        evidence="依据项目方核实数据库 V4.1.1（131 条按次报价分支与 299 条按月报价分支结构对照）及 JC-001-P01、JC-030-P11 案例核对。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、一次性总量额度 vs 每月刷新额度（严格分表）</h2>
+        <p>
+          很多比价表格最大的错误，是把“247 GB 总量”和“69 GB/月”放进同一列数字里直接排序。两者在计费生命周期上完全不同，必须分表审视：
+        </p>
+
+        <h3>表 A：一次性总量包（按次计费，扣减同一份流量池）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>样本类型 / ID</th>
+                <th>标价与周期</th>
+                <th>一次性总流量</th>
+                <th>刷新与有效期条款</th>
+                <th>核对要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>光速云 永久C套餐（<code>JC-001-P01</code>）</td>
+                <td>147 元/次</td>
+                <td>共 247 GB（非每月额度）</td>
+                <td>不按周期刷新；页面标注永久不过期、用完即止</td>
+                <td>全节点 1x 计费（资料记载）；不支持优惠打折；约 ¥0.60/GB（1x 理论值）</td>
+              </tr>
+              <tr>
+                <td>冲突冻结例：环球专线独享包（<code>JC-030-P11</code>）</td>
+                <td>458 元/次</td>
+                <td>卡片 650 GB / 详情 1000 GB（双值冲突）</td>
+                <td>标注不限时、用完即止</td>
+                <td><strong>双值未核实前暂停计算单 GB 成本</strong>，禁止自行二选一</td>
+              </tr>
+              <tr>
+                <td>常规小额备用包（匿名结构示例）</td>
+                <td>按次一次性支付</td>
+                <td>常见 100–500 GB 总量</td>
+                <td>部分设“365天有效”或“无时间限制”</td>
+                <td>必须核实“不限时”是否附带长期不登录回收条款</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>表 B：周期刷新套餐（按月/每 30 天重置，未用完通常清零）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>样本类型 / ID</th>
+                <th>标价与账期</th>
+                <th>每周期刷新额度</th>
+                <th>12 个月名义总发放量</th>
+                <th>核对要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>光速云 轻量B版（<code>JC-001-P02</code>）</td>
+                <td>99 元/年（折合 8.25 元/月）</td>
+                <td>69 GB/月（每 30 天刷新）</td>
+                <td>828 GB（须每月均匀消耗，单月封顶 69 GB）</td>
+                <td>不可按 8.25 元单月付；单月超 69 GB 时不能借用下月额度</td>
+              </tr>
+              <tr>
+                <td>光速云 极速A版（<code>JC-001-P03</code>）</td>
+                <td>25 元/月</td>
+                <td>168 GB/月（每 30 天刷新）</td>
+                <td>按需逐月续费，随时可停</td>
+                <td>支持独立月付，资金敞口仅 25 元</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、“永久/不限时”背后的三项隐藏前提</h2>
+        <ul>
+          <li><strong>前提一：服务商本身持续运营</strong>。不限时流量包没有固定到期倒计时，如果你买了一个 500 GB 大包打算慢慢用 3 年，意味着你在未来 36 个月里全程暴露在单一服务商的运营风险下。因此不限时包更适合控制单笔金额，而不是一次性囤积数千元超大流量池。</li>
+          <li><strong>前提二：倍率扣减会直接吞噬剩余价值</strong>。如果你的节点包含 2x、3x 甚至 5x 专线节点，实际传输 10 GB 在 2x 节点上会扣除 20 GB 计费流量。使用 <a href="/tools/renewal/#onetime-calc">一次性总量倍率计算器</a> 可以精确核对实际余量；注意面板里显示的消耗数字如果已经是“已计费流量”，绝不要再手动乘一次倍率。</li>
+          <li><strong>前提三：叠购与重置条款是否清晰</strong>。不同面板系统对“流量用完前再买一个同款不限时包”的处理方式截然不同——有的会累加剩余流量，有的则会直接覆盖旧余额。续购前务必向商家确认，切勿默认累加。</li>
+        </ul>
+
+        <h2>三、遇到标注冲突（如 JC-030-P11）该怎么处理</h2>
+        <p>
+          在本站导入的 560 条套餐记录中，共有 14 条存在卡片页与详情页价格或流量标注不一致的双值冲突，其中最具代表性的是 <code>JC-030-P11</code>（458 元/次，卡片标注 650 GB 总量，详情标注 1000 GB）。遇到类似情况时，消费者的正确做法与本站的审计规范完全一致：<strong>在向商家工单拿到书面确认前，绝不按乐观数值（1000 GB）计算“超低单价”并冲动下单</strong>。
+        </p>
+
+        <h2>四、四步快速判断你该买不限时还是周期包</h2>
+        <ol>
+          <li>估算自己过去 3 个月的<strong>单月平均流量</strong>与<strong>单月峰值流量</strong>。</li>
+          <li>若月均 &lt; 20 GB 且波动剧烈（有的月份 0 GB、出差月份 60 GB），优先选单笔预算可控（如 100–200 元级）且全节点 1x 计费的一次性总量包。</li>
+          <li>若月均在 30–65 GB 且每月平稳，先对比小额年付（核对能否接受首付敞口）与低门槛月付；若月均 &gt; 80 GB，常规月付刷新套餐几乎必然比不限时包更划算。</li>
+          <li>如果只作为 <a href="/compare/backup/">主备切换中的第二条冗余线路</a>，不限时流量包因“不用不扣费、随时能顶上”而具备天然优势。</li>
+        </ol>
+      </article>
+
+      <DeepTopicSection slug="traffic-packs" />
+    </div>
+  </div>
+</BaseLayout>

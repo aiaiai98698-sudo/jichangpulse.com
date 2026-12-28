@@ -1,0 +1,601 @@
+{
+  "source": "通用机场代理客户端大全与 SEO/GEO/AEO 知识库 V4.1（经人工整理，官方入口已核对）",
+  "evidenceDate": "2026-12-27",
+  "siteVerificationSummary": "全部条目官方声明与本站实测状态严格分开；当前 28 款均标记“未实测（NOT_RUN）”，不虚构已验证标签。",
+  "totalClients": 28,
+  "clients": [
+    {
+      "clientId": "clash-verge-rev",
+      "name": "Clash Verge Rev",
+      "aliases": [],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "platformRaw": "Windows、macOS、Linux",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/clash-verge-rev/clash-verge-rev",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "桌面图形客户端，项目说明支持Windows、macOS与Linux；原资料记录Mihomo、规则及TUN。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "v2rayn",
+      "name": "v2rayN",
+      "aliases": [],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "platformRaw": "Windows、macOS、Linux",
+      "kernels": [
+        "sing-box",
+        "Xray / V2Ray"
+      ],
+      "officialUrl": "https://github.com/2dust/v2rayN",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "项目说明支持Xray、sing-box等核心及三大桌面平台；具体协议按选用核心与版本核对。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "flclash",
+      "name": "FlClash",
+      "aliases": [],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android"
+      ],
+      "platformRaw": "Windows、Android、macOS、Linux",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/concord-net/FlClash",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "原仓库chen08209/FlClash本次访问跳转至concord-net/FlClash；保留原地址供历史教程识别。项目基于ClashMeta。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "clash-nyanpasu",
+      "name": "Clash Nyanpasu",
+      "aliases": [],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "platformRaw": "Windows、macOS、Linux",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/LibNyanpasu/clash-nyanpasu",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "原资料记录桌面配置管理及多内核；各核心与平台的具体发行资产以项目版本为准。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "hiddify",
+      "name": "Hiddify",
+      "aliases": [
+        "Hiddify App"
+      ],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android",
+        "iOS"
+      ],
+      "platformRaw": "Windows、Android、iOS/iPadOS、macOS、Linux",
+      "kernels": [
+        "sing-box",
+        "Xray / V2Ray"
+      ],
+      "officialUrl": "https://github.com/hiddify/hiddify-app",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "项目资料列出sing-box、Xray及多种协议支持；具体功能以平台发行版为准。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "karing",
+      "name": "Karing",
+      "aliases": [],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android",
+        "iOS"
+      ],
+      "platformRaw": "Windows、Android、iOS/iPadOS、macOS、Linux",
+      "kernels": [
+        "Mihomo / Clash",
+        "sing-box"
+      ],
+      "officialUrl": "https://github.com/KaringX/karing",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "项目说明支持Clash/sing-box路由规则；原资料将其列为sing-box系跨平台客户端。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "clash-mi",
+      "name": "Clash Mi",
+      "aliases": [],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "Android",
+        "iOS"
+      ],
+      "platformRaw": "Windows、Android、iOS/iPadOS、macOS、Linux",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/KaringX/clashmi",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "项目名称及说明明确覆盖上述五类系统；具体发布包和系统要求以版本为准。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "clash-party",
+      "name": "Mihomo Party",
+      "aliases": [
+        "Clash Party"
+      ],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "platformRaw": "Windows（原资料）；macOS、Linux安装包需按发行版核对",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/mihomo-party-org/clash-party",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "本次核验项目已使用Clash Party名称，官方发布页仍可见发布记录。旧名称保留为别名。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "v2rayng",
+      "name": "v2rayNG",
+      "aliases": [],
+      "platforms": [
+        "Android"
+      ],
+      "platformRaw": "Android",
+      "kernels": [
+        "Xray / V2Ray"
+      ],
+      "officialUrl": "https://github.com/2dust/v2rayNG",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "节点 URI / Base64 / 多协议订阅",
+      "officialDeclaration": "项目说明为Android客户端，支持Xray及v2fly核心；不要与桌面v2rayN混同。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "clash-meta-for-android",
+      "name": "Clash Meta for Android",
+      "aliases": [
+        "CMFA"
+      ],
+      "platforms": [
+        "Android"
+      ],
+      "platformRaw": "Android",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/MetaCubeX/ClashMetaForAndroid",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "官方仓库说明为Android规则隧道应用；包名com.github.metacubex.clash.meta。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "nekobox-android",
+      "name": "NekoBox for Android",
+      "aliases": [
+        "NekoBox"
+      ],
+      "platforms": [
+        "Android"
+      ],
+      "platformRaw": "Android",
+      "kernels": [
+        "sing-box"
+      ],
+      "officialUrl": "https://github.com/MatsuriDayo/NekoBoxForAndroid",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "原项目于2026-11-21归档；原资料亦记录其同名Google Play版本被第三方控制的警告。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "sing-box-android",
+      "name": "SFA",
+      "aliases": [
+        "sing-box for Android"
+      ],
+      "platforms": [
+        "Android"
+      ],
+      "platformRaw": "Android",
+      "kernels": [
+        "sing-box"
+      ],
+      "officialUrl": "https://sing-box.sagernet.org/clients/",
+      "officialChannel": "项目官方网站",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "官方客户端目录确认Android入口；配置与协议应按sing-box文档及实际版本核对。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "shadowrocket",
+      "name": "Shadowrocket",
+      "aliases": [
+        "小火箭"
+      ],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS（原资料）；其他Apple设备以商店为准",
+      "kernels": [
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://apps.apple.com/us/app/shadowrocket/id932747118",
+      "officialChannel": "Apple App Store",
+      "subscriptionFormats": "客户端专用格式或通用订阅（以商店说明为准）",
+      "officialDeclaration": "App Store产品页已核对；软件是网络工具，不附送机场服务或节点。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "stash",
+      "name": "Stash",
+      "aliases": [],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS（原资料）；Apple TV等以商店为准",
+      "kernels": [
+        "Mihomo / Clash",
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349",
+      "officialChannel": "Apple App Store",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "App Store产品页已核对；具体协议、覆写及平台支持参考对应版本。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "quantumult-x",
+      "name": "Quantumult X",
+      "aliases": [
+        "圈X",
+        "圈 X"
+      ],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS（原资料）；其他Apple设备以商店为准",
+      "kernels": [
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://apps.apple.com/us/app/quantumult-x/id1443988620",
+      "officialChannel": "Apple App Store",
+      "subscriptionFormats": "客户端专用格式或通用订阅（以商店说明为准）",
+      "officialDeclaration": "App Store产品页已核对；原资料记录高级规则、重写、脚本功能。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "surge-ios",
+      "name": "Surge 5",
+      "aliases": [
+        "Surge iOS"
+      ],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS",
+      "kernels": [
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://apps.apple.com/us/app/surge-5/id1442620678",
+      "officialChannel": "Apple App Store",
+      "subscriptionFormats": "客户端专用格式或通用订阅（以商店说明为准）",
+      "officialDeclaration": "App Store产品页已核对；原资料记录应用内购买，具体授权和功能按地区与版本核对。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "sing-box-ios",
+      "name": "SFI",
+      "aliases": [
+        "sing-box（SFI）"
+      ],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS",
+      "kernels": [
+        "sing-box"
+      ],
+      "officialUrl": "https://sing-box.sagernet.org/clients/apple/",
+      "officialChannel": "项目官方网站",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "官方Apple平台文档确认SFI/SFM/SFT命名体系；App Store名称与分发渠道可能变化，实际入口需从该文档复核。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "streisand",
+      "name": "Streisand",
+      "aliases": [],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS",
+      "kernels": [
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://apps.apple.com/us/app/streisand/id6450534064",
+      "officialChannel": "Apple App Store",
+      "subscriptionFormats": "客户端专用格式或通用订阅（以商店说明为准）",
+      "officialDeclaration": "App Store产品页已核对；原资料列举VLESS、VMess、Trojan及Hysteria等，具体版本支持需确认。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "potatso",
+      "name": "Potatso",
+      "aliases": [],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS（原资料）",
+      "kernels": [
+        "Mihomo / Clash",
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://apps.apple.com/us/app/potatso/id1239860606",
+      "officialChannel": "Apple App Store",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "本次商店资料称其兼容Mihomo(Clash)，并列出月订阅、年订阅或一次性购买；原旧协议描述作为历史资料。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "oneclick",
+      "name": "OneClick",
+      "aliases": [],
+      "platforms": [
+        "iOS"
+      ],
+      "platformRaw": "iOS/iPadOS（原资料）；其他Apple设备以商店为准",
+      "kernels": [
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://apps.apple.com/us/app/oneclick-safe-easy-fast/id1545555197",
+      "officialChannel": "Apple App Store",
+      "subscriptionFormats": "客户端专用格式或通用订阅（以商店说明为准）",
+      "officialDeclaration": "商店资料列出Shadowsocks、Trojan、VMess等；原资料还记录订阅链接能力，须按版本核对。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "surge-mac",
+      "name": "Surge Mac",
+      "aliases": [],
+      "platforms": [
+        "macOS"
+      ],
+      "platformRaw": "macOS",
+      "kernels": [
+        "闭源/自研代理引擎"
+      ],
+      "officialUrl": "https://nssurge.com/support/mac/release-notes/",
+      "officialChannel": "项目官方网站",
+      "subscriptionFormats": "客户端专用格式或通用订阅（以商店说明为准）",
+      "officialDeclaration": "官方网站提供Mac版本发布说明，官方购买FAQ明确Mac版并非Mac App Store分发。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "sing-box-macos",
+      "name": "SFM",
+      "aliases": [
+        "sing-box for macOS"
+      ],
+      "platforms": [
+        "macOS"
+      ],
+      "platformRaw": "macOS",
+      "kernels": [
+        "sing-box"
+      ],
+      "officialUrl": "https://sing-box.sagernet.org/clients/apple/",
+      "officialChannel": "项目官方网站",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "官方Apple平台文档列出SFM，具体安装方式与CPU架构以官方文档和发布资产为准。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "v2raya",
+      "name": "v2rayA",
+      "aliases": [],
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux",
+        "OpenWrt"
+      ],
+      "platformRaw": "Linux、部分路由与网关（原资料）；项目亦列Windows、macOS",
+      "kernels": [
+        "Xray / V2Ray"
+      ],
+      "officialUrl": "https://github.com/v2rayA/v2rayA",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "节点 URI / Base64 / 多协议订阅",
+      "officialDeclaration": "项目说明为Web客户端，涉及Xray系核心及Linux、Windows、macOS；各平台透明代理能力需按文档确认。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "sing-box-desktop",
+      "name": "sing-box for Desktop",
+      "aliases": [
+        "SFW",
+        "SFL（名称按发行版核实）"
+      ],
+      "platforms": [
+        "Windows",
+        "Linux"
+      ],
+      "platformRaw": "Linux（原资料）；官方目录另列Windows",
+      "kernels": [
+        "sing-box"
+      ],
+      "officialUrl": "https://sing-box.sagernet.org/clients/",
+      "officialChannel": "项目官方网站",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "本次官方图形客户端目录已明确列出Windows及Linux的Desktop入口。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "openclash",
+      "name": "OpenClash",
+      "aliases": [],
+      "platforms": [
+        "OpenWrt"
+      ],
+      "platformRaw": "OpenWrt",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/vernesong/OpenClash",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "项目说明为OpenWrt的Clash客户端；原资料记录Mihomo/Clash规则代理及透明代理。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "passwall2",
+      "name": "PassWall2",
+      "aliases": [
+        "luci-app-passwall2"
+      ],
+      "platforms": [
+        "OpenWrt"
+      ],
+      "platformRaw": "OpenWrt",
+      "kernels": [
+        "sing-box",
+        "Xray / V2Ray"
+      ],
+      "officialUrl": "https://github.com/Openwrt-Passwall/openwrt-passwall2",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "项目说明为OpenWrt LuCI代理应用；原资料记录Xray、sing-box及访问控制。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "nikki",
+      "name": "Nikki",
+      "aliases": [
+        "luci-app-nikki"
+      ],
+      "platforms": [
+        "OpenWrt"
+      ],
+      "platformRaw": "OpenWrt",
+      "kernels": [
+        "Mihomo / Clash"
+      ],
+      "officialUrl": "https://github.com/nikkinikki-org/OpenWrt-nikki",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "Clash / Mihomo YAML（具体协议视版本）",
+      "officialDeclaration": "本次项目README列出OpenWrt不低于24.10、Linux内核不低于5.13及firewall4。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    },
+    {
+      "clientId": "homeproxy",
+      "name": "HomeProxy",
+      "aliases": [],
+      "platforms": [
+        "OpenWrt"
+      ],
+      "platformRaw": "OpenWrt/ImmortalWrt环境（具体固件需核实）",
+      "kernels": [
+        "sing-box"
+      ],
+      "officialUrl": "https://github.com/immortalwrt/homeproxy",
+      "officialChannel": "GitHub 官方仓库",
+      "subscriptionFormats": "sing-box JSON / 兼容导入（视客户端版本）",
+      "officialDeclaration": "项目说明定位ImmortalWrt，明确ARM64/AMD64；不能将其描述为适配全部OpenWrt设备。",
+      "siteVerificationStatus": "未实测（NOT_RUN）",
+      "evidenceDate": "2026-12-27",
+      "notes": "仅采信核验过的官方项目/商店入口；未在本站实机环境执行安装与兼容性实测，因此明确标注“未实测”。"
+    }
+  ]
+}

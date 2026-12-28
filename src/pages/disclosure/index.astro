@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageByPath, SITE } from '@/lib/site';
+
+const page = getPageByPath('/disclosure/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推广披露' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <span class="badge badge-promo">商业透明度与独立性声明</span>
+        <h1 class="page-h1">推广披露与商业独立性说明</h1>
+        <p class="page-lead">
+          说明本站推广链接的标识规范、佣金披露、主推合作边界以及确保商业模块零干扰研究结论的工程隔离机制。
+        </p>
+      </header>
+
+      <article class="article-body" data-main-content>
+        <h2>一、推广链接如何标识与披露</h2>
+        <p>
+          本站作为独立研究站点，部分页面中经核实授权的商业展示区可能包含合作服务商的推广注册链接与优惠码（首批重点合作品牌为光速云 <code>JC-001</code>）。凡放置推广链接的位置，均同时满足三项硬性要求：
+        </p>
+        <ul>
+          <li>在链接附近以清晰可读的中文明示：<strong>“{SITE.promoDisclosureText}”</strong>；</li>
+          <li>所有推广外链在 HTML 层统一声明 <code>target="_blank"</code> 与 <code>rel="nofollow sponsored noopener"</code>；</li>
+          <li>任何未经授权核对归属与有效性的链接一律保持停用，绝不自行补造或替换推广参数。</li>
+        </ul>
+
+        <h2>二、商业展示与独立研究的物理隔离</h2>
+        <p>
+          主推品牌合作身份<strong>仅决定商业展示区的呈现位置</strong>，绝不允许影响以下任何内容或计算过程：
+        </p>
+        <ul>
+          <li><strong>原创研究样本选择</strong>：《<a href="/research/monthly-eligibility/">月均价能按月付吗？</a>》严格基于全部 79 家品牌 560 条套餐与 716 条报价分支复算，未对任何推广品牌做加权或豁免。</li>
+          <li><strong>续费试算与价格口径</strong>：<a href="/tools/renewal/">续费试算器</a> 对光速云轻量B版（JC-001-P02）同样明确提示“99 元/年不可按 8.25 元单月买”，对永久C套餐（JC-001-P01）明确区分“247 GB 一次性总量而非月流量”。</li>
+          <li><strong>故障自查决策树</strong>：<a href="/tools/diagnosis/">交互式故障自查</a> 的全部 7 类症状分支均以排障与证据核验为终点，绝不将故障结果强制导向购买任何推广品牌。</li>
+          <li><strong>实测边界透明</strong>：即使对于主推品牌，在缺乏本站自有授权环境独立测速前，依然如实标注“未执行本站独立测速”。</li>
+        </ul>
+
+        <h2>三、可复验的商业独立性测试</h2>
+        <p>
+          本站工程内建 <code>npm run promotion:independence</code> 自动化测试：在环境变量 <code>DISABLE_PROMO=true</code> 关闭全部商业展示模块前后，分别执行研究复算、续费试算与故障决策树验证，强制断言全部统计结果、回本月份与排查结论完全一致。
+        </p>
+
+        <h2>四、结算与售后免责边界</h2>
+        <p>
+          商家套餐标价、优惠码（如 <code>AMM</code>）适用范围、大额支付方式及退款细则可能随时调整，均以商家官方结算页实时展示为准。本站不是任何机场服务商的代理商或官方客服，如需账户、账单或售后处理，请直接联系对应服务商官方工单；如需纠错本站资料，请前往 <a href="/contact/">联系与纠错</a>。
+        </p>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,236 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import plansCatalog from '@/data/public/plans-catalog.json';
+import stats from '@/data/public/site-stats.json';
+
+const page = getPageByPath('/prices/');
+const plansPayload = JSON.stringify(plansCatalog.plans);
+const cnyCount = plansCatalog.plans.filter((p) => p.currency === 'CNY').length;
+const usdCount = plansCatalog.plans.filter((p) => p.currency === 'USD').length;
+const conflictCount = plansCatalog.plans.filter((p) => p.hasConflict).length;
+---
+<BaseLayout
+  page={page}
+  schemaType="Dataset"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '价格与选购' }, { name: '机场价格' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">可审核价格表 · T+S</span>
+          <span class="badge">560 个独立套餐 / 716 条报价分支</span>
+          <span class="badge">核验日期：{stats.baselineDate}</span>
+        </div>
+        <h1 class="page-h1">机场价格总表：实际首付、真实月付与折算月均核查</h1>
+        <p class="page-lead">
+          由 79 家品牌、560 个唯一套餐 ID 与 716 个报价分支生成的可审核价格表。严格分列实际首次应付、真实自然月付、折算月均、币种（CNY {cnyCount} 条 / USD {usdCount} 条）、周期与流量额度；未知字段保留未知，{conflictCount} 条双值冲突套餐冻结不参与确定性单价排序。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-PRC-01"
+        question="查机场价格时，为什么必须把“实际首付”“真实月付”和“折算月均”拆成三列？"
+        conclusion="因为年付 99 元折算月均 8.25 元，但首次实际支出是 99 元且未必允许按月购买；如果只看折算月均，极易把只能年付的套餐误当成 10 元内月付。此外，CNY 与 USD、一次性总量包与每月重置套餐也必须按口径分组核对。"
+        evidence="复算结果详见原创研究 /research/monthly-eligibility/（55.38% 含年付套餐未见同 ID 月付分支）。"
+      />
+    </div>
+
+    <section class="card" aria-label="机场价格筛选与检索" style="margin:22px 0 28px;">
+      <div class="form-grid-3" style="margin-bottom:14px;">
+        <div class="field">
+          <label for="pr-query">关键词检索（品牌、套餐名或 ID）</label>
+          <input id="pr-query" type="search" placeholder="如：光速云、轻量B版、JC-030-P11" />
+        </div>
+        <div class="field">
+          <label for="pr-currency">币种分组（不同币种禁止直接排序）</label>
+          <select id="pr-currency">
+            <option value="CNY" selected>人民币（CNY，{cnyCount} 条）</option>
+            <option value="USD">美元（USD，{usdCount} 条）</option>
+            <option value="ALL">全部（含未知与冲突冻结，仅检索不排单价）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pr-category">套餐形态</label>
+          <select id="pr-category">
+            <option value="retail" selected>常规在售（周期订阅 + 一次性总量）</option>
+            <option value="monthly_only">仅看当前套餐支持真实月付</option>
+            <option value="onetime">仅看一次性总量包（按次）</option>
+            <option value="conflict">仅看冲突冻结项（14 条）</option>
+            <option value="historical">仅看历史归档与定制展示</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <span id="pr-status" style="font-size:0.9rem;font-weight:600;color:var(--jp-brand-dark);" aria-live="polite">
+          正在载入审核价格表…
+        </span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-outline" href="/compare/budget/" style="min-height:38px;padding:0 12px;font-size:0.86rem;">按预算看便宜机场</a>
+          <a class="btn btn-outline" href="/compare/monthly/" style="min-height:38px;padding:0 12px;font-size:0.86rem;">只看真实月付</a>
+          <a class="btn btn-outline" href="/compare/currencies/" style="min-height:38px;padding:0 12px;font-size:0.86rem;">CNY/USD 分币种</a>
+          <a class="btn btn-outline" href="/compare/reset-cycles/" style="min-height:38px;padding:0 12px;font-size:0.86rem;">全周期对照</a>
+          <a class="btn btn-outline" href="/tools/renewal/" style="min-height:38px;padding:0 12px;font-size:0.86rem;">进入套餐试算</a>
+          <button type="button" id="pr-export-csv" class="btn btn-outline" style="min-height:38px;padding:0 12px;font-size:0.86rem;">导出当前 CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>套餐 ID 与名称</th>
+              <th>币种</th>
+              <th>实际首付（原文）</th>
+              <th>真实月付</th>
+              <th>折算月均</th>
+              <th>周期标签</th>
+              <th>流量额度</th>
+              <th>核验日期与状态</th>
+            </tr>
+          </thead>
+          <tbody id="pr-tbody">
+            {plansCatalog.plans.slice(0, 20).map((p) => (
+              <tr>
+                <td><strong>{p.brandName}</strong> · {p.rawName}<br><small>{p.planId}</small></td>
+                <td>{p.currency}</td>
+                <td>{p.minUpfront !== null ? `${p.currency === 'USD' ? '$' : '¥'}${p.minUpfront}` : '未知'}（{p.rawPriceCycle}）</td>
+                <td>{p.planMonthlyEligible ? `${p.currency === 'USD' ? '$' : '¥'}${p.realMonthlyPrice}/月` : '未见同档月付'}</td>
+                <td>{p.amortizedMonthlyPrice !== null ? `${p.currency === 'USD' ? '$' : '¥'}${p.amortizedMonthlyPrice}/月` : '—'}</td>
+                <td>{p.billingPeriods.join(' / ') || '未知'}</td>
+                <td>{p.rawQuota}</td>
+                <td>{p.verifiedDate} · {p.evidenceStatus}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div id="pr-pager" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap;"></div>
+    </section>
+  </div>
+
+    <div class="prose-container">
+      <DeepTopicSection slug="prices" />
+    </div>
+
+  <script id="pr-plans-data" type="application/json" set:html={plansPayload} />
+  <script is:inline>
+    (function () {
+      const plans = JSON.parse(document.getElementById('pr-plans-data')?.textContent || '[]');
+      const qEl = document.getElementById('pr-query');
+      const curEl = document.getElementById('pr-currency');
+      const catEl = document.getElementById('pr-category');
+      const statusEl = document.getElementById('pr-status');
+      const tbodyEl = document.getElementById('pr-tbody');
+      const pagerEl = document.getElementById('pr-pager');
+
+      const urlQ = new URLSearchParams(window.location.search).get('q');
+      if (urlQ) qEl.value = urlQ;
+
+      let pageNum = 1;
+      const pageSize = 30;
+      let lastFiltered = [];
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function render() {
+        const q = qEl.value.trim().toLowerCase();
+        const cur = curEl.value;
+        const cat = catEl.value;
+
+        const filtered = plans.filter((p) => {
+          if (cur !== 'ALL' && p.currency !== cur) return false;
+          if (cat === 'retail' && !(p.productCategory === 'recurring_subscription' || p.productCategory === 'onetime_pack')) return false;
+          if (cat === 'monthly_only' && !p.planMonthlyEligible) return false;
+          if (cat === 'onetime' && p.productCategory !== 'onetime_pack') return false;
+          if (cat === 'conflict' && !p.hasConflict) return false;
+          if (cat === 'historical' && !(p.isHistorical || p.isCustomDisplay)) return false;
+          if (q) {
+            const hay = `${p.planId} ${p.brandId} ${p.brandName} ${(p.brandAliases || []).join(' ')} ${p.rawName} ${p.rawPriceCycle} ${p.rawQuota}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // Sort only within single currency and non-conflict items
+        if (cur !== 'ALL' && cat !== 'conflict') {
+          filtered.sort((a, b) => (a.minUpfront ?? 999999) - (b.minUpfront ?? 999999));
+        }
+        lastFiltered = filtered;
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (pageNum > totalPages) pageNum = 1;
+        const start = (pageNum - 1) * pageSize;
+        const slice = filtered.slice(start, start + pageSize);
+
+        statusEl.textContent = `匹配套餐 ${filtered.length} / ${plans.length} 条（第 ${pageNum}/${totalPages} 页｜${cur === 'ALL' ? '混合币种不排序' : `${cur} 币种分组`}）。`;
+
+        if (slice.length === 0) {
+          tbodyEl.innerHTML = '<tr><td colspan="8">无匹配套餐记录，请调整筛选或切换币种分组。</td></tr>';
+          pagerEl.innerHTML = '';
+          return;
+        }
+
+        tbodyEl.innerHTML = slice
+          .map((p) => {
+            const sym = p.currency === 'USD' ? '$' : p.currency === 'CNY' ? '¥' : '';
+            const upfront = p.minUpfront !== null ? `<strong>${sym}${p.minUpfront}</strong>` : '未知';
+            const realM = p.planMonthlyEligible
+              ? `<span class="badge badge-verified">${sym}${p.realMonthlyPrice}/月</span>`
+              : p.brandHasOtherMonthly
+              ? '<small style="color:var(--jp-warn-text);">本档未见（同品牌他档有月付）</small>'
+              : '未见同档月付';
+            const amort = p.amortizedMonthlyPrice !== null ? `${sym}${p.amortizedMonthlyPrice}/月` : '—';
+            return `<tr>
+              <td><strong>${esc(p.brandName)}</strong> · ${esc(p.rawName)}<br><small style="color:var(--jp-text-muted);">${esc(p.planId)}</small> <a href="/compare/?plans=${encodeURIComponent(p.planId)}" style="font-size:0.8rem;">对比</a></td>
+              <td>${esc(p.currency)}</td>
+              <td>${upfront}<br><small style="color:var(--jp-text-muted);">${esc(p.rawPriceCycle)}</small></td>
+              <td>${realM}</td>
+              <td>${amort}</td>
+              <td>${esc(p.billingPeriods.join(' / ') || '未知')}</td>
+              <td>${esc(p.rawQuota || '未知')}</td>
+              <td style="font-size:0.84rem;">${esc(p.verifiedDate)}<br>${esc(p.evidenceStatus)}</td>
+            </tr>`;
+          })
+          .join('');
+
+        pagerEl.innerHTML = `
+          <span style="font-size:0.86rem;color:var(--jp-text-muted);">显示第 ${start + 1}–${Math.min(start + pageSize, filtered.length)} 条</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="pr-prev" class="btn btn-outline" style="min-height:38px;padding:0 14px;" ${pageNum <= 1 ? 'disabled' : ''}>上一页</button>
+            <button type="button" id="pr-next" class="btn btn-outline" style="min-height:38px;padding:0 14px;" ${pageNum >= totalPages ? 'disabled' : ''}>下一页</button>
+          </div>
+        `;
+        document.getElementById('pr-prev')?.addEventListener('click', () => { pageNum--; render(); });
+        document.getElementById('pr-next')?.addEventListener('click', () => { pageNum++; render(); });
+      }
+
+      qEl.addEventListener('input', () => { pageNum = 1; render(); });
+      curEl.addEventListener('change', () => { pageNum = 1; render(); });
+      catEl.addEventListener('change', () => { pageNum = 1; render(); });
+      document.getElementById('pr-export-csv')?.addEventListener('click', () => {
+        const list = lastFiltered;
+        const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const header = ['planId', 'brandId', 'brandName', 'rawName', 'currency', 'minUpfront', 'realMonthlyPrice', 'amortizedMonthlyPrice', 'planMonthlyEligible', 'billingPeriods', 'rawQuota', 'verifiedDate', 'evidenceStatus'];
+        const lines = [header.join(',')];
+        for (const p of list) {
+          lines.push([p.planId, p.brandId, p.brandName, p.rawName, p.currency, p.minUpfront ?? '', p.realMonthlyPrice ?? '', p.amortizedMonthlyPrice ?? '', p.planMonthlyEligible ? 'true' : 'false', (p.billingPeriods || []).join('/'), p.rawQuota, p.verifiedDate, p.evidenceStatus].map(csvCell).join(','));
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `jichangpulse-prices-${curEl.value.toLowerCase()}-${catEl.value}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>

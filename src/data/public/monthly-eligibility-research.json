@@ -1,0 +1,283 @@
+{
+  "researchId": "RES-MONTHLY-ELIGIBILITY-2026",
+  "title": "月均价能按月付吗？机场套餐实际付款周期研究",
+  "recalculatedDate": "2026-12-28",
+  "dataBaselineDate": "2026-12-27",
+  "dataSource": "通用机场品牌数据库 V4.1.1（项目方核实通过版，私有导入后脱敏汇总）",
+  "promotionIndependenceVerified": true,
+  "scopeDisclaimer": "本研究结论仅描述本批授权资料（79 家品牌、560 个独立套餐 ID、716 个可解析报价分支）的原始结构与审核后口径，不能将未见报价写成实际一定不支持，也不推断整个市场比例。",
+  "totals": {
+    "brandsTotal": 79,
+    "plansUniqueIds": 560,
+    "plansWithStructuredOffers": 544,
+    "plansWithoutStructuredOffers": 16,
+    "offersTotalBranches": 716,
+    "conflictsFrozenCount": 14
+  },
+  "cohorts": {
+    "rawStructure": {
+      "cohortName": "原始结构口径（全部可解析报价分支）",
+      "description": "纳入品牌数据库 V4.1.1 中 05B 全部 716 条可拆报价分支对应的 544 个套餐 ID，保留历史、定制展示及附条件优惠分支。",
+      "plansEvaluated": 544,
+      "monthlyOnly": 241,
+      "yearlyOnly": 72,
+      "bothMonthlyAndYearly": 58,
+      "neitherMonthlyNorYearly": 173,
+      "yearlyDenominator": 130,
+      "yearlyWithoutMonthlyCount": 72,
+      "yearlyWithoutMonthlyRatePercent": 55.38,
+      "brandVsPlan": {
+        "yearlyOnlyPlansCount": 72,
+        "distinctBrandsInvolved": 46,
+        "plansWhoseBrandHasOtherMonthly": 64,
+        "brandHasOtherMonthlyRatePercent": 88.89,
+        "plansWhoseBrandHasNoMonthlyAtAll": 8
+      },
+      "excludedPlansCount": 16,
+      "unknownPlansCount": 16,
+      "exclusionReasons": [
+        {
+          "reason": "双值/口径冲突冻结（如 JC-030-P11 650GB vs 1000GB），不强行二选一",
+          "count": 14
+        },
+        {
+          "reason": "补差价行（JC-017）与资格型免费行（JC-015）无常规结构化报价",
+          "count": 2
+        }
+      ]
+    },
+    "auditedActiveSale": {
+      "cohortName": "审核后零售在售口径（剔除历史与定制/展示分支）",
+      "description": "在原始结构基础上排除标注“历史”（如 JC-034 全部 18 条历史行）与“定制/展示”报价分支，聚焦常规零售档位；附条件促销分支单独标出。",
+      "plansEvaluated": 513,
+      "monthlyOnly": 224,
+      "yearlyOnly": 67,
+      "bothMonthlyAndYearly": 58,
+      "neitherMonthlyNorYearly": 164,
+      "yearlyDenominator": 125,
+      "yearlyWithoutMonthlyCount": 67,
+      "yearlyWithoutMonthlyRatePercent": 53.6,
+      "brandVsPlan": {
+        "yearlyOnlyPlansCount": 67,
+        "distinctBrandsInvolved": 45,
+        "plansWhoseBrandHasOtherMonthly": 59,
+        "brandHasOtherMonthlyRatePercent": 88.06,
+        "plansWhoseBrandHasNoMonthlyAtAll": 8
+      },
+      "excludedPlansCount": 47,
+      "unknownPlansCount": 16,
+      "exclusionReasons": [
+        {
+          "reason": "双值/口径冲突冻结（无结构化分支）",
+          "count": 14
+        },
+        {
+          "reason": "补差价与资格型免费行（无结构化分支）",
+          "count": 2
+        },
+        {
+          "reason": "历史归档报价（非当前零售在售）",
+          "count": 18
+        },
+        {
+          "reason": "定制/展示报价（须客服询价，非标准零售）",
+          "count": 13
+        }
+      ]
+    },
+    "strictStandardRetail": {
+      "cohortName": "严格常规无条件零售口径（再剔除附条件促销分支）",
+      "description": "进一步排除“促销条件”分支，仅统计无前置资格条件的标准零售周期报价。",
+      "plansEvaluated": 498,
+      "monthlyOnly": 220,
+      "yearlyOnly": 57,
+      "bothMonthlyAndYearly": 58,
+      "neitherMonthlyNorYearly": 163,
+      "yearlyDenominator": 115,
+      "yearlyWithoutMonthlyCount": 57,
+      "yearlyWithoutMonthlyRatePercent": 49.57,
+      "brandVsPlan": {
+        "yearlyOnlyPlansCount": 57,
+        "distinctBrandsInvolved": 39,
+        "plansWhoseBrandHasOtherMonthly": 48,
+        "brandHasOtherMonthlyRatePercent": 84.21,
+        "plansWhoseBrandHasNoMonthlyAtAll": 9
+      },
+      "excludedPlansCount": 62,
+      "unknownPlansCount": 16,
+      "exclusionReasons": [
+        {
+          "reason": "无结构化分支（冲突/补差/资格免费）",
+          "count": 16
+        },
+        {
+          "reason": "历史归档报价",
+          "count": 18
+        },
+        {
+          "reason": "定制/展示报价",
+          "count": 13
+        },
+        {
+          "reason": "仅含附条件促销报价的套餐",
+          "count": 15
+        }
+      ]
+    }
+  },
+  "periodBreakdown": [
+    {
+      "period": "月",
+      "count": 299,
+      "category": "自然月周期"
+    },
+    {
+      "period": "次",
+      "count": 131,
+      "category": "一次性总量/按次"
+    },
+    {
+      "period": "年",
+      "count": 130,
+      "category": "自然年周期"
+    },
+    {
+      "period": "季",
+      "count": 76,
+      "category": "其他多月周期"
+    },
+    {
+      "period": "半年",
+      "count": 54,
+      "category": "其他多月周期"
+    },
+    {
+      "period": "三年",
+      "count": 5,
+      "category": "其他多月周期"
+    },
+    {
+      "period": "30天",
+      "count": 4,
+      "category": "按天计费周期（不自动等同自然月）"
+    },
+    {
+      "period": "两年",
+      "count": 4,
+      "category": "其他多月周期"
+    },
+    {
+      "period": "90天",
+      "count": 3,
+      "category": "按天计费周期（不自动等同自然月）"
+    },
+    {
+      "period": "31天",
+      "count": 2,
+      "category": "按天计费周期（不自动等同自然月）"
+    },
+    {
+      "period": "92天",
+      "count": 2,
+      "category": "按天计费周期（不自动等同自然月）"
+    },
+    {
+      "period": "186天",
+      "count": 2,
+      "category": "按天计费周期（不自动等同自然月）"
+    },
+    {
+      "period": "372天",
+      "count": 2,
+      "category": "按天计费周期（不自动等同自然月）"
+    },
+    {
+      "period": "1天",
+      "count": 1,
+      "category": "按天计费周期（不自动等同自然月）"
+    },
+    {
+      "period": "10天",
+      "count": 1,
+      "category": "按天计费周期（不自动等同自然月）"
+    }
+  ],
+  "offerTagSummary": {
+    "totalBranches": 716,
+    "standardApproved": 670,
+    "historicalBranches": 18,
+    "customDisplayBranches": 13,
+    "promoConditionalBranches": 17,
+    "disclosureNoteBranches": 3,
+    "currencyBreakdown": {
+      "CNY": 688,
+      "USD": 28,
+      "OTHER": 0
+    }
+  },
+  "keyConflictExample": {
+    "entityId": "JC-030-P11",
+    "rawPrice": "458元/次",
+    "valuesRecorded": [
+      "卡片标注 650GB 总量",
+      "详情标注 1000GB"
+    ],
+    "handlingRule": "完整保留双值冲突；未向商家核实前暂停按单位流量价格排序，禁止擅自取 650GB 或 1000GB 之一。"
+  },
+  "sanitizedSamples": [
+    {
+      "sampleId": "SMP-01",
+      "entityRef": "JC-001-P02（光速云 · 轻量B版，品牌其他套餐支持月付但本套餐仅年付）",
+      "category": "仅年付、同ID无月付（品牌级有月付）",
+      "rawPrice": "99 元/年",
+      "amortizedMonthly": "8.25 元/月（仅折算）",
+      "monthlyEligible": "否（不可按 8.25 元单月付）",
+      "quotaNote": "69 GB/月（每 30 天刷新）"
+    },
+    {
+      "sampleId": "SMP-02",
+      "entityRef": "JC-001-P01（光速云 · 永久C套餐）",
+      "category": "一次性总量包（按次）",
+      "rawPrice": "147 元/次",
+      "amortizedMonthly": "—（按次不折算月均）",
+      "monthlyEligible": "否（一次性购买）",
+      "quotaNote": "共 247 GB 总量（非每月流量）"
+    },
+    {
+      "sampleId": "SMP-03",
+      "entityRef": "匿名样本 A（年付无月付类代表）",
+      "category": "仅年付、同ID无月付",
+      "rawPrice": "84 元/年",
+      "amortizedMonthly": "7.00 元/月（仅折算）",
+      "monthlyEligible": "资料未见同 ID 月付分支",
+      "quotaNote": "周期刷新，需核对实际重置日"
+    },
+    {
+      "sampleId": "SMP-04",
+      "entityRef": "匿名样本 B（同ID同时存在月/季/半年/年多分支）",
+      "category": "多周期同ID可选",
+      "rawPrice": "月付 / 季付 / 半年付 / 年付多分支并存",
+      "amortizedMonthly": "支持同条件回本月份复算",
+      "monthlyEligible": "是（同 ID 具备真实月付价）",
+      "quotaNote": "适合用套餐试算器按预计使用月数测算回本点"
+    },
+    {
+      "sampleId": "SMP-05",
+      "entityRef": "匿名样本 C（30天 / 31天独立周期样本）",
+      "category": "按天计费周期",
+      "rawPrice": "按 30 天或 31 天标价",
+      "amortizedMonthly": "—（不自动等同自然月）",
+      "monthlyEligible": "按天独立建档",
+      "quotaNote": "30天/31天与自然月严格分开统计"
+    },
+    {
+      "sampleId": "SMP-06",
+      "entityRef": "JC-030-P11（双值冲突冻结样本）",
+      "category": "冲突冻结（排除出单价排序）",
+      "rawPrice": "458 元/次",
+      "amortizedMonthly": "—（冻结）",
+      "monthlyEligible": "否（一次性总量）",
+      "quotaNote": "原始资料同时存在 650GB（卡片）与 1000GB（详情）两种描述，保留冲突、未自行选值，暂停按单位流量比价"
+    }
+  ]
+}

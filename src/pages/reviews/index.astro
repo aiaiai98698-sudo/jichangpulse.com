@@ -1,0 +1,126 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import gsy from '@/data/public/guangsuyun.json';
+import brandsCatalog from '@/data/public/brands-catalog.json';
+import stats from '@/data/public/site-stats.json';
+
+const page = getPageByPath('/reviews/');
+const historicalCount = brandsCatalog.brands.filter((b) => b.allHistorical).length;
+const queueCount = brandsCatalog.totalBrands - 1;
+---
+<BaseLayout
+  page={page}
+  schemaType="CollectionPage"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推荐与评测' }, { name: '机场评测' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">评测目录 · S</span>
+          <span class="badge">数据基线：{stats.baselineDate}</span>
+          <span class="badge badge-warn">实测状态：严格区分资料档案与独立实测</span>
+        </div>
+        <h1 class="page-h1">机场评测目录：资料档案、独立评测、第三方观察与未测试分级清单</h1>
+        <p class="page-lead">
+          机场脉搏拒绝批量生成仅替换品牌名称的 78 个套壳“深度评测页”。本目录公开全部 79 家登记品牌的真实评测状态、入选标准与数据更新时间。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-REV-01"
+        question="为什么当前已公开完整专题页的只有光速云（JC-001），其余 78 家在哪里查看？"
+        conclusion="因为只有完成条款逐档拆解、冲突核查与边界披露的品牌才会发布独立档案页。其余 78 家已全部完成私有数据库登记与审核脱敏入库，读者可在“机场导航（/airports/）”“机场价格（/prices/）”与“机场对比（/compare/）”中核查其价格、周期与限制；在未取得本站实测样本前，所有品牌均诚实标注为“未测试”，绝不虚构速度评分或体验评语。"
+        evidence="依据项目方核实数据库 V4.1.1（79 品牌、560 套餐、716 报价分支）及评测方法规范（/methodology/）。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、四类评测状态分级定义（绝不混淆）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>状态分级</th>
+                <th>含义与准入条件</th>
+                <th>当前数量</th>
+                <th>允许输出的结论边界</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-verified">资料档案</span></td>
+                <td>已完成原始价格表、报价分支、额度口径、冲突项与限制条件的逐行核对。</td>
+                <td><strong>1 家独立深度页 + 78 家结构索引</strong></td>
+                <td>仅陈述核实资料与条款差异，不承诺实际速度或长期在线率。</td>
+              </tr>
+              <tr>
+                <td><span class="badge">独立评测</span></td>
+                <td>在自有或明确授权测试环境中完成跨时段（白天+晚高峰）多日采样并保留原始日志与失败分母。</td>
+                <td><strong>0 家（待具备授权测试环境）</strong></td>
+                <td>仅限测试环境与时间窗口内有效，不同运营商不混排。</td>
+              </tr>
+              <tr>
+                <td><span class="badge">第三方观察</span></td>
+                <td>引用带明确来源、日期与采样条件的外部公开观察记录，并单独标示来源。</td>
+                <td><strong>按需摘录（见方法页与研究）</strong></td>
+                <td>绝不把第三方测试结果冒充机场脉搏本站实测。</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">未测试</span></td>
+                <td>尚未在本站执行节点测速、丢包统计或流媒体/AI 功能实测。</td>
+                <td><strong>全部 79 家（含光速云）</strong></td>
+                <td>前端显式标注“未执行本站独立测速”，不给出星级或综合打分。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、首批已公开完整品牌资料档案</h2>
+        <div class="card" style="margin:16px 0 24px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="badge badge-verified">资料档案 · 首批完整建档</span>
+            <span class="badge badge-warn">独立实测状态：暂未实测</span>
+            <span class="badge">数据更新：{gsy.sourceConfirmedDate}</span>
+          </div>
+          <h3 style="margin:0 0 8px;">
+            <a href="/brands/guangsuyun/">光速云（JC-001）— 完整 7 档套餐与条款核对档案</a>
+          </h3>
+          <p style="margin:0 0 12px;color:var(--jp-text-muted);font-size:0.94rem;">
+            {gsy.editorialSummary}
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="/brands/guangsuyun/">阅读光速云完整档案</a>
+            <a class="btn btn-outline" href="/compare/?plans=JC-001-P02,JC-001-P03">将光速云加入对比</a>
+          </div>
+        </div>
+
+        <h2>三、其余 78 家已登记品牌的当前去向与入选标准</h2>
+        <p>
+          其余 {queueCount} 家品牌（其中 {historicalCount} 家为历史归档报价记录）目前处于<strong>审核结构索引 + 私有补证队列</strong>阶段。你可以在<a href="/airports/#search">机场导航（品牌查询）</a>按中文名、英文别名、付款周期与预算直接检索这 79 家品牌的结构化事实，也可以在<a href="/compare/">机场对比</a>中挑选具体套餐并排核对。
+        </p>
+        <p>
+          一家品牌从“结构索引”升级为“独立深度档案页”需同时满足四项真实入选标准：
+        </p>
+        <ol>
+          <li><strong>事实完整度达标</strong>：具备清晰的周期报价分支、流量重置/总量定义与设备限制原文，且核心档位无未解决的双值冲突（如 <code>JC-030-P11</code> 的 650GB vs 1000GB 冲突须先冻结披露）。</li>
+          <li><strong>存在独立用户决策任务</strong>：例如存在特殊计费周期（31天/90天）、多币种（USD）或一次性总量与年付并存等需要专文拆解的选型问题。</li>
+          <li><strong>明确来源与核验日期</strong>：每项价格、额度与适用条件均能回溯到带时间戳的核实版本，不混入过期促销。</li>
+          <li><strong>通过商业独立性审计</strong>：无论是否属于授权推广组，事实陈述、冲突提示与限制披露执行完全相同的标准。</li>
+        </ol>
+
+        <div class="callout callout-primary">
+          <p class="callout-title">延伸核查入口</p>
+          <p style="margin:0;">
+            查看完整<a href="/methodology/">评测方法与统计口径</a>，或进入<a href="/airports/#search">79 品牌查询</a>、<a href="/prices/">560 套餐价格总表</a>与<a href="/compare/">多套餐对比工具</a>。
+          </p>
+        </div>
+      </article>
+
+      <DeepTopicSection slug="reviews" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,162 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/troubleshoot/all-timeout/');
+const faqs = [
+  {
+    question: '所有节点延迟测试都显示 Timeout（超时），是不是意味着机场跑路了？',
+    answer: '不是。在大量实际排查中，节点全部超时常见于本机系统时间偏差超过 90 秒、开启了冲突代理/加速器、本地宽带或公司网拦截、套餐到期/流量归零、旧订阅未更新或测速 URL 被拦截。必须按本地→网络→设备→账户→订阅→服务端顺序逐层排除后，才能进入“服务端待核验”。',
+  },
+  {
+    question: '为什么测速全部超时，但选中某个节点后浏览器却能打开网页？',
+    answer: '这属于典型的“测试目标误判”。客户端批量测速依赖一个固定的探测链接（URLTest），如果该探测地址被当前网络或落地机拦截，列表就会全显超时，但真实业务流量依然可以正常转发。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '故障与恢复' }, { name: '节点全超时' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">核心排障 · S</span>
+          <span class="badge">每步含预期结果与停止条件</span>
+        </div>
+        <h1 class="page-h1">机场节点全部超时怎么办？按本地网络、设备、客户端与服务端 7 步排查</h1>
+        <p class="page-lead">
+          打开客户端一看全部节点都是 Timeout 或红色 -1，最忌讳立刻重装系统、到处贴订阅链接求助或仓促买新机场。按下面 7 个分支由近及远排查，5 分钟内分清问题归属。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-TS-TIMEOUT-01"
+        question="节点全部超时时，第一步应该查什么？"
+        conclusion="第一步永远是先关闭代理客户端（含系统代理与 TUN 模式），验证本地直连是否正常；第二步是切换至手机 4G/5G 热点并校对本机系统时间（误差须小于 60 秒）。只要这两步里有任何一步恢复连通，就可以立即排除机场停运。"
+        evidence="依据本站故障诊断树 V1.0.0（src/lib/diagnosis.ts）及跨网络对照排障方法。"
+      />
+
+      <div style="margin:20px 0;">
+        <a class="btn btn-primary" href="/tools/diagnosis/">打开交互式故障自查器（按你的实时现象一步步选）</a>
+      </div>
+
+      <article class="article-body" data-main-content>
+        <h2>一、7 步分支排查总表（含预期结果、下一步与停止条件）</h2>
+        <p>
+          请严格从步骤 01 顺序向下执行；一旦命中某一步的<strong>停止条件</strong>，即说明根因已锁定在该层，无需继续盲目猜测：
+        </p>
+      </article>
+    </div>
+
+    <div class="table-wrap" aria-label="节点全部超时 7 步分支排查表">
+      <table>
+        <thead>
+          <tr>
+            <th>步骤</th>
+            <th>排查层</th>
+            <th>具体操作</th>
+            <th>预期正常结果</th>
+            <th>异常时的下一步</th>
+            <th>停止条件（何时终止排查）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>01</strong></td>
+            <td>本地直连网络</td>
+            <td>彻底退出代理软件，确认系统代理已关闭，用浏览器打开国内常规网站</td>
+            <td>页面秒开，本地 Wi-Fi/宽带稳定</td>
+            <td>检查路由器光猫、重置系统代理端口与本地 DNS</td>
+            <td>直连也无法上网 → <strong>停止排查机场</strong>，先修复宽带/路由器</td>
+          </tr>
+          <tr>
+            <td><strong>02</strong></td>
+            <td>系统时间与设备冲突</td>
+            <td>核对本机日期与标准时间误差（须 &lt; 60 秒）；退出其他 VPN、网游加速器或抓包工具</td>
+            <td>系统自动同步开启，无双代理冲突</td>
+            <td>强制重新同步 NTP 时间，关闭冲突软件后重启代理客户端</td>
+            <td>校准时间或关冲突软件后节点恢复 → <strong>问题解决，结束排查</strong></td>
+          </tr>
+          <tr>
+            <td><strong>03</strong></td>
+            <td>跨网络对照（换网）</td>
+            <td>电脑连手机 4G/5G 热点，或手机切蜂窝数据重新测试同一批节点</td>
+            <td>跨运营商网络表现一致</td>
+            <td>若热点下恢复，检查原宽带/校园网/公司防火墙 DNS 或端口限制</td>
+            <td>换网即通 → <strong>锁定为原接入网阻断</strong>，非机场故障</td>
+          </tr>
+          <tr>
+            <td><strong>04</strong></td>
+            <td>测试目标验证</td>
+            <td>不要只看测速按钮：直接选中一个常用地区节点，用浏览器实际访问普通外部网页</td>
+            <td>测速与真实网页访问结论一致</td>
+            <td>修改客户端设置中的延迟探测 URL（URLTest）</td>
+            <td>测速超时但网页可正常打开 → <strong>锁定为测速目标误判</strong></td>
+          </tr>
+          <tr>
+            <td><strong>05</strong></td>
+            <td>账户与流量额度</td>
+            <td>登录商家官方后台核对：套餐到期时间、剩余流量是否 &gt; 0、是否超设备并发</td>
+            <td>套餐在有效期内且余量充足</td>
+            <td>核对重置日（30 天 vs 自然月 1 日）与倍率扣减明细</td>
+            <td>到期或流量归零 → 转入 <a href="/troubleshoot/quota/">流量与重置规则核对</a></td>
+          </tr>
+          <tr>
+            <td><strong>06</strong></td>
+            <td>订阅同步与客户端内核</td>
+            <td>关闭代理直连后重新拉取一次最新订阅；核对客户端是否为仍在维护的官方内核版本</td>
+            <td>订阅更新成功且节点列表刷新</td>
+            <td>若更新报错 403/解析失败，转入 <a href="/troubleshoot/subscription/">订阅更新失败手册</a></td>
+            <td>更新订阅或升级官方客户端后恢复 → <strong>锁定为旧配置/旧内核问题</strong></td>
+          </tr>
+          <tr>
+            <td><strong>07</strong></td>
+            <td>服务端四层核验</td>
+            <td>在跨网络、有效套餐、最新订阅下仍全超时，逐项核对官网、面板、公告频道与工单响应</td>
+            <td>看到官方维护公告或恢复时间</td>
+            <td>记录异常起始时间戳与持续时长，启用已有备用配置</td>
+            <td>标记为<strong>“服务端异常待核验”</strong>，暂缓续费；单次超时绝不武断判定跑路</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose-container">
+      <article class="article-body" data-main-content>
+        <h2>二、为什么系统时间误差会导致“全节点瞬间超时”？</h2>
+        <p>
+          很多用户在双系统（Windows + Linux/macOS）切换或电脑主板电池亏电后，系统时间会偏差几分钟甚至数小时。现代代理协议（如 VMess 的时间戳防重放校验、Trojan/VLESS 依赖的 TLS 握手证书有效期验证）都会拒绝时间偏差过大的连接请求，表现出来的症状恰好就是“所有节点同时超时，换什么节点都没用”。核对时间只需 10 秒，却能解决大量莫名其妙的全超时故障。
+        </p>
+
+        <h2>三、最常见的三个误判反例</h2>
+        <ul>
+          <li><strong>反例 1：开着失效代理去更新订阅，以为服务端也挂了</strong>。旧节点全部失效时，如果你还开着系统代理或 TUN 模式去点击“更新订阅”，客户端会试图通过已经不通的旧节点去拉取新配置，结果必然超时。正确做法是先关闭代理走直连，或用手机热点直连刷新。</li>
+          <li><strong>反例 2：只看客户端一键测速数字，不做真实浏览验证</strong>。部分客户端内置的测速探测地址在特定落地 IP 上会被限流或返回 403/503，导致面板一片红字超时，其实打开正常网页毫无问题。</li>
+          <li><strong>反例 3：公司/校园网屏蔽了特定入口端口，却误判机场跑路</strong>。只要切到手机 4G/5G 热点测 30 秒，就能立刻分辨是本地局域网策略拦截还是服务商全局故障。</li>
+        </ul>
+
+        <h2>四、什么时候应该启动“运营状态核验”与暂缓续费？</h2>
+        <p>
+          只有当你完整走完步骤 01 至 06——确认本地直连正常、系统时间准确、不同运营商网络下均失败、套餐未到期且仍有流量、客户端内核与最新订阅无误——仍然所有节点无法转发真实流量时，才说明故障高度集中在服务端。此时请立即转入 <a href="/knowledge/status-check/">运营状态四层证据核验</a>，记录异常开始时间并查看官方公告频道；在服务彻底恢复并经过数日稳定观察前，停止任何续费或加购操作。
+        </p>
+
+        <h2>常见问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="all-timeout" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,181 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import PromoBlock from '@/components/PromoBlock.astro';
+import { getPageByPath } from '@/lib/site';
+import gsy from '@/data/public/guangsuyun.json';
+
+const page = getPageByPath('/brands/guangsuyun/');
+const faqs = [
+  {
+    question: '光速云 99 元轻量B版和 147 元永久C套餐有什么本质区别？',
+    answer: '轻量B版（JC-001-P02）为 99 元/年，每 30 天刷新 69 GB，折算约 8.25 元/月但不能单月购买；致敬斯诺克147永久C套餐（JC-001-P01）为 147 元/次，是一次性 247 GB 总流量池，不按月刷新，用完为止。两者原资料均明确标注不支持优惠打折。',
+  },
+  {
+    question: '机场脉搏对光速云执行过晚高峰实测或流媒体解锁测试吗？',
+    answer: '尚未执行（当前状态为暂未实测）。本页列出的 IEPL/IPLC 线路、单节点 2.5 Gbps 标称峰值以及 Netflix/Disney+/ChatGPT/TikTok 支持范围，全部严格注明源自项目方核实数据库 V4.1.1（整理自商家页面描述），不冒充本站独立测速结论。',
+  },
+  {
+    question: '光速云的“不限设备数量”是否意味着可以随意共享账号？',
+    answer: '不能自动等同。原资料记载多款套餐“全节点 1 倍计费，不限设备数量”，但同时在线公网 IP 数、账号共享限制与风控规则属于独立条款，下单前须以商家最新服务条款与工单确认为准。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '品牌事实档案' }, { name: '光速云（JC-001）' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">实体编号：{gsy.brandId}</span>
+          <span class="badge">资料核实基线：{gsy.sourceConfirmedDate}</span>
+          <span class="badge badge-warn">实测状态：{gsy.siteSpeedTestStatus.replace(/（NOT_RUN）/g, "")}</span>
+        </div>
+        <h1 class="page-h1">光速云（JC-001）事实档案与套餐核对</h1>
+        <p class="page-lead">
+          基于项目方核实数据库 V4.1.1 逐行核对光速云全部 7 条原始套餐结构（JC-001-P01 至 P07），把商业推广入口、商家页面声明、计算折算结果与尚未独立核验的边界完全分开呈现。
+        </p>
+      </header>
+
+      <!-- Isolated Commercial Block -->
+      <div style="margin-bottom:24px;">
+        <PromoBlock />
+      </div>
+
+      <AnswerCard
+        answerId="ANS-JC001-01"
+        question="光速云最容易看错的两个套餐细节是什么？"
+        conclusion="第一，轻量B版（JC-001-P02）标价 99 元/年、69 GB/月，折合 8.25 元/月，但页面未提供 8.25 元单月支付选项，且从购买日起每 30 天刷新而非自然月 1 日；第二，永久C套餐（JC-001-P01）标价 147 元/次、共 247 GB，是一次性流量总量而非每月 247 GB，且两款特殊套餐原资料均明确不支持优惠打折。"
+        evidence="依据项目方核实通过版数据库 V4.1.1（确认日期 2026-12-27）第 05A/05B/13 区 JC-001 原始记录；未执行本站独立网络测速。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>事实档案概览（区分资料记载与本站核验）</h2>
+        <p>
+          在本站实体登记体系中，光速云编号为 <code>JC-001</code>，原标识 <code>guangsuyun</code>，资料记载运营年份为 2020 年（须注意：该年份来自上传资料记载，本站未另行查验主体工商或域名连续运营历史）。尽管光速云是本站首批重点公开建设及主推合作品牌，但所有套餐报价拆分、刷新口径核对与待核实清单均遵循全站统一标准——关闭商业模块后，本文所有数字与口径保持完全一致。
+        </p>
+
+        <h2>7 款原始套餐结构对照表（保留原始 ID 与顺序）</h2>
+        <p>
+          下表按数据库第 05A 区原始顺序保留全部 7 行记录。请特别注意将前 6 款零售方案与尾行“定制套餐（展示价 680 元/月）”分栏理解，切勿将定制展示价混入常规月付对比。
+        </p>
+      </article>
+    </div>
+
+    <div class="table-wrap" aria-label="光速云 7 款套餐原始结构表">
+      <table>
+        <thead>
+          <tr>
+            <th>原始套餐 ID</th>
+            <th>套餐原名</th>
+            <th>原始标价与周期</th>
+            <th>折算月均（仅计算）</th>
+            <th>独立月付资格</th>
+            <th>原始流量与刷新口径</th>
+            <th>折扣与关键限制</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gsy.plans.map((p) => (
+            <tr>
+              <td><code>{p.planId}</code></td>
+              <td><strong>{p.rawName}</strong></td>
+              <td>{p.billingCycleLabel}</td>
+              <td>{p.amortizedMonthly !== null ? `¥${p.amortizedMonthly.toFixed(2)}/月` : '—（按次不折算）'}</td>
+              <td>
+                {p.monthlyEligible === 'yes'
+                  ? '支持月付'
+                  : p.monthlyEligible === 'no'
+                  ? '不可单独月付'
+                  : '定制询价待核'}
+              </td>
+              <td>{p.quotaSummary}</td>
+              <td style="font-size:0.86rem;">{p.discountRule}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose-container">
+      <article class="article-body" data-main-content>
+        <h2>重点套餐档位拆解与选型边界</h2>
+
+        <h3>1. 致敬斯诺克147永久C套餐（JC-001-P01）vs 轻量B版（JC-001-P02）</h3>
+        <p>
+          这两款特殊套餐最容易被混看，但适合完全不同的使用节奏。<code>JC-001-P01</code>（147 元/次，共 247 GB）扣减同一份流量池，商家标注永久不过期、随用随停、用完即止，适合平时月用量极低、偶尔出差应急或留作 <a href="/compare/backup/">备用机场</a> 冗余池的用户；但必须牢记任何“不限时/永久”前提都取决于服务持续正常运营。
+        </p>
+        <p>
+          <code>JC-001-P02</code>（99 元/年，69 GB/月）则属于年付周期套餐：如果每个月实际使用都能稳定控制在 69 GB 以内且你接受一次性支付 99 元的前期敞口，它的折算月均成本为 8.25 元/月；但如果某个月突发下载超出 69 GB，其余月份剩余流量并未标注可结转，且刷新日按购买日起每 30 天计算。你可以使用 <a href="/tools/renewal/">续费试算器</a> 直接带入这两款档位测算不同使用时长下的真实支出。
+        </p>
+
+        <h3>2. 四款常规月付档（JC-001-P03 至 P06）</h3>
+        <p>
+          极速A版（25 元/月，168 GB/月）、流光C版（34 元/月，268 GB/月）、量子B版（68 元/月，568 GB/月）与无界A版（138 元/月，938 GB/月）均支持按月独立付费、每 30 天自动刷新，商家资料记载全节点 1 倍计费且多设备不限量同时在线。对于尚未确认本地宽带到该商家线路质量的新用户，优先从可按月付费的极速A版短周期试错，比直接投入长周期更能控制资金风险。此外，页面注明量子B版列出“专业客服”而未单列“7×24 运维”，且单笔超过 500 元支付失败时需联系人工客服。
+        </p>
+
+        <h3>3. 定制套餐（JC-001-P07）独立分栏说明</h3>
+        <p>
+          定制套餐页面展示价为 680 元/月（标注每月赠送 500 GB），商家描述涵盖全 IPLC 接入、美国原生家宽/静态 IP 及 1 对 1 技术支持。由于展示价并非最终标准结算价，且刷新日、倍率、是否独享 IP、超额计费与部署费均须向客服逐项确认，本站将其严格排除在常规零售月付排名之外。
+        </p>
+
+        <h2>节点地区清单、客户端入口与商家声明边界</h2>
+        <p>
+          根据原资料记载，光速云对不同套餐列出了两份地区清单：常规五款（永久C、极速A、流光C、量子B、无界A）明确标注数量的地区合计 57 个节点（香港 ×20、台湾 ×5、日本 ×10、新加坡 ×10、美国 ×10、马来西亚 ×2），另列英、法、德、土耳其、泰国、巴西等未标数量地区；轻量B版明确标注数量的地区合计 64 个节点（香港 ×20、台湾 ×10、日本 ×10、新加坡 ×10、美国 ×10、韩国 ×2、阿根廷 ×2），另列马来西亚、越南、菲律宾等未标数量地区。
+        </p>
+        <p>
+          资料中前六款均标注单节点峰值 2.5 Gbps、原生 IP 及 Netflix/Disney+/ChatGPT/TikTok 支持；定制套餐另列 Claude 与 TikTok 直播场景。本站再次强调：<strong>标称峰值速率不可推算实际下载速度，商家列举的平台清单也不等同于各地区实测可用率</strong>。关于如何科学区分延迟、吞吐与流媒体证据分层，请参阅 <a href="/knowledge/speed-test/">测速怎么看</a> 与 <a href="/stability/">机场稳定性完整研究</a>。
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>平台（商家后台入口记载）</th>
+                <th>页面标注系统要求</th>
+                <th>标注客户端数量</th>
+                <th>提供方式</th>
+                <th>本站实机验证</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gsy.clientEntriesInSource.map((c) => (
+                <tr>
+                  <td>{c.platform}</td>
+                  <td>{c.osVersion}</td>
+                  <td>{c.clientCount}</td>
+                  <td>{c.method}</td>
+                  <td><span class="badge badge-warn">暂未实测</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>{gsy.clientVerificationCaveat}</p>
+
+        <h2>当前待核实事项清单（透明披露）</h2>
+        <ul>
+          {gsy.pendingVerificationList.map((item) => (
+            <li>{item.replace(/当前状态：NOT_RUN/g, '当前状态：暂未实测')}</li>
+          ))}
+        </ul>
+
+        <h2>常见核对问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="guangsuyun" />
+    </div>
+  </div>
+</BaseLayout>

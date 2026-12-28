@@ -1,0 +1,175 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import { ch01 } from '@/data/stability/ch01';
+import { ch02 } from '@/data/stability/ch02';
+import { ch03 } from '@/data/stability/ch03';
+import { ch04 } from '@/data/stability/ch04';
+import { ch05 } from '@/data/stability/ch05';
+import { ch06 } from '@/data/stability/ch06';
+import { ch07 } from '@/data/stability/ch07';
+import { ch08 } from '@/data/stability/ch08';
+import { ch09 } from '@/data/stability/ch09';
+import { ch10 } from '@/data/stability/ch10';
+import { ch11 } from '@/data/stability/ch11';
+import { ch12 } from '@/data/stability/ch12';
+import { ch13 } from '@/data/stability/ch13';
+import { ch14 } from '@/data/stability/ch14';
+import { ch15 } from '@/data/stability/ch15';
+
+const page = getPageByPath('/stability/');
+
+// Ordered strictly per Section 08 (15 chapters, 01..15)
+const chapters = [
+  { ...ch01, displayNum: '01' },
+  { ...ch02, displayNum: '02' },
+  { ...ch03, displayNum: '03' },
+  { ...ch04, displayNum: '04' },
+  { ...ch08, displayNum: '05' },
+  { ...ch07, displayNum: '06' },
+  { ...ch06, displayNum: '07' },
+  { ...ch15, displayNum: '08' },
+  { ...ch09, displayNum: '09' },
+  { ...ch05, displayNum: '10' },
+  { ...ch10, displayNum: '11' },
+  { ...ch11, displayNum: '12' },
+  { ...ch12, displayNum: '13' },
+  { ...ch13, displayNum: '14' },
+  { ...ch14, displayNum: '15' },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推荐与评测' }, { name: '稳定机场完整指南' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">核心研究支柱 · S++</span>
+          <span class="badge">15 章万字级完整研究</span>
+          <span class="badge">复核日期：{page.dateModified}</span>
+          <span class="badge badge-warn">长期实测状态：暂缺授权测试环境（不虚构曲线）</span>
+        </div>
+        <h1 class="page-h1">稳定机场怎么选？从晚高峰测速、节点可用率到长期使用成本的完整评测指南</h1>
+        <p class="page-lead">
+          一份拒绝口号排行与虚假监控曲线的可复算稳定性研究手册：15 章系统拆解稳定性任务定义、官网/面板/订阅/节点/功能五层可达性、延迟与吞吐、抖动丢包、失败样本分母、晚高峰配对对照、设备与运营商偏差、专线证据限制、实际套餐成本与倍率，以及用户购买和续费检查表。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-STAB-01"
+        question="稳定机场怎么选？普通用户最可靠的四个实操抓手是什么？"
+        conclusion="不要轻信凌晨单次峰值截图或商业排行榜，而是抓住四条可复核标准：① 分层核验官网、账户面板、订阅、节点与功能状态，不把单次不可达误判为停运；② 在相同设备、客户端和宽带下连续 3–7 天配对记录白天与晚高峰的成功数与失败数（失败必须计入有效执行分母）；③ 关注中位数吞吐、P95 尾部延迟、抖动与长连接断流而非峰值带宽；④ 先核实当前套餐是否允许真实月付、节点倍率与总成本，用短周期验证过当地宽带表现后再评估长周期续费。"
+        evidence="依据本站统计规范（src/lib/metrics.ts）、79 家品牌 560 套餐 716 报价分支复算研究（数据基线 2026-12-27）及故障诊断规则树 V1.0.0。当前因缺乏自有授权长期测试环境，长期实测结论标记为待接入授权实测环境，严禁补造 7/30/90/365 天历史数据。"
+      />
+
+      <!-- Table of Contents (Explicitly excluded from word count!) -->
+      <nav class="toc-box" aria-label="全文十五章目录" data-exclude-wordcount="true" data-pagefind-ignore="all">
+        <strong style="color:var(--jp-brand-dark);font-size:0.98rem;">本文十五章结构导航（目录不计入正文有效字数）</strong>
+        <ol>
+          {chapters.map((ch) => (
+            <li>
+              <a href={`#${ch.id}`}>{ch.displayNum}｜{ch.title.split('：')[0]}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <!-- Original Architecture Diagram (Blue Signal Wave palette, explicit width/height, excluded from wordcount) -->
+      <figure class="card" style="margin:24px 0;" data-exclude-wordcount="true">
+        <figcaption style="font-weight:700;color:var(--jp-brand-dark);margin-bottom:10px;">
+          图 1：机场脉搏稳定机场评估与消费风控四步闭环
+        </figcaption>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 760 156"
+          width="760"
+          height="156"
+          role="img"
+          aria-label="稳定机场评估与消费风控闭环流程图：排除本地与客户端偏差 → 五层状态可达性核验 → 白天晚高峰配对与失败率分母 → 真实首付成本与续费风控"
+          style="width:100%;height:auto;display:block;"
+        >
+          <rect x="0" y="0" width="760" height="156" fill="#F0F2FF" rx="12" />
+          <g>
+            <rect x="14" y="28" width="166" height="96" rx="10" fill="#FFFFFF" stroke="#173BEB" stroke-width="1.6" />
+            <text x="97" y="58" text-anchor="middle" fill="#10144D" font-size="13" font-weight="800">01 排除本地偏差</text>
+            <text x="97" y="80" text-anchor="middle" fill="#596477" font-size="11">直连基线 · 时间同步</text>
+            <text x="97" y="98" text-anchor="middle" fill="#596477" font-size="11">运营商对照 · 客户端内核</text>
+          </g>
+          <path d="M180 76 H204" stroke="#173BEB" stroke-width="2" />
+          <polygon points="204,71 213,76 204,81" fill="#173BEB" />
+          <g>
+            <rect x="213" y="28" width="166" height="96" rx="10" fill="#FFFFFF" stroke="#173BEB" stroke-width="1.6" />
+            <text x="296" y="58" text-anchor="middle" fill="#10144D" font-size="13" font-weight="800">02 五层可达性分层</text>
+            <text x="296" y="80" text-anchor="middle" fill="#596477" font-size="11">官网 · 面板 · 订阅 · 节点</text>
+            <text x="296" y="98" text-anchor="middle" fill="#596477" font-size="11">单次不可达不判停运</text>
+          </g>
+          <path d="M379 76 H403" stroke="#173BEB" stroke-width="2" />
+          <polygon points="403,71 412,76 403,81" fill="#173BEB" />
+          <g>
+            <rect x="412" y="28" width="166" height="96" rx="10" fill="#FFFFFF" stroke="#173BEB" stroke-width="1.6" />
+            <text x="495" y="58" text-anchor="middle" fill="#10144D" font-size="13" font-weight="800">03 同条件晚高峰对照</text>
+            <text x="495" y="80" text-anchor="middle" fill="#596477" font-size="11">失败计入分母 · 未执行剔除</text>
+            <text x="495" y="98" text-anchor="middle" fill="#596477" font-size="11">中位数 + P95 抖动观察</text>
+          </g>
+          <path d="M578 76 H602" stroke="#173BEB" stroke-width="2" />
+          <polygon points="602,71 611,76 602,81" fill="#173BEB" />
+          <g>
+            <rect x="611" y="28" width="136" height="96" rx="10" fill="#10144D" />
+            <text x="679" y="58" text-anchor="middle" fill="#D5FA23" font-size="13" font-weight="800">04 理性选购与续费</text>
+            <text x="679" y="80" text-anchor="middle" fill="#FFFFFF" font-size="11">核对同档月付资格</text>
+            <text x="679" y="98" text-anchor="middle" fill="#FFFFFF" font-size="11">倍率成本与备用池</text>
+          </g>
+        </svg>
+      </figure>
+
+      <!-- Main Body Prose (Counted by content:count — strictly visible prose, 0 duplicate paragraphs!) -->
+      <article class="article-body" data-main-content>
+        {chapters.map((ch) => (
+          <section id={ch.id}>
+            <h2>{ch.displayNum}｜{ch.title}</h2>
+            {ch.paragraphs.map((p) => (
+              <p set:html={p} />
+            ))}
+            {ch.subsections?.map((sub) => (
+              <div>
+                <h3>{sub.heading}</h3>
+                {sub.paragraphs.map((sp) => (
+                  <p set:html={sp} />
+                ))}
+                {sub.bullets && (
+                  <ul>
+                    {sub.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </section>
+        ))}
+
+        <section id="stability-next-tools" data-exclude-wordcount="true">
+          <div class="callout callout-primary">
+            <p class="callout-title">立即应用本研究的交互工具与专项延伸</p>
+            <p style="margin:0 0 12px;">
+              你可以根据当前任务直接进入对应工具或专题页面：
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a class="btn btn-primary" href="/knowledge/speed-test/">查看机场测速与记录模板</a>
+              <a class="btn btn-outline" href="/troubleshoot/peak-hours/">晚高峰测速对照方案</a>
+              <a class="btn btn-outline" href="/knowledge/status-check/">机场状态核查</a>
+              <a class="btn btn-outline" href="/tools/diagnosis/">交互式故障自查</a>
+              <a class="btn btn-outline" href="/tools/renewal/">套餐试算器</a>
+              <a class="btn btn-outline" href="/renewal/">续费指南</a>
+            </div>
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

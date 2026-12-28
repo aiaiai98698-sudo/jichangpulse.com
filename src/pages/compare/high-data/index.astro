@@ -1,0 +1,115 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import plansCatalog from '@/data/public/plans-catalog.json';
+
+const page = getPageByPath('/compare/high-data/');
+const highMonthlyCNY = plansCatalog.plans
+  .filter((p) => p.currency === 'CNY' && !p.hasConflict && !p.isHistorical && !p.isCustomDisplay && (p.monthlyQuotaGB ?? 0) >= 500)
+  .sort((a, b) => (b.monthlyQuotaGB ?? 0) - (a.monthlyQuotaGB ?? 0));
+
+const highOnetimeCNY = plansCatalog.plans
+  .filter((p) => p.currency === 'CNY' && !p.hasConflict && !p.isHistorical && !p.isCustomDisplay && (p.onetimeQuotaGB ?? 0) >= 500)
+  .sort((a, b) => (b.onetimeQuotaGB ?? 0) - (a.onetimeQuotaGB ?? 0));
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '价格与选购' }, { name: '大流量机场' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">高流量任务专题 · S</span>
+          <span class="badge">实际传输量 ≠ 倍率后计费量</span>
+        </div>
+        <h1 class="page-h1">大流量机场怎么选？比较周期额度、倍率折损、重置规则与真实可用流量</h1>
+        <p class="page-lead">
+          4K/8K 流媒体、云盘备份、AI 素材下载与家庭多端共享常需每月 500 GB 至 1 TB+ 流量。选购大流量套餐不能只看标称数字，必须把实际传输量、节点倍率、重置日期与带宽上限分开核算。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-HD-01"
+        question="为什么标称 1000 GB/月 的大流量套餐，实际可能只够传输 300–500 GB？"
+        conclusion="核心原因是“节点计费倍率”和“代理规则模式”：如果热门高速线路采用 2x 或 3x 倍率，实际传输 100 GB 会扣减 200 GB 或 300 GB 计费额度；若同时开启全局代理，系统更新、网盘同步与国内视频也会吞掉大量额度。因此比较大流量套餐时，实际传输量与计费量必须严格分开。"
+        evidence={`审核库人民币在售结构中，周期月额度 ≥ 500 GB/月 的常规套餐共 ${highMonthlyCNY.length} 条；一次性按次总量 ≥ 500 GB 的套餐共 ${highOnetimeCNY.length} 条（14 条双值冲突如 JC-030-P11 已冻结排除）。`}
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、实际传输量与计费量分开核算原则</h2>
+        <ul>
+          <li><strong>实际传输量 × 适用节点倍率 = 计费流量</strong>：例如通过 2x 节点下载 10 GB 文件，后台扣除 20 GB 额度。</li>
+          <li><strong>面板已计费数值不再重复乘倍率</strong>：用户面板显示“已用 20 GB”通常已包含倍率换算，估算剩余额度时直接用总额度减去 20 GB，禁止再乘 2x。</li>
+          <li><strong>重置周期差异</strong>：区分“购买日起每 30 天重置”与“自然月 1 日重置”，并核对是否支持中途购买重置包及提前续费是否立即清零重置（详见<a href="/troubleshoot/quota/">流量用完了排查</a>）。</li>
+        </ul>
+
+        <h2>二、审核库高流量周期套餐（CNY，≥ 500 GB/月，按月额度降序）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>套餐编号与名称</th>
+                <th>标称月额度</th>
+                <th>原文价格周期</th>
+                <th>同档月付资格</th>
+                <th>设备条款摘录</th>
+              </tr>
+            </thead>
+            <tbody>
+              {highMonthlyCNY.slice(0, 20).map((p) => (
+                <tr>
+                  <td><strong>{p.brandName}</strong> · {p.rawName} <small>({p.planId})</small></td>
+                  <td><strong>{p.rawQuota}</strong></td>
+                  <td>{p.rawPriceCycle}</td>
+                  <td>{p.planMonthlyEligible ? `是（¥${p.realMonthlyPrice}/月）` : '未见同档月付'}</td>
+                  <td style="font-size:0.84rem;">{p.deviceSummary}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、高额度一次性按次总量包（独立分表，不按月刷新）</h2>
+        <p>
+          以下为一次性总量 ≥ 500 GB 的按次方案（注意：一次性总量用完为止，不按月重置；存在 650GB/1000GB 双值冲突的 <code>JC-030-P11</code> 已冻结排除）：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>套餐编号与名称</th>
+                <th>一次性总量</th>
+                <th>原文价格</th>
+                <th>核验状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {highOnetimeCNY.slice(0, 12).map((p) => (
+                <tr>
+                  <td><strong>{p.brandName}</strong> · {p.rawName} <small>({p.planId})</small></td>
+                  <td><strong>{p.rawQuota}</strong></td>
+                  <td>{p.rawPriceCycle}</td>
+                  <td>{p.evidenceStatus}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-primary">
+          <p class="callout-title">核算你的真实流量与倍率消耗</p>
+          <p style="margin:0;">
+            打开<a href="/tools/renewal/#onetime-calc">套餐试算器（倍率防重算模块）</a>计算高倍率下的实际可用额度；如果发现流量异常提前耗尽，请进入<a href="/troubleshoot/quota/">流量用完了排查指南</a>。
+          </p>
+        </div>
+      </article>
+
+      <DeepTopicSection slug="high-data" />
+    </div>
+  </div>
+</BaseLayout>

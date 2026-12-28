@@ -1,0 +1,142 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath, isPromoEnabled, SITE } from '@/lib/site';
+import gsy from '@/data/public/guangsuyun.json';
+import research from '@/data/public/monthly-eligibility-research.json';
+import promoLinksData from '@/data/public/promo-links.json';
+import { EXTRA_BRAND_DOSSIERS } from '@/lib/brands-registry';
+
+const page = getPageByPath('/offers/');
+const promoBranches = research.offerTagSummary.promoConditionalBranches;
+const historicalBranches = research.offerTagSummary.historicalBranches;
+const promoOn = isPromoEnabled();
+const brandPageMap = new Map<string, string>([
+  ['JC-001', '/brands/guangsuyun/'],
+  ...EXTRA_BRAND_DOSSIERS.map((d): [string, string] => [d.brandId, `/brands/${d.slug}/`]),
+]);
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '价格与选购' }, { name: '优惠与续费' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">价格与优惠核验 · A</span>
+          <span class="badge badge-warn">零虚假优惠码 · 过期优惠不入有效区</span>
+        </div>
+        <h1 class="page-h1">机场优惠与续费核对：首单价、续费价、活动限制与失效边界</h1>
+        <p class="page-lead">
+          优惠码往往附带适用档位、新用户限制或首单有效条款。机场脉搏坚持绝不生成虚假优惠码，所有过期或历史报价严格隔离出有效优惠区，无有效活动时保留客观价格核验与续费说明。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-OFF-01"
+        question="使用机场优惠码前，必须核对哪四项条款才不会在续费时“突然涨价”？"
+        conclusion="依次核对：① 折扣是否仅限首单（续费是否恢复原价）；② 特价档或永久流量包是否被排除出折扣范围（例如光速云的 147 元永久C套餐与 99 元轻量B版在原资料中明确标注不支持优惠打折）；③ 优惠是否绑定了特定长周期（如季付/年付才生效）；④ 活动截止时间与结算页最终实付金额。"
+        evidence={`在 716 个审核报价分支中，共标记 ${promoBranches} 条“附条件促销”分支与 ${historicalBranches} 条“历史归档”分支；历史及过期优惠均已排除出在售有效展示区。`}
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、当前已核验记录与适用例外（核验基线：2026-12-27）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌与实体编号</th>
+                <th>核实资料记载的优惠信息</th>
+                <th>明确排除/例外条款</th>
+                <th>核验边界</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><a href="/brands/guangsuyun/">{gsy.name}（{gsy.brandId}）</a></strong></td>
+                <td>新人优惠码：<code>{gsy.commercial.promoCode}</code></td>
+                <td>原资料明确：<code>JC-001-P01</code>（147元/次 永久C套餐）与 <code>JC-001-P02</code>（99元/年 轻量B版）不支持优惠打折。</td>
+                <td>适用档位、有效期及实际折后金额以商家结算页为准；含推广披露，详见<a href="/disclosure/">推广披露</a>。</td>
+              </tr>
+              <tr>
+                <td>其余 78 家登记品牌</td>
+                <td>暂不在本页公开未逐条实时复核的第三方促销码</td>
+                <td>已将 {historicalBranches} 条历史报价分支与过期促销隔离出有效在售口径。</td>
+                <td>拒绝批量编造或搬运已失效的过期优惠码；如需查原价结构请看<a href="/prices/">机场价格总表</a>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、首单价 vs 续费价的典型差异场景</h2>
+        <ul>
+          <li><strong>首单折扣不延续至续费</strong>：部分活动码仅对首个账期有效，次月或次年自动续费恢复挂牌价，用<a href="/tools/renewal/">套餐试算器</a>评估长期成本时应以续费原价为基线。</li>
+          <li><strong>优惠失效后的降级/回退处理</strong>：若此前参考的优惠已过期，禁止在试算器或比价表中继续沿用失效低价；请在试算器中将优惠状态切为“已失效”并改填结算页现价。</li>
+          <li><strong>大额长周期支付提示</strong>：例如光速云资料记载超过 500 元订单若一次性支付失败需人工客服协助，续费前应确认支付方式与退款政策。</li>
+        </ul>
+
+        <h2>三、过期优惠隔离与核验承诺</h2>
+        <p>
+          本站通过自动化审计脚本（<code>npm run offers:audit</code>）持续检查有效报价区是否混入标记为历史或过期的记录。一旦发现活动失效且暂无新核实优惠，本页将自动保持客观价格核验与<a href="/renewal/">续费指南</a>说明，绝不填塞无效或伪造优惠码。
+        </p>
+
+        {promoOn && (
+          <section id="authorized-registrations" style="margin-top:26px;" aria-labelledby="auth-reg-heading">
+            <h2 id="auth-reg-heading">四、34 家获授权推广品牌注册入口与优惠码一览</h2>
+            <div class="callout callout-warn" style="margin:10px 0 14px;">
+              <p class="callout-title">推广披露与排序说明</p>
+              <p style="margin:0;font-size:0.9rem;">
+                {SITE.promoDisclosureText} 以下列表按数据库实体编号（<code>JC-001</code> 至 <code>JC-034</code>）顺序排列，<strong>并非综合实力排名</strong>；其余 45 家仅收录品牌不设推广注册链接。标“候选入口”的条目须自行核对最新域名；所有优惠码适用范围与最终金额以商家结算页为准。
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>编号</th>
+                    <th>品牌名称</th>
+                    <th>资料记载优惠/邀请码</th>
+                    <th>官网注册入口（推广）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {promoLinksData.links.map((item) => (
+                    <tr>
+                      <td><code>{item.brandId}</code></td>
+                      <td>
+                        {brandPageMap.has(item.brandId) ? (
+                          <a href={brandPageMap.get(item.brandId)!}><strong>{item.name}</strong></a>
+                        ) : (
+                          <strong>{item.name}</strong>
+                        )}
+                        {item.isCandidate && <span class="badge badge-warn" style="margin-left:6px;font-size:0.72rem;">候选入口</span>}
+                      </td>
+                      <td style="font-size:0.86rem;">{item.promoCode ? <code>{item.promoCode}</code> : '未注明'}</td>
+                      <td style="white-space:nowrap;">
+                        <a
+                          class="btn btn-outline"
+                          href={item.promoUrl}
+                          target="_blank"
+                          rel="nofollow sponsored noopener"
+                          style="min-height:34px;padding:0 12px;font-size:0.82rem;"
+                        >
+                          官网注册 ↗
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </article>
+
+      <DeepTopicSection slug="offers" />
+    </div>
+  </div>
+</BaseLayout>

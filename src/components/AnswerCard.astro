@@ -1,0 +1,20 @@
+---
+interface Props {
+  answerId: string;
+  question: string;
+  conclusion: string;
+  evidence: string;
+  updatedAt?: string;
+}
+
+const { answerId, question, conclusion, evidence, updatedAt = '2026-12-28' } = Astro.props;
+---
+<section class="callout callout-primary" aria-label={`核心结论 ${answerId}`}>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+    <span class="badge badge-verified">直接结论 · {answerId}</span>
+    <span style="font-size:0.82rem;color:var(--jp-text-muted);">复核日期：{updatedAt}</span>
+  </div>
+  <p class="callout-title" style="color:var(--jp-primary);">{question}</p>
+  <p style="margin:0 0 8px;">{conclusion}</p>
+  <p style="margin:0;font-size:0.86rem;color:var(--jp-text-muted);">依据与边界：{evidence}</p>
+</section>

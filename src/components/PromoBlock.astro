@@ -1,0 +1,65 @@
+---
+import { isPromoEnabled, SITE } from '@/lib/site';
+import gsy from '@/data/public/guangsuyun.json';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const promoLinkVerified = Boolean(gsy.commercial.promoUrl && gsy.commercial.promoUrl.startsWith('https://'));
+const promoActive = isPromoEnabled() && gsy.commercial.promoEnabled;
+---
+{promoActive && (
+  <aside
+    class="promo-box"
+    aria-label="光速云套餐与评测推广展示区"
+    data-pagefind-ignore="all"
+    data-exclude-wordcount="true"
+  >
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge-promo">推广位 · 主推品牌</span>
+        <span class="badge">实体编号：{gsy.brandId}</span>
+        <span class="badge badge-verified">价格已核验：{gsy.sourceConfirmedDate}</span>
+        <span class="badge badge-warn">真实测速状态：未执行本站独立测速</span>
+      </div>
+      <a href="/disclosure/" style="font-size:0.86rem;">查看推广披露</a>
+    </div>
+
+    <h3 style="margin:0 0 8px;font-size:1.22rem;color:var(--jp-brand-dark);">
+      {gsy.name}（{gsy.brandId}）— 套餐与评测档案
+    </h3>
+
+    <p style="margin:0 0 12px;font-size:0.95rem;color:var(--jp-text);">
+      {compact
+        ? '项目方核实数据库 V4.1.1 收录 7 档方案：含 147 元/次（共 247 GB 一次性总量，非每月流量）、99 元/年（69 GB/月，折算 8.25 元/月但不可单月付）、25/34/68/138 元/月常规档与 680 元定制展示档。线路、峰值速率与解锁信息均为商家资料记载，尚未执行本站独立测速。'
+        : gsy.editorialSummary}
+    </p>
+
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      {promoLinkVerified ? (
+        <a
+          class="btn btn-primary"
+          href={gsy.commercial.promoUrl!}
+          target="_blank"
+          rel="nofollow sponsored noopener"
+        >
+          前往光速云官方注册页
+        </a>
+      ) : (
+        <span class="badge badge-warn">推广链接未启用</span>
+      )}
+      <a class="btn btn-outline" href="/brands/guangsuyun/">
+        查看光速云完整套餐与评测
+      </a>
+      <span class="badge">
+        新人优惠码：<code>{gsy.commercial.promoCode}</code>（永久C与轻量B不参与打折）
+      </span>
+    </div>
+
+    <p class="promo-disclosure">
+      {SITE.promoDisclosureText} 商业顺序与客观评测、价格比较及研究复算完全分离；价格与适用条款以商家结算页为准。
+    </p>
+  </aside>
+)}

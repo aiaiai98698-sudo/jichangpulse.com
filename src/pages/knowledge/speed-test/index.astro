@@ -1,0 +1,123 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/knowledge/speed-test/');
+const faqs = [
+  {
+    question: '为什么节点延迟只有 40ms，但看视频或下载文件却只有几百 KB/s？',
+    answer: '因为延迟（RTT，毫秒）衡量的是小数据包往返一次的响应时间，而下载吞吐（Mbps 或 MB/s）衡量的是单位时间能持续传输多少数据。中转链路共享带宽饱和、单线程限速或微小丢包触发 TCP 拥塞降窗，都会导致“低延迟但极慢吞吐”。',
+  },
+  {
+    question: '测速 10 次里 8 次成功、2 次超时失败，另外 3 次因为客户端报错没执行，成功率怎么算？',
+    answer: '按严格统计口径，失败样本必须计入分母，未执行样本不得计入分母：有效分母 = 8 + 2 = 10，成功率 = 8 ÷ 10 = 80%。如果把 2 次失败直接剔除掉，就会制造虚假的 100% 可用率假象。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '测试与知识' }, { name: '测速怎么看' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">方法学指南 · S</span>
+          <span class="badge">可复算口径规范</span>
+        </div>
+        <h1 class="page-h1">机场测速怎么看？读懂延迟、吞吐、Mbps与MB/s换算、中位数及失败率</h1>
+        <p class="page-lead">
+          看懂一张机场测速图，比盲目相信“跑满千兆”的宣传更重要。本文讲清延迟与吞吐的区别、单位换算、中位数/分位数统计、失败样本分母规则以及识别注水测速图的 5 个破绽。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-SPEED-01"
+        question="评价一份机场测速报告是否可信，最先要看哪四个要素？"
+        conclusion="第一看测试条件是否完整（时间、地区、运营商、白天还是晚高峰、单线程还是多线程）；第二看单位是否混淆（100 Mbps ≈ 12.5 MB/s，差 8 倍）；第三看是否报告了中位数与失败率，而不是只挑最高峰值；第四看标称节点峰值（如 2.5 Gbps）有没有被误写成你的真实单线程下载速度。"
+        evidence="依据本站统计规范（src/lib/metrics.ts）与网络性能测量通识方法。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、延迟（Latency）与实际吞吐（Throughput）完全是两回事</h2>
+        <p>
+          很多新手打开客户端，点一下“延迟测试”，看到绿色数字 38ms 就以为这条线路一定快如闪电。实际上，客户端内置的延迟测试通常只发起一次极小的 TCP 握手或 HTTP 204 探测请求，全程传输的数据量不到几 KB。它能回答“此刻这个入口是否通、物理距离远不远”，但<strong>完全不能回答“大流量传输时带宽够不够、会不会限速、持续下载稳不稳”</strong>。
+        </p>
+        <p>
+          相反，实际吞吐需要建立持续的数据流并在一段时间内统计有效字节数。若一条共享出口在晚高峰已经接近满载，小探测包仍可能挤过去拿到 50ms 延迟，但只要开始拉取高清视频或大文件，吞吐立刻掉到个位数 Mbps，这就是典型的“低延迟却速度慢”。
+        </p>
+
+        <h2>二、单位换算与标称峰值陷阱</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>常见单位写法</th>
+                <th>含义</th>
+                <th>换算关系</th>
+                <th>阅读提醒</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Mbps / Gbps</strong>（小写 b）</td>
+                <td>兆比特每秒 / 吉比特每秒（网络带宽常用）</td>
+                <td>1 Gbps = 1000 Mbps；8 Mbps = 1 MB/s</td>
+                <td>标称 2.5 Gbps 是节点整机口理论上限，不是单用户独享速度</td>
+              </tr>
+              <tr>
+                <td><strong>MB/s</strong>（大写 B）</td>
+                <td>兆字节每秒（浏览器/下载器常用）</td>
+                <td>10 MB/s = 80 Mbps</td>
+                <td>测速工具显示 100 Mbps 时，下载器显示约 12.5 MB/s 属于正常换算</td>
+              </tr>
+              <tr>
+                <td><strong>单线程 vs 多线程</strong></td>
+                <td>并发 TCP 连接数量差异</td>
+                <td>多线程可通过多路并发掩盖单流丢包</td>
+                <td>网页浏览与多数视频流更贴近单线程或少量连接表现</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、为什么必须看中位数、分位数与失败率分母？</h2>
+        <p>
+          网络测速天然呈偏态分布：10 次采样里哪怕有 1 次撞上临时空闲跑到 400 Mbps，其余 9 次都在 15–30 Mbps 晃动，简单算术平均值也会被拉高到看似不错的数字，严重掩盖真实卡顿。因此可信的性能研究必须坚持三项统计原则：
+        </p>
+        <ul>
+          <li><strong>用中位数（P50）看常态，用 P90/P95 看尾部抖动</strong>：如果延迟中位数 65ms 但 P95 飙到 900ms，说明线路极不稳定，语音会议与 SSH 会频繁卡死。</li>
+          <li><strong>失败样本必须计入成功率分母</strong>：按本站公式 <code>成功率 = 成功数 ÷（成功数 + 失败数）</code>。例如计划测 13 次，其中 8 次成功、2 次超时失败、3 次因本地环境未执行，则有效分母为 10，成功率为 <strong>80%</strong>；如果分母为 0，必须输出<strong>未知</strong>而非 0% 或 100%。</li>
+          <li><strong>必须注明样本量 n</strong>：只测 1 次就发出来的“测速排行”几乎没有统计意义；同时不同地区、不同运营商（电信/联通/移动/海外宽带）的测速结果严禁拼在一起排总榜。</li>
+        </ul>
+
+        <h2>四、识别“有水分测速图”的 5 个特征</h2>
+        <ol>
+          <li><strong>没有测试时间与时区</strong>：专门挑凌晨 4 点全网空载时跑出一张满速截图，用来宣传“晚高峰不降速”。</li>
+          <li><strong>只留成功节点、隐藏红色超时节点</strong>：把 30% 失败超时的节点手动删掉后再截图，营造“全绿可用”错觉。</li>
+          <li><strong>测试目标选在同机房近端节点</strong>：从香港落地去测香港本地测速服务器，只能证明落地机到隔壁机房快，不能证明你从国内家庭宽带经中转到目标站点的真实速度。</li>
+          <li><strong>未注明宽带运营商与单/多线程</strong>：北京联通千兆多线程跑出的数据，完全无法直接套用到广州电信百兆单线程环境。</li>
+          <li><strong>将第三方历史截图改写为“今日最新实测”</strong>：缺乏可追溯的测试 ID、环境元数据与工具版本。</li>
+        </ol>
+        <p>
+          进一步了解延迟、抖动与丢包如何分别影响具体任务，请参阅 <a href="/knowledge/latency-loss/">延迟与丢包解析</a>；完整系统研究请阅读 <a href="/stability/">机场稳定性万字支柱</a>。
+        </p>
+
+        <h2>常见问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="speed-test" />
+    </div>
+  </div>
+</BaseLayout>

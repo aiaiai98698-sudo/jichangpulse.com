@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageByPath, SITE } from '@/lib/site';
+
+const page = getPageByPath('/privacy/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '隐私说明' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <span class="badge badge-verified">基于当前实际代码陈述</span>
+        <h1 class="page-h1">隐私说明</h1>
+        <p class="page-lead">
+          以下说明严格依据 {SITE.nameZh}（{SITE.domain}）当前静态工程代码编写，不承诺任何未经验证的隐私声明。
+        </p>
+      </header>
+
+      <article class="article-body" data-main-content>
+        <h2>一、纯静态架构与浏览器本地计算</h2>
+        <p>
+          机场脉搏当前为纯静态 HTML 站点（Astro 静态构建），未部署任何后端用户数据库、登录系统或表单提交接口：
+        </p>
+        <ul>
+          <li><strong>交互式故障自查（<code>/tools/diagnosis/</code>）</strong>：所有症状选择与判断树分支均在你的浏览器内存中即时运行，刷新页面即清空，不向服务器发送任何诊断记录。</li>
+          <li><strong>续费与倍率试算器（<code>/tools/renewal/</code>）</strong>：所有金额、周期、月数与流量倍率计算均在浏览器本地完成，不会上传你的预算或使用习惯。</li>
+          <li><strong>客户端兼容性筛选（<code>/knowledge/client-compatibility/</code>）</strong>：筛选与关键词过滤在当前 DOM 本地完成。</li>
+          <li><strong>站内搜索（<code>/search/</code>）</strong>：使用 Pagefind 静态分片索引在浏览器本地执行检索，仅按需拉取静态索引分片文件，不将你的搜索关键词发送给第三方统计或外部搜索 API。</li>
+        </ul>
+
+        <h2>二、本站绝不请求或采集的敏感数据</h2>
+        <ul>
+          <li>本站没有任何输入框要求或允许你提交机场订阅链接、节点密钥、账户密码、Cookie 或私人代理配置文件；</li>
+          <li>本站前端代码不会静默探测你的本地端口、代理状态、运营商出口或第三方机场域名；</li>
+          <li>本站当前版本未接入第三方广告追踪脚本、跨站像素或行为画像 SDK。</li>
+        </ul>
+
+        <h2>三、基础访问日志与外部链接的客观边界</h2>
+        <p>
+          出于诚实透明原则，我们不作出无法由静态代码单独担保的“绝对零日志”承诺：
+        </p>
+        <ul>
+          <li><strong>Web 服务器与托管层日志</strong>：当你正式访问部署在 Apache、Cloudflare Pages 或其他托管环境上的网站时，底层 HTTP 服务器与 CDN 通常会按其默认运维机制记录标准访问日志（如请求路径、状态码、时间戳、User-Agent 与连接 IP）。此类基础设施层日志受实际部署宿主的运维配置约束。</li>
+          <li><strong>外部链接跳转</strong>：当你点击本站指向 GitHub、Apple App Store、Telegram 或商家官方页面的外链后，将离开本站并适用目标站点的隐私政策。本站所有外链均附加 <code>rel="noopener noreferrer"</code>（推广外链附加 <code>rel="nofollow sponsored noopener"</code>）以减少引荐上下文泄露。</li>
+        </ul>
+
+        <h2>四、本地私有预览与构建隔离</h2>
+        <p>
+          本站的原始参考资料、私有 SQLite 分析库与关键词研究台账严格保存在非公开工作区中，通过自动化 <code>privacy:audit</code> 扫描确保不会进入任何公开静态构建产物或 Pagefind 索引。如对本说明有疑问，可通过 <a href="/contact/">联系与纠错</a> 反馈。
+        </p>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

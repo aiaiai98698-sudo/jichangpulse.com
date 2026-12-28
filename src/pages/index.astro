@@ -1,0 +1,269 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HeroWave from '@/components/HeroWave.astro';
+import TopicDirectory from '@/components/TopicDirectory.astro';
+import PromoBlock from '@/components/PromoBlock.astro';
+import { getPageByPath, SITE } from '@/lib/site';
+import research from '@/data/public/monthly-eligibility-research.json';
+import stats from '@/data/public/site-stats.json';
+
+const page = getPageByPath('/');
+const raw = research.cohorts.rawStructure;
+const active = research.cohorts.auditedActiveSale;
+---
+<BaseLayout page={page} schemaType="WebPage" isSearchable={true}>
+  <!-- Block 02: 靛蓝信号波纹首屏 (Block 01 品牌及独立功能栏位于 SiteHeader) -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-banner">
+        <div>
+          <span class="hero-eyebrow">{SITE.nameZh} · {SITE.nameEn} · 稳定性与消费决策研究</span>
+          <h1 class="hero-title">{SITE.heroTitle}</h1>
+          <p class="hero-subtitle">{SITE.heroSubtitle}</p>
+          <div class="hero-actions">
+            <a class="btn btn-accent" href="/recommend/">按需选机场</a>
+            <a class="btn btn-ghost-light" href="/prices/">查看价格</a>
+          </div>
+        </div>
+        <HeroWave />
+      </div>
+    </div>
+  </section>
+
+  <!-- Block 03: 三组 24 个专题全展开 -->
+  <section class="section-block no-border" aria-labelledby="home-topics-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">全站核心专题导航</span>
+          <h2 id="home-topics-heading" class="section-title">三组二十四个专题：选购、价格与稳定性直达</h2>
+          <p class="section-desc">
+            桌面端三栏全部直接展开，覆盖机场推荐、价格核查、真实月付、晚高峰测速与故障排查，无需悬停二级菜单。
+          </p>
+        </div>
+      </div>
+      <TopicDirectory />
+    </div>
+  </section>
+
+  <!-- Block 04: 套餐试算横向工具 -->
+  <section class="section-block" aria-labelledby="home-calc-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">本地快速试算</span>
+          <h2 id="home-calc-heading" class="section-title">套餐试算：先看首付金额，再算折算月均</h2>
+          <p class="section-desc">
+            输入一次应付首付与覆盖月数，立刻看清折算月均成本；需要核对回本月份、未使用比例成本或一次性总量包倍率时进入完整版。
+          </p>
+        </div>
+        <a class="btn btn-outline" href="/tools/renewal/">进入完整套餐试算器</a>
+      </div>
+
+      <form id="home-quick-calc" class="quick-calc-bar" novalidate>
+        <div class="field">
+          <label for="hc-upfront">首付金额（元）</label>
+          <input id="hc-upfront" type="number" step="0.01" min="0" max="1000000" value="99" />
+        </div>
+        <div class="field">
+          <label for="hc-months">付款月数（月）</label>
+          <input id="hc-months" type="number" step="1" min="1" max="120" value="12" />
+        </div>
+        <div class="quick-calc-result" aria-live="polite">
+          <span style="font-size:0.78rem;color:var(--jp-text-muted);font-weight:600;">折算月均成本（首付 ÷ 月数）</span>
+          <strong id="hc-output" style="font-size:1.25rem;color:var(--jp-brand-dark);font-family:var(--jp-font-mono);">¥8.25 / 月</strong>
+        </div>
+        <button type="submit" class="btn btn-primary">计算月均</button>
+      </form>
+      <p id="hc-note" style="margin:10px 0 0;font-size:0.86rem;color:var(--jp-text-muted);">
+        提示：折算月均 ¥8.25 仅表示按 12 个月摊平，不代表该套餐允许按月支付，首次应付仍为 ¥99.00。
+      </p>
+      <noscript>
+        <p style="margin:8px 0 0;font-size:0.86rem;color:var(--jp-text-muted);">
+          当前浏览器未启用脚本：折算月均 = 周期实际应付总额 ÷ 包含月数（例如 99 元/年 ÷ 12 = 8.25 元/月，不代表可单月购买）。
+        </p>
+      </noscript>
+    </div>
+  </section>
+
+  <!-- Block 05: 光速云套餐与评测 -->
+  <section class="section-block" aria-labelledby="home-brand-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">套餐与评测 · 商业与事实隔离</span>
+          <h2 id="home-brand-heading" class="section-title">光速云套餐与评测档案（主推品牌 JC-001）</h2>
+          <p class="section-desc">
+            全库已完成 {stats.brandsTotal} 家品牌、{stats.plansUniqueIds} 个套餐与 {stats.offersUniqueBranches} 条报价分支的私有核实登记；首批深度建档聚焦光速云（JC-001），其余品牌均可在<a href="/airports/#search">品牌查询</a>与<a href="/prices/">机场价格</a>中检索核验记录。
+          </p>
+        </div>
+      </div>
+      <PromoBlock compact={true} />
+    </div>
+  </section>
+
+  <!-- Block 06: 原创研究 -->
+  <section class="section-block" aria-labelledby="home-research-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">独立原创研究</span>
+          <h2 id="home-research-heading" class="section-title">基于核实报价与方法学的原创研究</h2>
+          <p class="section-desc">
+            研究结论由本地复算脚本基于同一审核数据库生成，关闭全部商业推广位后数值逐字节一致。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="badge badge-verified">原创报价资格研究 · S+</span>
+            <span class="badge">数据基线：{research.dataBaselineDate}</span>
+          </div>
+          <h3 style="margin:0 0 10px;font-size:1.22rem;color:var(--jp-brand-dark);">
+            <a href="/research/monthly-eligibility/" style="text-decoration:none;">
+              月均价能按月付吗？机场套餐实际付款周期研究
+            </a>
+          </h3>
+          <p style="margin:0 0 16px;color:var(--jp-text-muted);font-size:0.94rem;">
+            复算 {stats.brandsTotal} 家品牌 {raw.plansEvaluated} 条结构化套餐：{raw.yearlyDenominator} 个含年付套餐中有 {raw.yearlyWithoutMonthlyCount} 个（{raw.yearlyWithoutMonthlyRatePercent}%）未见同套餐月付分支；其中 {raw.brandVsPlan.plansWhoseBrandHasOtherMonthly}/{raw.brandVsPlan.yearlyOnlyPlansCount}（{raw.brandVsPlan.brandHasOtherMonthlyRatePercent}%，涉及 {raw.brandVsPlan.distinctBrandsInvolved} 家品牌）所属品牌的其他套餐存在月付，极易制造“品牌可月付即该档可月付”的错觉。
+          </p>
+          <div class="grid-2" style="gap:12px;margin-bottom:16px;">
+            <div class="card-subtle" style="padding:14px;">
+              <div class="stat-value">{raw.yearlyWithoutMonthlyRatePercent}%</div>
+              <div class="stat-label">原始口径年付无同档月付（{raw.yearlyWithoutMonthlyCount}/{raw.yearlyDenominator}）</div>
+            </div>
+            <div class="card-subtle" style="padding:14px;">
+              <div class="stat-value">{raw.brandVsPlan.brandHasOtherMonthlyRatePercent}%</div>
+              <div class="stat-label">品牌他档有月付占比（{raw.brandVsPlan.plansWhoseBrandHasOtherMonthly}/{raw.brandVsPlan.yearlyOnlyPlansCount}）</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-outline" href="/research/monthly-eligibility/">阅读完整研究报告</a>
+            <a class="btn btn-outline" href="/compare/monthly/">筛选真实月付套餐</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="badge badge-verified">万字核心支柱 · S++</span>
+            <span class="badge">15 章完整框架</span>
+          </div>
+          <h3 style="margin:0 0 10px;font-size:1.22rem;color:var(--jp-brand-dark);">
+            <a href="/stability/" style="text-decoration:none;">
+              稳定机场怎么选？从晚高峰测速、节点可用率到长期使用成本的完整评测指南
+            </a>
+          </h3>
+          <p style="margin:0 0 16px;color:var(--jp-text-muted);font-size:0.94rem;">
+            从五层可达性状态、延迟与实际吞吐、抖动丢包、失败样本分母规范、白天与晚高峰配对对照，一直拆解到线路证据限制、倍率成本与购买续费检查表。
+          </p>
+          <ul style="margin:0 0 18px;padding-left:1.25em;font-size:0.92rem;color:var(--jp-text-muted);">
+            <li>审核在售口径年付无同档月付：{active.yearlyWithoutMonthlyCount}/{active.yearlyDenominator}（{active.yearlyWithoutMonthlyRatePercent}%）</li>
+            <li>成功率 = 成功数 ÷（成功数 + 失败数），未执行单独记录不计入分母</li>
+            <li>缺自有授权测试环境时明确标示限制，不虚构 7/30/90 天历史曲线</li>
+          </ul>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-outline" href="/stability/">进入稳定机场万字指南</a>
+            <a class="btn btn-outline" href="/methodology/">查看评测方法</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Block 07: 知识文章 -->
+  <section class="section-block" aria-labelledby="home-knowledge-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">测速、状态与排障知识库</span>
+          <h2 id="home-knowledge-heading" class="section-title">知识文章与实用核查指南</h2>
+          <p class="section-desc">
+            每一项结论紧邻来源、条件与复核日期，兼顾选前核查与用后排障。
+          </p>
+        </div>
+        <a href="/guides/">进入全部使用教程 →</a>
+      </div>
+
+      <div class="grid-4">
+        <article class="card">
+          <span class="badge badge-verified">状态核查 · S+</span>
+          <h3 style="margin:10px 0 8px;font-size:1.05rem;">
+            <a href="/knowledge/status-check/">机场状态核查五层框架</a>
+          </h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--jp-text-muted);">
+            把官网、账户面板、订阅、节点与公告拆开核验，单次不可达绝不直接判定服务停运。
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-verified">测速方法 · S</span>
+          <h3 style="margin:10px 0 8px;font-size:1.05rem;">
+            <a href="/knowledge/speed-test/">机场测速指标与记录模板</a>
+          </h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--jp-text-muted);">
+            厘清延迟与吞吐、Mbps 与 MB/s、中位数与失败样本分母，避免被单次峰值截图误导。
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-verified">客户端矩阵 · T+S</span>
+          <h3 style="margin:10px 0 8px;font-size:1.05rem;">
+            <a href="/knowledge/client-compatibility/">28 款机场客户端官方矩阵</a>
+          </h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--jp-text-muted);">
+            覆盖 Clash Verge Rev、Mihomo、sing-box、v2rayN、Shadowrocket 与 Stash 官方入口与内核边界。
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-verified">排障索引 · T+S</span>
+          <h3 style="margin:10px 0 8px;font-size:1.05rem;">
+            <a href="/troubleshoot/">机场故障排查症状总索引</a>
+          </h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--jp-text-muted);">
+            按节点超时、订阅更新失败、晚高峰卡顿与流量耗尽快速分流，联动本地交互故障自查。
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const form = document.getElementById('home-quick-calc');
+      const upfrontEl = document.getElementById('hc-upfront');
+      const monthsEl = document.getElementById('hc-months');
+      const outEl = document.getElementById('hc-output');
+      const noteEl = document.getElementById('hc-note');
+      if (!form || !upfrontEl || !monthsEl || !outEl || !noteEl) return;
+
+      function update() {
+        const upfront = Number(upfrontEl.value);
+        const months = Number(monthsEl.value);
+        if (!Number.isFinite(upfront) || upfront < 0 || !Number.isFinite(months) || months <= 0) {
+          outEl.textContent = '请输入有效数值';
+          noteEl.textContent = '首付金额须为非负数，付款月数须大于 0。';
+          return;
+        }
+        const upfrontCents = Math.round(upfront * 100);
+        const monthlyCents = Math.round(upfrontCents / months);
+        const fmt = (c) => `¥${Math.floor(c / 100)}.${String(c % 100).padStart(2, '0')}`;
+        outEl.textContent = `${fmt(monthlyCents)} / 月`;
+        noteEl.textContent =
+          months > 1
+            ? `提示：折算月均 ${fmt(monthlyCents)} 仅表示按 ${months} 个月摊平，不代表支持单月购买，实际首次应付仍为 ${fmt(upfrontCents)}。`
+            : `单月实际应付 ${fmt(upfrontCents)}，如需对比多周期回本月份或计算流量倍率，请进入完整套餐试算器。`;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        update();
+      });
+      upfrontEl.addEventListener('input', update);
+      monthsEl.addEventListener('input', update);
+      update();
+    })();
+  </script>
+</BaseLayout>

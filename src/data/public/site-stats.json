@@ -1,0 +1,21 @@
+{
+  "importedAt": "2026-12-28",
+  "baselineDate": "2026-12-27",
+  "attachmentsReceived": 9,
+  "attachmentsExpected": 9,
+  "brandsTotal": 79,
+  "brandsPromo": 34,
+  "brandsNonPromo": 45,
+  "plansRawStructuredRows": 574,
+  "plansUniqueIds": 560,
+  "plansDuplicateConflictRows": 14,
+  "offersUniqueBranches": 716,
+  "plansWithStructuredOffers": 544,
+  "plansMultiOfferBranches": 71,
+  "plansWithoutStructuredOffers": 16,
+  "clientsVerifiedOfficialCount": 28,
+  "conflictsFrozenCount": 14,
+  "homeTopicsCount": 24,
+  "otherCorePagesCount": 15,
+  "canonicalPagesTotal": 39
+}

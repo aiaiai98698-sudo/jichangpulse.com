@@ -1,0 +1,128 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/troubleshoot/subscription/');
+const faqs = [
+  {
+    question: '更新订阅提示 403 Forbidden，是不是说明账号被封或者机场跑路了？',
+    answer: '通常不是。403 最常见的原因包括：客户端发送的 User-Agent 被服务端防爬/风控规则拦截、订阅令牌已在后台重置导致旧链接失效、或者套餐已到期暂停下发配置。应先登录官方后台核对最新订阅链接与套餐有效期，再核查客户端类型是否匹配。',
+  },
+  {
+    question: '订阅更新失败时，可以把订阅链接发到在线转换网站测试吗？',
+    answer: '强烈不建议将个人真实订阅链接提交给来路不明的第三方在线订阅转换或诊断网站。订阅链接本身包含你的鉴权令牌，一旦泄露，他人可直接盗用你的流量额度。如果怀疑已经泄露，请立即到商家后台重置订阅。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '故障与恢复' }, { name: '订阅更新失败' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">核心排障 · S</span>
+          <span class="badge badge-danger">安全提示：切勿公开或上传订阅链接</span>
+        </div>
+        <h1 class="page-h1">机场订阅更新失败怎么排查？区分 403、格式不兼容、客户端版本与服务端响应</h1>
+        <p class="page-lead">
+          订阅更新失败并不等于节点不能用，更不等于机场停运。本文按错误提示与 HTTP 状态码拆解 6 类真实成因，并提供零密钥泄露的本地排查流程。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-TS-SUB-01"
+        question="订阅更新失败时，最先要保护什么、最先要查什么？"
+        conclusion="首先保护好现有本地配置文件——只要旧配置里的节点还能连上，千万不要先删除旧配置！其次关闭代理直连重试一次，查看客户端给出的具体报错：403/401 优先查令牌重置与 User-Agent；YAML/JSON 解析报错优先查客户端内核与订阅格式匹配；TLS/连接超时优先查本地代理套娃或订阅域名更换。"
+        evidence="依据客户端知识库 V4.1 与故障排查规则树 V1.0.0；全程无需上传任何订阅链接或配置文件。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、六类订阅更新失败原因与错误码对照表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>报错表现 / 状态码</th>
+                <th>高频根因</th>
+                <th>核实与处理动作</th>
+                <th>能否据此推断服务端停运</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Timeout / Connection Refused</strong></td>
+                <td>开着失效旧代理拉取订阅（代理套娃），或订阅域名在本地网络被阻断</td>
+                <td>先关闭系统代理与 TUN 直连重试；再切手机 4G/5G 热点复测</td>
+                <td>不能</td>
+              </tr>
+              <tr>
+                <td><strong>HTTP 403 Forbidden</strong></td>
+                <td>客户端 User-Agent 触发订阅风控、IP 频次受限或防爬规则拦截</td>
+                <td>改用客户端默认 UA 或官方推荐客户端拉取；避免高频连续点击更新</td>
+                <td>不能</td>
+              </tr>
+              <tr>
+                <td><strong>HTTP 401 / 404 / 空节点列表</strong></td>
+                <td>套餐已到期、流量耗尽、或在后台点击过“重置订阅链接”</td>
+                <td>登录官方后台核对有效期并复制最新订阅链接（切勿泄露）</td>
+                <td>不能</td>
+              </tr>
+              <tr>
+                <td><strong>YAML / JSON Parse Error</strong></td>
+                <td>把 Clash YAML 导入了 sing-box/v2ray 客户端，或客户端内核太旧不认识新协议字段</td>
+                <td>核对 <a href="/knowledge/client-compatibility/">28 款客户端兼容性矩阵</a>，升级活跃维护的官方版本</td>
+                <td>不能</td>
+              </tr>
+              <tr>
+                <td><strong>TLS Handshake / 证书错误</strong></td>
+                <td>本机系统时间偏差、本地 DNS 污染，或服务端订阅域名 SSL 证书过期</td>
+                <td>核对本机时间，换蜂窝网络验证；若跨网均报证书过期则记录反馈工单</td>
+                <td>不能（多为证书运维疏漏）</td>
+              </tr>
+              <tr>
+                <td><strong>HTTP 500 / 502 / 503</strong></td>
+                <td>订阅下发接口或后端面板临时过载、维护</td>
+                <td>保留旧配置继续测试旧节点能否使用，等待 15–60 分钟复测并查公告</td>
+                <td>不能（须转入四层状态核验）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、为什么客户端版本与内核差异经常引发“假失败”？</h2>
+        <p>
+          很多教程仍停留在早年的原版 Clash for Windows 或旧版 Clash for Android。随着上游协议演进，大量服务商的订阅配置已逐步加入 <code>VLESS Reality</code>、<code>Hysteria2</code>、<code>TUIC</code> 或新版 Mihomo 路由规则字段。已停止维护的老旧客户端遇到不认识的字段时，要么直接拒绝解析整个 YAML 文件，要么导入后显示节点列表为空。
+        </p>
+        <p>
+          解决此类问题的标准做法是先确认你的设备系统，再对照 <a href="/knowledge/client-compatibility/">代理客户端兼容性矩阵</a> 选择仍在活跃维护的官方仓库或官方商店版本（例如桌面端 Clash Verge Rev、FlClash、v2rayN，Android 端 v2rayNG、FlClash、SFA，iOS 端 Shadowrocket、Stash、SFI）。
+        </p>
+
+        <h2>三、零泄密逐步恢复流程（5 步）</h2>
+        <ol>
+          <li><strong>保留旧配置</strong>：切勿在更新失败时先删除已有配置；很多时候只是订阅下发域名维护，老配置中的节点依然可用。</li>
+          <li><strong>直连与换网测试</strong>：彻底关闭系统代理与 TUN 模式，尝试直连更新；若本地宽带依然超时，用手机热点复测一次。</li>
+          <li><strong>核对格式参数</strong>：在商家官方后台检查是否有区分“Clash / Mihomo 专用订阅”“sing-box 订阅”“通用订阅”等独立按钮，确保复制的格式与客户端内核一一对应。</li>
+          <li><strong>检查版本与报错详情</strong>：查看客户端日志中的完整 HTTP 状态码与解析行号，而不要只看“更新失败”四个字。</li>
+          <li><strong>跨网直连仍报 5xx 时转入状态核验</strong>：按 <a href="/knowledge/status-check/">运营状态四层证据框架</a> 核查官网、面板、旧节点连通性与公告频道，切勿轻信未经核实的传言。</li>
+        </ol>
+
+        <h2>常见问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="subscription" />
+    </div>
+  </div>
+</BaseLayout>

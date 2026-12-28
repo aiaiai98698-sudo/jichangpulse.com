@@ -1,0 +1,118 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/troubleshoot/peak-hours/');
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '故障与恢复' }, { name: '晚高峰卡顿' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">对照方法 · S</span>
+          <span class="badge badge-warn">未执行本站实测前不发布具体品牌晚高峰结论</span>
+        </div>
+        <h1 class="page-h1">晚高峰卡顿怎么判断是本地网络还是机场线路？白天与晚高峰同条件对照法</h1>
+        <p class="page-lead">
+          白天流畅、晚上 20:00–23:30 突然视频转圈或网页半天打不开，未必全部都是机场带宽超售——家庭 Wi-Fi 干扰、宽带出口晚间丢包或单一热门地区负载过高都会呈现相似体感。本文给出可复算的同条件对照记录法。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-TS-PEAK-01"
+        question="如何快速区分“本地晚间网络问题”与“机场晚高峰线路拥塞”？"
+        conclusion="固定同一台设备、同一客户端、同一测试目标与同一种接入方式（优先网线直连），分别在白天非高峰（10:00–16:00）与晚高峰（20:30–22:30）各记录 3 组以上数据，并同步记录本地宽带直连基线。只有当本地直连延迟和丢包平稳、白天节点表现稳定、仅晚高峰多节点出现显著降速或失败率飙升时，才能归因于晚高峰线路拥塞。"
+        evidence="依据本站网络稳定性研究方法学；本站目前未建立自有授权晚高峰监测集群，因此绝不虚构任何具体品牌的晚高峰实测结论。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、先排除三类最容易伪装成“晚高峰拥塞”的本地因素</h2>
+        <ul>
+          <li><strong>家庭晚间 Wi-Fi 争抢与信道干扰</strong>：晚间邻居路由器同时满载会抬高 2.4GHz 甚至 5GHz 无线重传率，同时家人看 4K 视频、刷直播或手机自动云备份会吃满家庭宽带的上行带宽（上行一旦打满，TCP ACK 确认包排队会导致所有代理请求像“卡死”一样）。</li>
+          <li><strong>老旧路由器或低配设备 CPU 满载</strong>：开启透明代理（OpenWrt）或重度规则分流时，加密解密算力在晚间多设备并发下载时会先触及本地 CPU 瓶颈，此时换直连电脑测速就会明显好转。</li>
+          <li><strong>测试目标网站本身拥塞</strong>：部分热门 AI 服务或海外视频源在特定时段也会限流，只测单一网页很容易误判。</li>
+        </ul>
+
+        <h2>二、白天 vs 晚高峰同条件对照记录模板</h2>
+        <p>
+          不要凭“感觉昨晚很卡”就立刻更换年付机场。连续 3 个晚上按以下表格记录同条件样本，你就能拿到真正可复核的决策依据：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>记录字段</th>
+                <th>白天基线（例：14:00）</th>
+                <th>晚高峰样本（例：21:15）</th>
+                <th>控制变量说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>时间与时区</td>
+                <td>YYYY-MM-DD HH:mm (+08:00)</td>
+                <td>YYYY-MM-DD HH:mm (+08:00)</td>
+                <td>连续至少 3 天，区分工作日与周末</td>
+              </tr>
+              <tr>
+                <td>本地接入环境</td>
+                <td>固定宽带 + 运营商 + 有线/5GHz</td>
+                <td>必须与白天完全相同</td>
+                <td>不得白天用有线、晚上用卧室弱信号 Wi-Fi</td>
+              </tr>
+              <tr>
+                <td>本地直连基线</td>
+                <td>直连延迟 / 丢包 / 上下行占用</td>
+                <td>同目标直连基线</td>
+                <td>若晚间直连本身已丢包，先排查宽带而非机场</td>
+              </tr>
+              <tr>
+                <td>客户端与内核</td>
+                <td>固定客户端名、版本与模式（规则/TUN）</td>
+                <td>保持完全一致</td>
+                <td>避免中途切换不同内核干扰结果</td>
+              </tr>
+              <tr>
+                <td>抽样节点清单</td>
+                <td>至少 3 个地区（如香港、日本、新加坡）</td>
+                <td>测试同一批节点</td>
+                <td>区分“单地区爆满”与“全线拥塞”</td>
+              </tr>
+              <tr>
+                <td>有效执行与失败数</td>
+                <td>例如：执行 5 次，成功 5，失败 0</td>
+                <td>例如：执行 5 次，成功 3，失败 2</td>
+                <td>失败必须计入分母（此例晚高峰成功率仅 60%）</td>
+              </tr>
+              <tr>
+                <td>中位数延迟与实际任务体感</td>
+                <td>中位数 RTT + 真实加载/下载速率</td>
+                <td>同指标记录中位数与失败表现</td>
+                <td>拒绝只记最好的一次峰值</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、如果确实确认晚高峰拥塞，下一步怎么应对？</h2>
+        <ol>
+          <li><strong>先做地区内切换</strong>：晚高峰最先爆满的通常是延迟最低的香港或日本热门节点，尝试切往新加坡、台湾或同套餐次热门地区节点，观察丢包与吞吐是否改善。</li>
+          <li><strong>检查协议与分流</strong>：确认没有在全局模式下让国内大流量挤占代理通道；阅读 <a href="/knowledge/latency-loss/">延迟、抖动与丢包解析</a>，理解为什么“延迟 120ms 但零丢包”的实际体验远胜“延迟 45ms 但丢包 8%”。</li>
+          <li><strong>控制续费账期而非情绪换站</strong>：若连续多日对照显示晚高峰可用率与吞吐持续不满足你的核心任务，在现有套餐到期前改选短周期观察，并用 <a href="/tools/renewal/">续费试算器</a> 衡量是否值得保留或配置低成本备用线路。</li>
+        </ol>
+        <p>
+          想深入了解中位数、高分位数、失败率分母与长期稳定性观察方法，请阅读 <a href="/knowledge/speed-test/">测速怎么看</a> 与万字核心支柱 <a href="/stability/">机场稳定性怎么判断</a>。
+        </p>
+      </article>
+
+      <DeepTopicSection slug="peak-hours" />
+    </div>
+  </div>
+</BaseLayout>

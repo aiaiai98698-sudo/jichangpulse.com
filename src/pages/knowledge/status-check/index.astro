@@ -1,0 +1,129 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/knowledge/status-check/');
+const faqs = [
+  {
+    question: '机场官网打不开了，是不是已经跑路了？',
+    answer: '不能仅凭官网打不开就判定跑路。官网域名在特定地区网络受限、更换备用发布页域名或前端面板临时维护都很常见。只要现有节点仍可连通，或官方公告频道正常说明更换了域名，就不能定性为停运。',
+  },
+  {
+    question: '官网和用户后台都能正常打开，是不是说明服务一定完全正常？',
+    answer: '也不是。“官网面板在线不等于节点可用”。官网与账单面板往往托管在独立的 CDN 或静态面板服务器上，即便中转入口与落地节点已经大面积中断，官网面板依然可能秒开甚至继续开放下单。因此必须把官网、面板、订阅与节点四层拆开核验。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '测试与知识' }, { name: '运营状态核验' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">核心证据分层 · S+</span>
+          <span class="badge badge-warn">单次不可达绝不判定停运</span>
+        </div>
+        <h1 class="page-h1">机场运营状态怎么核验？官网、面板、订阅与节点四层证据分层框架</h1>
+        <p class="page-lead">
+          判断一家机场服务是否正常运营，最忌讳两个极端：一是只看一次官网打不开就喊跑路，二是只看官网还能登录就放心续费年付。本文建立四层独立证据分层模型与状态转换规则。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-STATUS-01"
+        question="如何建立客观、可复核的机场运营状态判断，避免被单点现象误导？"
+        conclusion="将服务拆解为四层独立观测面——① 官网与发布页可达性、② 用户面板与计费/工单系统、③ 订阅配置下发接口、④ 多地区节点真实流量转发——再叠加官方公告与客服响应记录。只有逐层记录观测时间、网络条件与持续时长，才能区分局部维护、域名阻断与持续运营风险。"
+        evidence="依据本站运营状态证据分层方法学与故障诊断规则树 V1.0.0；本站不提供虚构的实时在线率监控数字。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、四层运营状态证据分层模型</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>证据层级</th>
+                <th>核验对象</th>
+                <th>单一异常的常见非跑路原因</th>
+                <th>单一正常的误导风险</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>L1 官网与发布页</strong></td>
+                <td>主域名与备用入口的跨网络 HTTP 可达性</td>
+                <td>本地宽带/DNS 拦截、域名更换、CDN 节点临时波动</td>
+                <td>官网托管在静态 CDN，哪怕节点全挂官网仍可能秒开</td>
+              </tr>
+              <tr>
+                <td><strong>L2 用户面板与工单</strong></td>
+                <td>登录、流量明细、工单提交与续费入口</td>
+                <td>面板升级、数据库维护、SSL 证书过期</td>
+                <td>面板可登录、甚至能正常收款，不代表中转节点有实际转发能力</td>
+              </tr>
+              <tr>
+                <td><strong>L3 订阅下发接口</strong></td>
+                <td>直连拉取订阅的状态码（200/403/5xx）与配置完整性</td>
+                <td>客户端代理套娃、UA 风控 403、订阅域名更换、套餐到期</td>
+                <td>订阅能下载出 50 个节点名，不代表这些节点此刻都能握手连通</td>
+              </tr>
+              <tr>
+                <td><strong>L4 节点真实转发</strong></td>
+                <td>跨网络下多地区节点打开普通外部页面的真实成功率</td>
+                <td>本地时间误差、单地区维护、URLTest 探针被屏蔽</td>
+                <td>仅个别冷门节点通而主力全挂，仍可能处于重大故障维护中</td>
+              </tr>
+              <tr>
+                <td><strong>补充层：公告与客服</strong></td>
+                <td>官方公告频道更新频率、故障通告透明度、工单实际回复时效</td>
+                <td>节假日或夜间响应延迟</td>
+                <td>仅发“正在修复”却连续多周无实质恢复记录，风险等级依然高</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、四种标准状态标签的定义与转换条件</h2>
+        <p>
+          机场脉搏在任何故障讨论与核验记录中，只使用以下四种边界清晰的状态标签，并严格约束每种状态的进入与退出条件：
+        </p>
+        <ul>
+          <li><strong>待核验（Pending Verification）</strong>：出现单一层级异常（例如仅官网打不开，或仅单次跨网全节点超时），尚未完成跨运营商复测或持续观测未满 24 小时。处置动作：按 <a href="/tools/diagnosis/">交互式故障自查</a> 排除本地问题，不急于下结论。</li>
+          <li><strong>异常 / 高风险观察（Degraded / High-Risk Watch）</strong>：排除本地网络、设备与账户因素后，L3/L4 核心转发在多网络下持续失败，或 L1–L4 多层同时不可达且缺乏清晰恢复时间表。处置动作：<strong>立即暂停续费与加购</strong>，保留异常时间戳，切入已准备好的 <a href="/compare/backup/">备用方案</a>。</li>
+          <li><strong>已恢复（Recovered）</strong>：此前异常的层级在跨网络复测中恢复正常转发，且持续稳定通过多轮采样（不仅是一瞬间闪通）。处置动作：记录本次故障起止持续时间，作为下次续费账期长短的客观参考。</li>
+          <li><strong>未知（Unknown）</strong>：缺少自有样本、未获取有效观测记录或测试分母为 0。原则：<strong>未知即如实写未知，绝不脑补“正常”也不编造“在线率 99.9%”</strong>。</li>
+        </ul>
+
+        <h2>三、为什么单次无法访问绝不能判定停运？</h2>
+        <p>
+          跨境代理链路天然跨越家庭宽带、运营商出口、中转机房、境外落地与 DNS 解析五个脆弱环节。任何一环出现 10 分钟的路由抖动或域名阻断，在终端用户眼里都会瞬间表现为“全部连不上”。如果把每一次短时中断都草率归类为“跑路”，不仅会误导他人，还会让用户自己在恐慌中重复购买多个并不需要的长周期套餐。
+        </p>
+
+        <h2>四、核验与纠错行动清单</h2>
+        <ol>
+          <li>先跑一遍 <a href="/tools/diagnosis/">交互式故障自查</a>，把本地直连、系统时间、手机热点换网和账户余量四步全部排清。</li>
+          <li>按上表逐层记下 L1–L4 在 <strong>YYYY-MM-DD HH:mm</strong> 的实际观测现象，区分“节点通但官网不通”与“官网通但节点不通”。</li>
+          <li>处于“异常/高风险观察”期时，切勿冲动续费年付；若你要评估继续等待还是切换方案的资金敞口，可使用 <a href="/tools/renewal/">续费试算器</a> 核算剩余比例成本。</li>
+          <li>如果你掌握可复核的公开公告或条款变更线索，欢迎通过 <a href="/contact/">联系与纠错（TG @XXFF555333）</a> 提交事实依据（切勿附带任何个人订阅链接或密码）。</li>
+        </ol>
+
+        <h2>常见问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="status-check" />
+    </div>
+  </div>
+</BaseLayout>

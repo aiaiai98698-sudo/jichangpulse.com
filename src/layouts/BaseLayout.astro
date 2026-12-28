@@ -1,0 +1,226 @@
+---
+import '@/styles/global.css';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import Breadcrumbs, { type BreadcrumbItem } from '@/components/Breadcrumbs.astro';
+import {
+  SITE,
+  CANONICAL_PAGES,
+  getVerificationMeta,
+  isIndexable,
+  type PageManifestEntry,
+} from '@/lib/site';
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  page?: PageManifestEntry;
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  schemaType?: 'WebPage' | 'Article' | 'TechArticle' | 'Dataset' | 'SoftwareApplication' | 'CollectionPage';
+  faqs?: FaqItem[];
+  noindexOverride?: boolean;
+  isSearchable?: boolean;
+}
+
+const {
+  page,
+  title = page?.title ?? `${SITE.nameZh}（${SITE.nameEn}）`,
+  description = page?.description ?? SITE.slogan,
+  canonicalPath = page?.path ?? '/',
+  breadcrumbs,
+  schemaType,
+  faqs = [],
+  noindexOverride = false,
+  isSearchable = page?.searchAllowed ?? false,
+} = Astro.props;
+
+const canonicalUrl = `${SITE.url}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
+const allowIndex = !noindexOverride && isIndexable() && (page ? page.indexAllowed : false);
+const robotsContent = allowIndex ? 'index, follow' : 'noindex, nofollow';
+const verifyMetas = getVerificationMeta();
+
+const resolvedSchemaType =
+  schemaType ??
+  (page?.contentType === 'pillar' || page?.contentType === 'troubleshoot' || page?.contentType === 'knowledge'
+    ? 'TechArticle'
+    : page?.contentType === 'research'
+    ? 'Dataset'
+    : page?.contentType === 'tool'
+    ? 'SoftwareApplication'
+    : page?.contentType === 'homepage'
+    ? 'WebPage'
+    : 'Article');
+
+const datePublished = page?.datePublished ?? '2026-12-28';
+const dateModified = page?.dateModified ?? '2026-12-28';
+
+const jsonLdGraph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE.url}/#organization`,
+    name: `${SITE.nameZh} (${SITE.nameEn})`,
+    url: SITE.canonicalRoot,
+    sameAs: [SITE.contactTelegramUrl],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE.url}/#website`,
+    url: SITE.canonicalRoot,
+    name: SITE.nameZh,
+    alternateName: SITE.nameEn,
+    inLanguage: SITE.language,
+    publisher: { '@id': `${SITE.url}/#organization` },
+  },
+];
+
+if (resolvedSchemaType === 'SoftwareApplication') {
+  jsonLdGraph.push({
+    '@type': 'SoftwareApplication',
+    '@id': `${canonicalUrl}#app`,
+    name: title,
+    description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web Browser',
+    url: canonicalUrl,
+    inLanguage: SITE.language,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+    publisher: { '@id': `${SITE.url}/#organization` },
+  });
+} else if (resolvedSchemaType === 'Dataset') {
+  jsonLdGraph.push({
+    '@type': 'Dataset',
+    '@id': `${canonicalUrl}#dataset`,
+    name: title,
+    description,
+    url: canonicalUrl,
+    inLanguage: SITE.language,
+    datePublished,
+    dateModified,
+    creator: { '@id': `${SITE.url}/#organization` },
+    isAccessibleForFree: true,
+  });
+} else if (resolvedSchemaType === 'Article' || resolvedSchemaType === 'TechArticle') {
+  jsonLdGraph.push({
+    '@type': resolvedSchemaType,
+    '@id': `${canonicalUrl}#article`,
+    headline: title,
+    description,
+    url: canonicalUrl,
+    inLanguage: SITE.language,
+    datePublished,
+    dateModified,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+    author: { '@id': `${SITE.url}/#organization` },
+    publisher: { '@id': `${SITE.url}/#organization` },
+  });
+} else {
+  jsonLdGraph.push({
+    '@type': resolvedSchemaType,
+    '@id': `${canonicalUrl}#webpage`,
+    name: title,
+    description,
+    url: canonicalUrl,
+    inLanguage: SITE.language,
+    isPartOf: { '@id': `${SITE.url}/#website` },
+  });
+}
+
+if (breadcrumbs && breadcrumbs.length > 0) {
+  jsonLdGraph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: b.name,
+      ...(b.href ? { item: `${SITE.url}${b.href}` } : { item: canonicalUrl }),
+    })),
+  });
+}
+
+if (faqs.length > 0) {
+  jsonLdGraph.push({
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+      },
+    })),
+  });
+}
+
+const relatedEntries = (page?.relatedPages ?? [])
+  .map((rp) => CANONICAL_PAGES.find((c) => c.path === rp))
+  .filter((x): x is PageManifestEntry => Boolean(x));
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.nameZh} RSS`} href={`${SITE.url}/rss.xml`} />
+    {verifyMetas.map((m) => (
+      <meta name={m.name} content={m.content} />
+    ))}
+    <meta property="og:type" content={resolvedSchemaType === 'WebPage' ? 'website' : 'article'} />
+    <meta property="og:site_name" content={SITE.nameZh} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE.url}/og-default.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE.url}/og-default.png`} />
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLdGraph })} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳至主要内容</a>
+    <SiteHeader currentPath={canonicalPath} />
+
+    <main id="main-content" data-pagefind-body={isSearchable ? '' : undefined}>
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <div class="container">
+          <Breadcrumbs items={breadcrumbs} />
+        </div>
+      )}
+
+      <slot />
+
+      {relatedEntries.length > 0 && canonicalPath !== '/' && (
+        <div class="container" data-pagefind-ignore="all">
+          <section class="related-panel prose-container" aria-label="延伸阅读与下一步">
+            <h2 style="margin:0;font-size:1.2rem;color:var(--jp-primary);">延伸路径与相关页面</h2>
+            <div class="related-grid">
+              {relatedEntries.map((rel) => (
+                <a class="related-card" href={rel.path}>
+                  <strong style="display:block;font-size:0.96rem;color:var(--jp-primary);">{rel.title.split('？')[0].split('：')[0]}</strong>
+                  <span style="display:block;font-size:0.84rem;color:var(--jp-text-muted);margin-top:4px;">{rel.description.slice(0, 60)}…</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+
+    <SiteFooter />
+  </body>
+</html>

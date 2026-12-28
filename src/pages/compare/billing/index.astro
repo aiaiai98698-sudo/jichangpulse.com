@@ -1,0 +1,165 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import research from '@/data/public/monthly-eligibility-research.json';
+
+const page = getPageByPath('/compare/billing/');
+const raw = research.cohorts.rawStructure;
+const active = research.cohorts.auditedActiveSale;
+
+const faqs = [
+  {
+    question: '看到“折合每月 8.25 元”的机场年付，能先买一个月试水吗？',
+    answer: '大多数情况下不能按折算月均单月购买。在本站复算的 79 家品牌 544 条结构化套餐中，130 个含年付套餐有 72 个（55.38%）未发现同套餐 ID 月付分支；在剔除历史与定制的零售在售口径中也有 53.60%（67/125）属于此类。下单前必须以结算页实际最低首付为准。',
+  },
+  {
+    question: '年付相比月付到底要连续用满几个月才回本？',
+    answer: '仅当同一套餐同时提供真实可比月付价且币种、额度、线路条件一致时，才用“年付实际首付 ÷ 真实月付价”向上取整计算整数回本月份。例如同档年付 240 元、月付 25 元，240 ÷ 25 = 9.6，向上取整在第 10 个月才真正追平月付总支出。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '续费与比较' }, { name: '月付与年付' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">核心比较 · S+</span>
+          <span class="badge">同源复算基线：{research.dataBaselineDate}</span>
+        </div>
+        <h1 class="page-h1">机场月付与年付怎么选？首付、折算月均、回本周期与价格失效条件</h1>
+        <p class="page-lead">
+          选择月付还是年付，本质不是比谁的宣传海报数字更小，而是比较“首次实付敞口”“是否支持独立月付”“真实回本月份”与“服务中途波动时的沉没成本”。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-BILL-01"
+        question="月付与年付的核心决策规则是什么？"
+        conclusion={`对于首次接触的服务商、近期出现晚高峰波动或状态待核验的机场，一律优先短周期（月付或最低门槛账期）控制资金敞口；只有当你已在同网络环境连续验证过数月体验、确认该档位实际月用量稳定且年付回本月份明显短于你的预期使用时长时，再考虑年付。在本站复算的零售在售样本中，有 ${active.yearlyWithoutMonthlyRatePercent}%（${active.yearlyWithoutMonthlyCount}/${active.yearlyDenominator}）的含年付套餐未发现同 ID 月付选项。`}
+        evidence="依据本站原创复算研究《月均价能按月付吗？》（原始结构 72/130=55.38%，审核在售 67/125=53.60%，数据基线 2026-12-27）。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、先分清三个最容易混淆的价格概念</h2>
+        <p>
+          很多用户在比价时把三个完全不同的数字当成了一回事，从而低估了真实资金风险：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>价格概念</th>
+                <th>定义与计算方式</th>
+                <th>典型误读案例</th>
+                <th>正确核对动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>实际一次应付首付</strong></td>
+                <td>结算页单次立即扣除的真实总额</td>
+                <td>把 99 元/年的首付忽略，只记住 8.25 元</td>
+                <td>先问自己：若 3 个月后不可用，这笔一次性支出能否承受</td>
+              </tr>
+              <tr>
+                <td><strong>折算月均价</strong></td>
+                <td>实际周期总额 ÷ 包含月数（年除以 12、季除以 3）</td>
+                <td>误以为可以花 8.25 元买光速云轻量B版 1 个月</td>
+                <td>仅作跨周期效率参考，不能直接视为月付资格</td>
+              </tr>
+              <tr>
+                <td><strong>同套餐真实月付价</strong></td>
+                <td>同一套餐 ID 在结算页真正允许按 1 个月购买的标价</td>
+                <td>拿低流量年付的折算月均去比高流量月付档</td>
+                <td>必须核对相同额度、同线路、同币种后再算回本点</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、来自 79 家品牌同源数据的实证提醒</h2>
+        <p>
+          本站通过独立复算脚本重新核对了 79 家机场品牌 560 个独立套餐 ID 与 716 个报价分支（完整方法与脱敏样本见 <a href="/research/monthly-eligibility/">原创研究：月均价能按月付吗？</a>）。在原始结构口径的 {raw.plansEvaluated} 个结构化套餐中，有 {raw.monthlyOnly} 个仅月付、{raw.yearlyOnly} 个仅年付、{raw.bothMonthlyAndYearly} 个同时包含月付和年付、{raw.neitherMonthlyNorYearly} 个属于一次性总量包/季付/半年付或按天周期。
+        </p>
+        <p>
+          以首批建档的光速云轻量B版（<code>JC-001-P02</code>）为例：标价 99 元/年、69 GB/月，按 12 个月折算为 8.25 元/月，但原资料明确该档仅年付且不支持优惠打折，每 30 天自动刷新而非自然月 1 日刷新。如果你想按月试水，就必须转向同品牌的月付档（如极速A版 <code>JC-001-P03</code>，25 元/月，168 GB/月），两者不仅首付差 74 元，流量上限（69 GB vs 168 GB）与地区节点明细（轻量B版含韩国/阿根廷、台湾 ×10，常规档台湾 ×5）也不完全相同。
+        </p>
+
+        <h2>三、回本周期怎么算？为什么必须向上取整</h2>
+        <p>
+          假设某套餐同时支持真实月付 25 元与年付 240 元（额度与线路完全相同）：
+        </p>
+        <ul>
+          <li><strong>理论回本月份</strong> = 向上取整（240 ÷ 25）= <code>ceil(9.6)</code> = <strong>第 10 个月</strong>。这意味着前 9 个月里，月付累计支出 225 元依然低于年付一次掏出的 240 元；直到你稳定用进第 10 个月，年付才开始产生正向节余。</li>
+          <li><strong>提前停用敞口</strong>：如果第 4 个月时线路在晚高峰持续恶化或服务进入 <a href="/knowledge/status-check/">高风险观察状态</a>，按时间比例计算的未使用期限成本为 240 ×（8 ÷ 12）= 160 元。<strong>切记：这 160 元只是你的沉没成本估算，绝不等于商家会退还给你的金额。</strong></li>
+          <li><strong>无真实月付档时的处理</strong>：如果某款年付 96 元套餐本身不能单独月付，就不要凭空编造一个“月付价”去算回本，而应直接对照“一次性 96 元支出能否满足预期月用量与风险容忍度”。</li>
+        </ul>
+        <p>
+          你可以直接前往 <a href="/tools/renewal/">机场续费试算器</a> 输入自己的币种、首付、预计使用月数与已使用时间，实时输出回本月份与未使用比例成本。
+        </p>
+
+        <h2>四、容易被忽略的五类价格失效与续费条件</h2>
+        <ol>
+          <li><strong>首单折扣不等于续费原价</strong>：许多促销优惠码仅限新用户首单或特定常规档位（如光速云明确特殊套餐不参与打折），第二年续费可能恢复原价。</li>
+          <li><strong>30 天周期与自然月错位</strong>：每 30 天刷新一年实际经历 12 个 30 天周期（360 天），续费和重置日期会逐月前移，和自然月 1 日重置截然不同。</li>
+          <li><strong>不同币种不可直接比价</strong>：数据库同时存在人民币（CNY）与美元（USD）报价，跨币种叠加发卡行货币转换费后实际成本会漂移。</li>
+          <li><strong>提前续费未必立即重置流量</strong>：在未看到商家明确书面条款前，切勿假设“流量用完后提前续费一年就能马上补满当月流量”，详见 <a href="/troubleshoot/quota/">流量用完了核对指南</a>。</li>
+          <li><strong>大额付款与退款限制</strong>：部分商家对单笔超 500 元支付有人工审核要求，且多数虚拟网络服务在消耗一定流量或超过极短时间后不支持无理由退款。</li>
+        </ol>
+
+        <h2>五、分场景决策对照表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>用户所处阶段</th>
+                <th>推荐账期策略</th>
+                <th>关键核查动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>首次购买新品牌，尚未验证本地晚高峰表现</td>
+                <td>优先真实月付或小额不限时包</td>
+                <td>先跑完 1 个月白天/晚高峰对照，再决定是否续长周期</td>
+              </tr>
+              <tr>
+                <td>已稳定使用半年以上，月用量固定在 60GB 内</td>
+                <td>可评估小额年付（如百元以内档）</td>
+                <td>核对近 3 个月峰值用量是否超过该档单月上限</td>
+              </tr>
+              <tr>
+                <td>近期频繁超时、官网异常或公告停更</td>
+                <td>立即暂停任何长周期续费</td>
+                <td>先执行 <a href="/tools/diagnosis/">故障自查</a> 与四层运营状态核验</td>
+              </tr>
+              <tr>
+                <td>仅偶发出差、应急或充当主备第二线路</td>
+                <td>优先评估一次性不限时总量包</td>
+                <td>参考 <a href="/compare/traffic-packs/">不限时套餐对比</a> 与 <a href="/compare/backup/">备用机场配置</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>常见问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="billing" />
+    </div>
+  </div>
+</BaseLayout>

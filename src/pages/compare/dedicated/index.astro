@@ -1,0 +1,123 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+import brandsCatalog from '@/data/public/brands-catalog.json';
+
+const page = getPageByPath('/compare/dedicated/');
+const dedicatedBrands = brandsCatalog.brands.filter((b) => b.lineCategory === 'iepl_iplc_claimed');
+const relayBrands = brandsCatalog.brands.filter((b) => b.lineCategory === 'relay_claimed');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推荐与评测' }, { name: '专线机场' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">线路核验专题 · S</span>
+          <span class="badge badge-warn">无实测证据前不承诺真实专线性能</span>
+        </div>
+        <h1 class="page-h1">专线机场怎么辨别？IEPL、IPLC、中转与直连声明差异及核验方法</h1>
+        <p class="page-lead">
+          “全 IEPL”“IPLC 专线”几乎成了机场宣传标配，但普通消费者看不到机房账单。本页厘清专线与中转的技术边界、常见营销盲区，并提供面向用户的独立核验清单。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-DED-01"
+        question="IEPL、IPLC、BGP 中转和公网直连在概念上有什么区别？页面写着专线就一定晚高峰稳吗？"
+        conclusion="概念上，IPLC/IEPL 是运营商提供的跨境点对点专线电路（不走常规公网国际出口），中转是通过国内入口服务器再经公网/优化路由转发，直连则是客户端直连海外落地机。但“页面宣称专线”绝不自动保证晚高峰稳定——如果入口带宽超售、转发服务器负载过高或落地机拥塞，标称专线照样掉速丢包。没有真实晚高峰采样证据前，绝不承诺任何线路性能。"
+        evidence={`审核库 79 家品牌资料中，共有 ${dedicatedBrands.length} 家品牌资料提及 IEPL/IPLC/专线，${relayBrands.length} 家提及中转/BGP；上述均为“商家资料声明”，全部标记为未经本站独立实测。`}
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、四类常见线路声明与风险边界对照表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>线路类型声明</th>
+                <th>基本路径特征</th>
+                <th>常见宣传话术</th>
+                <th>实际体验的决定瓶颈</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>IEPL / IPLC 专线</strong></td>
+                <td>国内入口机房 → 运营商跨境内网电路 → 境外落地机房</td>
+                <td>不过公网出口、低延迟、晚高峰不限速</td>
+                <td>电路采购带宽余量、单入口共享人数、国内入口到用户本地宽带的回程质量</td>
+              </tr>
+              <tr>
+                <td><strong>国内 BGP / 中转</strong></td>
+                <td>国内多线机房入口 → 国际优化线路/隧道 → 境外落地</td>
+                <td>三网优化、高性价比大流量</td>
+                <td>跨省路由跳数、入口端口被清洗频率、跨境出口晚高峰拥塞度</td>
+              </tr>
+              <tr>
+                <td><strong>海外中转 / Anycast</strong></td>
+                <td>本地宽带直接出境至近邻机房再二次转发</td>
+                <td>低价大流量、全节点 1x 倍率</td>
+                <td>高度依赖用户所在地区与运营商（电信/联通/移动）的国际出口策略</td>
+              </tr>
+              <tr>
+                <td><strong>公网直连</strong></td>
+                <td>客户端直连海外落地节点</td>
+                <td>成本极低、结构简单</td>
+                <td>晚高峰丢包与阻断波动最大，不同宽带差异显著</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、普通用户可执行的四步线路信息核验法</h2>
+        <ol>
+          <li><strong>区分“部分专线”与“全节点专线”</strong>：仔细检查商家条款，确认专线是否仅限高价档位或高倍率节点（例如 2x/3x 标示），入门档是否实为普通中转。</li>
+          <li><strong>查国内入口与当地运营商匹配度</strong>：即使跨境段走专线，从你家宽带到入口机房那一段仍走国内公网；不同省份电信、联通、移动接入同一入口的延迟和抖动可能相差数倍。</li>
+          <li><strong>连续多日白天与晚高峰配对测试</strong>：按<a href="/troubleshoot/peak-hours/">晚高峰测速对照方案</a>连续 3–7 天同条件采样，重点看失败率（成功数 ÷ 有效执行数）与抖动，而非看凌晨单次峰值。</li>
+          <li><strong>小额月付试错而非直接买大额年付</strong>：在没有自己宽带实测记录前，先用真实月付档验证，不要仅凭“IEPL/IPLC”字样一次性锁定多年账期。</li>
+        </ol>
+
+        <h2>三、资料库中提及 IEPL / IPLC / 专线的品牌摘录（商家声明，未实测）</h2>
+        <p>
+          以下按原始编号摘录部分资料提及专线字样的品牌（含主推档案 <a href="/brands/guangsuyun/">光速云 JC-001</a>），均明确标示“商家资料描述，非本站实测结论”：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌编号与名称</th>
+                <th>商家资料线路摘录（未经本站实测）</th>
+                <th>核查入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dedicatedBrands.slice(0, 16).map((b) => (
+                <tr>
+                  <td><strong>{b.name}</strong> <small>({b.brandId})</small></td>
+                  <td style="font-size:0.86rem;">{b.lineSummary}</td>
+                  <td>{b.profilePath ? <a href={b.profilePath}>查看档案</a> : <a href={`/prices/?q=${encodeURIComponent(b.brandId)}`}>查看价格</a>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-primary">
+          <p class="callout-title">延伸技术阅读</p>
+          <p style="margin:0;">
+            进一步理解物理线路、代理协议与客户端内核的关系，请阅读<a href="/knowledge/network/">线路与协议科普</a>及<a href="/knowledge/latency-loss/">延迟、抖动与丢包解析</a>。
+          </p>
+        </div>
+      </article>
+
+      <DeepTopicSection slug="dedicated" />
+    </div>
+  </div>
+</BaseLayout>

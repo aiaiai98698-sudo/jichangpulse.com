@@ -1,0 +1,143 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  CANONICAL_PAGES,
+  getHomeTopicPages,
+  getOtherCorePages,
+  getPageByPath,
+  LEGACY_12_TOPIC_DISPOSITION,
+  NAV_GROUPS,
+} from '@/lib/site';
+import { ALL_CLIENT_ENTITIES } from '@/lib/clients-pages';
+import { LONG_TAIL_ARTICLES } from '@/lib/articles-registry';
+import { EXTRA_ENTRY_PAGES } from '@/lib/extra-pages';
+import { EXTRA_BRAND_DOSSIERS } from '@/lib/brands-registry';
+
+const page = getPageByPath('/sitemap/');
+const homeTopicPages = getHomeTopicPages();
+const otherCorePages = getOtherCorePages();
+const totalAllPages =
+  CANONICAL_PAGES.length + ALL_CLIENT_ENTITIES.length + EXTRA_ENTRY_PAGES.length + LONG_TAIL_ARTICLES.length + EXTRA_BRAND_DOSSIERS.length;
+---
+<BaseLayout
+  page={page}
+  schemaType="CollectionPage"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '网站地图' }]}
+  isSearchable={false}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">全站共 {totalAllPages} 个规范页面</span>
+          <span class="badge">{homeTopicPages.length} 首页专题 + {otherCorePages.length} 核心页 + {ALL_CLIENT_ENTITIES.length} 客户端页 + {EXTRA_BRAND_DOSSIERS.length} 扩展品牌页 + {LONG_TAIL_ARTICLES.length + EXTRA_ENTRY_PAGES.length} 长尾与数据入口</span>
+        </div>
+        <h1 class="page-h1">网站地图（HTML Sitemap）</h1>
+        <p class="page-lead">
+          全站共 {totalAllPages} 个多级规范页面（24 个首页专题、15 个核心工具/研究/信任页、28 个核验官方代理客户端独立实体页、6 个新增客观品牌档案页、16 篇长尾实战指南与 4 个数据/术语汇总入口），零孤立页面。XML 地图位于 <a href="/sitemap.xml">/sitemap.xml</a>（自动排除 /search/ 与 404.html）。
+        </p>
+      </header>
+
+      <section class="article-body" data-main-content>
+        <h2>一、三组二十四个首页专题（24 页）</h2>
+        {NAV_GROUPS.map((g) => (
+          <div style="margin-bottom:20px;">
+            <h3>{g.label}（8 项）</h3>
+            <ul>
+              {g.items.map((item) => {
+                const entry = CANONICAL_PAGES.find((p) => p.path === item.href);
+                return (
+                  <li>
+                    <a href={item.href}><strong>{item.title}</strong></a>
+                    {entry && <span style="color:var(--jp-text-muted);font-size:0.86rem;"> — {entry.path}（更新：{entry.dateModified}）</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+
+        <h2>二、首批其余十五个核心独立页面（15 页）</h2>
+        <ul>
+          {otherCorePages.map((p) => (
+            <li>
+              <a href={p.path}><strong>{p.title}</strong></a>
+              <span style="color:var(--jp-text-muted);font-size:0.86rem;"> — {p.path}{p.indexAllowed ? '' : '（noindex）'}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2>三、新增高价值数据与术语入口（4 页）</h2>
+        <ul>
+          {EXTRA_ENTRY_PAGES.map((p) => (
+            <li>
+              <a href={p.path}><strong>{p.title}</strong></a>
+              <span style="color:var(--jp-text-muted);font-size:0.86rem;"> — {p.path}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2>四、长尾问题与选购实战指南（16 页）</h2>
+        <ul>
+          {LONG_TAIL_ARTICLES.map((a) => (
+            <li>
+              <a href={`/articles/${a.slug}/`}><strong>{a.title}</strong></a>
+              <span style="color:var(--jp-text-muted);font-size:0.86rem;"> — {a.category}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2>五、三级代理客户端官方实体档案（28 页）</h2>
+        <p>
+          以下 28 个代理客户端独立规范页均源自核验官方渠道矩阵（<a href="/knowledge/client-compatibility/">返回聚合矩阵</a>），严格区分官方项目声明与本站未实测状态：
+        </p>
+        <ul>
+          {ALL_CLIENT_ENTITIES.map((c) => (
+            <li>
+              <a href={`/clients/${c.clientId}/`}><strong>{c.name}</strong></a>
+              <span style="color:var(--jp-text-muted);font-size:0.86rem;"> — {c.platforms.join(' / ')} · {c.kernels.join(' / ')}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2>六、首批扩展客观品牌事实档案（6 页，非推广位）</h2>
+        <p>以下 6 家均从 79 家审核库中筛选无冲突、套餐结构最具代表性的品牌进行独立条款拆解（与主推品牌 <a href="/brands/guangsuyun/">光速云 JC-001</a> 共同构成首批 7 份品牌档案）：</p>
+        <ul>
+          {EXTRA_BRAND_DOSSIERS.map((b) => (
+            <li>
+              <a href={`/brands/${b.slug}/`}><strong>{b.name}（{b.brandId}）</strong></a>
+              <span style="color:var(--jp-text-muted);font-size:0.86rem;"> — {b.focusTag}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2>七、旧版 12 个专题 URL 保留与移位登记表</h2>
+        <p>
+          升级至多级架构时，旧版全部 12 个有效专题路径 100% 完整保留，无任何死链或自动改址：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>原专题名</th>
+                <th>完整保留的规范 URL</th>
+                <th>本次处置</th>
+                <th>新归属位置</th>
+              </tr>
+            </thead>
+            <tbody>
+              {LEGACY_12_TOPIC_DISPOSITION.map((row) => (
+                <tr>
+                  <td>{row.legacyTitle}</td>
+                  <td><a href={row.preservedUrl}><code>{row.preservedUrl}</code></a></td>
+                  <td>{row.action === 'RETAINED_UPDATED' ? '保留并更新' : '保留路径、移入核心独立页'}</td>
+                  <td>{row.newSlot}（{row.newTitle}）</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

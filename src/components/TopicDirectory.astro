@@ -1,0 +1,48 @@
+---
+import { NAV_GROUPS } from '@/lib/site';
+---
+<nav aria-label="三组二十四个首页专题导航" class="topic-groups-grid" data-pagefind-ignore="all">
+  {NAV_GROUPS.map((group) => (
+    <details class="topic-group-col" open data-nav-group={group.id}>
+      <summary class="topic-group-summary">
+        <span class="topic-group-head-left">
+          {group.icon === 'compass' && (
+            <svg class="topic-group-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
+            </svg>
+          )}
+          {group.icon === 'tag' && (
+            <svg class="topic-group-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3H5a2 2 0 0 0-2 2v7l9.5 9.5a2.1 2.1 0 0 0 3 0l6-6a2.1 2.1 0 0 0 0-3L12 3Z" />
+              <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+          )}
+          {group.icon === 'pulse' && (
+            <svg class="topic-group-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="2 13 6 13 9 5 14 19 17 11 22 11" />
+            </svg>
+          )}
+          <h3 class="topic-group-title">{group.label}</h3>
+        </span>
+        <svg class="topic-group-toggle-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </summary>
+
+      <ul class="topic-list">
+        {group.items.map((item) => (
+          <li>
+            <a class="topic-link" href={item.href}>
+              <span>{item.title}</span>
+              <svg class="topic-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="10" x2="16" y2="10" />
+                <polyline points="11 5 16 10 11 15" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+</nav>

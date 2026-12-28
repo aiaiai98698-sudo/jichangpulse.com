@@ -1,0 +1,126 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/renewal/');
+const faqs = [
+  {
+    question: '当前机场还能用但晚高峰经常断流，续费时应该怎么办？',
+    answer: '建议先得出“暂缓长周期续费”结论：连续 3–7 天按同条件对照法记录白天与晚高峰失败率；若无法满足晚间刚需，最多按单月短周期过渡或启用低成本备用方案，切忌因折扣诱惑直接续订年付。',
+  },
+  {
+    question: '提前续费套餐，当月已用完的流量会立即重置吗？',
+    answer: '不一定。不同面板和商家规则差异很大：有的仅延长到期时间而不重置当期已用流量，有的提供独立流量重置包。未在官方结算页或工单核实前，不得假设提前续费会自动重置流量。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推荐与评测' }, { name: '续费指南' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">消费风控指南 · S</span>
+          <span class="badge">明确支持“暂缓续费”结论</span>
+        </div>
+        <h1 class="page-h1">机场续费指南：使用状态、剩余周期、额度与风险五维判断表</h1>
+        <p class="page-lead">
+          续费不是惯性动作，而是一次重新评估服务质量与资金敞口的决策。本页建立五维判断表，并明确给出何时正常续费、何时改短周期、以及何时应当“暂缓续费”。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-REN-01"
+        question="到期前决定是否续费机场，最稳妥的五步判断顺序是什么？"
+        conclusion="按顺序核对五项：① 过去 30 天内白天与晚高峰连通是否满足任务需求；② 剩余周期与实际月均消耗流量是否匹配（避免花钱买用不完的大档）；③ 官网、面板、订阅与节点四层状态近期是否有未解释中断；④ 续费价相比首单价是否涨价以及是否支持真实月付；⑤ 若出现多层异常、公告停更或晚高峰持续不可用，立即选择“暂缓续费”而非盲目加码。"
+        evidence="联动本站五层状态核查模型（/knowledge/status-check/）、套餐试算器（/tools/renewal/）与月付资格研究（/research/monthly-eligibility/）。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、五维续费判断表（支持得出“暂缓续费”结论）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>核查维度</th>
+                <th>正常续费信号</th>
+                <th>改短周期 / 降档信号</th>
+                <th>应当“暂缓续费”信号</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. 当前使用状态</strong></td>
+                <td>白天与晚高峰均可满足核心任务，失败率低</td>
+                <td>仅个别热门地区晚高峰变慢，切冷门地区尚可</td>
+                <td>跨网络、多客户端持续大面积超时或不可用</td>
+              </tr>
+              <tr>
+                <td><strong>2. 剩余周期与账期</strong></td>
+                <td>临近到期（≤ 7 天）且历史连续稳定</td>
+                <td>距离到期还剩较长时间，但促销催促提前叠加</td>
+                <td>距到期尚远或叠加续费规则/退款政策不透明</td>
+              </tr>
+              <tr>
+                <td><strong>3. 真实流量消耗</strong></td>
+                <td>月均消耗占套餐额度 60%–85%，匹配合理</td>
+                <td>连续数月消耗不足额度的 30%（建议降档或改按次总量包）</td>
+                <td>流量异常暴增未排查清楚（先查倍率与订阅泄露）</td>
+              </tr>
+              <tr>
+                <td><strong>4. 服务与运营记录</strong></td>
+                <td>面板、订阅、公告与工单响应保持正常</td>
+                <td>偶发单节点维护但有明确公告并按时恢复</td>
+                <td>官网/面板/订阅/节点多层异常且连续多日无官方说明</td>
+              </tr>
+              <tr>
+                <td><strong>5. 价格与续费敞口</strong></td>
+                <td>续费原价透明，回本周期短于预计使用时长</td>
+                <td>首单优惠失效后年付敞口偏高，改真实月付更稳</td>
+                <td>强推仅限大额年付/多年付且无任何短周期选项</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、续费前必须联动的三项本地工具与核查页</h2>
+        <div class="grid-3" style="margin:16px 0 24px;">
+          <div class="card-subtle">
+            <h3 style="margin:0 0 8px;">1. 核查服务状态</h3>
+            <p style="margin:0 0 10px;font-size:0.9rem;">先通过<a href="/knowledge/status-check/">机场状态核查</a>确认官网、面板、订阅、节点与公告五层是否均处于正常状态。</p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 8px;">2. 核算回本与敞口</h3>
+            <p style="margin:0 0 10px;font-size:0.9rem;">打开<a href="/tools/renewal/">套餐试算器</a>算出真实首付、月均、向上取整回本月份与未使用比例风险敞口。</p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 8px;">3. 排查流量与备用</h3>
+            <p style="margin:0 0 10px;font-size:0.9rem;">核对<a href="/troubleshoot/quota/">流量重置条款</a>与<a href="/compare/backup/">备用机场清单</a>，避免把全部鸡蛋放在单一长周期里。</p>
+          </div>
+        </div>
+
+        <h2>三、明确声明：什么时候“不续费 / 暂缓续费”是更优解？</h2>
+        <p>
+          如果服务商正在经历尚未解释的多层访问异常，或者你的使用频率已经从每天重度下降到每月仅偶尔查资料，<strong>暂缓续费</strong>、改用低频<a href="/compare/traffic-packs/">不限时总量包</a>或先观望 24–72 小时，往往比因为“续费折扣倒计时”匆忙付款更安全。
+        </p>
+
+        <h2>常见续费问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="renewal" />
+    </div>
+  </div>
+</BaseLayout>

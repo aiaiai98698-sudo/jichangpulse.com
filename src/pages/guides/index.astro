@@ -1,0 +1,81 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/guides/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '测速与技术' }, { name: '使用教程' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">实操流程中心 · S</span>
+          <span class="badge">每项流程均含前提、成功标志、失败处理与回退方式</span>
+        </div>
+        <h1 class="page-h1">机场使用教程中心：初次配置、客户端安装、订阅管理、账单查询与配置恢复</h1>
+        <p class="page-lead">
+          按真实使用生命周期组织的标准化操作手册。每一段操作均明确适用版本前提、具体步骤、成功验证标志、常见失败处理以及安全回退方法。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-GUIDE-01"
+        question="新手从零开始配置代理客户端，最不容易出错的五个步骤是什么？"
+        conclusion="① 从核验过的官方仓库或商店下载活跃维护客户端（避免第三方打包站）；② 核对系统时间自动同步；③ 在直连状态下从商家官方后台复制匹配内核的订阅地址导入；④ 先启用规则模式（Rule）而非全局模式（Global）防止国内大流量误耗额度；⑤ 备份一份可用配置文件，后续升级或改错规则可一键回退。"
+        evidence="适用范围涵盖 Clash Verge Rev（Mihomo 内核）、sing-box 官方客户端、v2rayN/v2rayNG、Shadowrocket 与 Stash（见 /knowledge/client-compatibility/）。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、初次使用与客户端安装规范</h2>
+        <ul>
+          <li><strong>适用版本</strong>：Windows 10/11、macOS 12+、Android 9+、iOS 15+、Linux 桌面及 OpenWrt 22.03+（以各软件官方仓库发行页声明为准）。</li>
+          <li><strong>操作前提</strong>：确保本机基础网络直连畅通，提前关闭可能产生端口冲突的其他 VPN 或网游加速器。</li>
+          <li><strong>执行步骤</strong>：通过<a href="/knowledge/client-compatibility/">机场客户端 28 款官方矩阵</a>进入 GitHub 官方 Releases 或 App Store 下载安装；安装后先检查核心版本（如 Mihomo 或 sing-box）是否与所选机场提供的订阅格式对应。</li>
+          <li><strong>成功标志</strong>：客户端正常启动、无缺失动态库或证书拦截报错，界面可读取本地内核版本号。</li>
+          <li><strong>失败处理与回退</strong>：若新版本出现兼容性崩溃，直接退出客户端并关闭系统代理开关，切回前一稳定发行版即可恢复本机直连。</li>
+        </ul>
+
+        <h2>二、订阅导入、更新与安全管理</h2>
+        <ul>
+          <li><strong>适用版本</strong>：支持 Clash/Mihomo YAML、sing-box JSON 或通用 Base64/URI 订阅的客户端。</li>
+          <li><strong>操作前提</strong>：确认当前套餐在有效期内且剩余流量大于 0；拉取订阅前优先保持<strong>直连状态</strong>，防止走失效旧节点形成死循环。</li>
+          <li><strong>执行步骤</strong>：登录商家官方用户面板 → 复制对应客户端格式的专属订阅链接 → 粘贴至客户端“订阅/配置管理”栏 → 点击更新并选中该配置 → 切换为“规则模式（Rule）”。</li>
+          <li><strong>成功标志</strong>：节点列表完整刷新、未出现 YAML/JSON 解析错误，且浏览器打开常规外部网页正常加载（不要仅凭延迟测试数字判断）。</li>
+          <li><strong>失败处理与回退</strong>：若返回 403、超时或解析失败，<strong>先不要删除此前还能连通的旧配置</strong>，对照<a href="/troubleshoot/subscription/">订阅更新失败排查手册</a>逐步核验；若怀疑订阅链接泄露，立即在后台重置订阅并更新本地配置。</li>
+        </ul>
+
+        <h2>三、账单、流量重置日与设备条款核查</h2>
+        <ul>
+          <li><strong>操作前提</strong>：妥善保存官方面板域名或正规发布页，不点击搜索引擎陌生仿冒广告。</li>
+          <li><strong>执行步骤</strong>：进入用户面板查看四项核心字段——① 套餐到期日期；② 流量重置周期（区分购买日起每 30 天与自然月 1 日）；③ 历史流量消耗明细与节点倍率；④ 当前账期续费原价与优惠限制。</li>
+          <li><strong>成功标志</strong>：清楚知晓下次扣费/重置时间点，并能用<a href="/tools/renewal/">套餐试算器</a>独立复核单月成本与倍率耗量。</li>
+          <li><strong>失败处理与回退</strong>：若面板提示余额充足却无法联网，或流量突然耗尽，立即转入<a href="/troubleshoot/quota/">流量用完了排查</a>或<a href="/tools/diagnosis/">交互式故障自查</a>，在核实前暂缓重复下单。</li>
+        </ul>
+
+        <h2>四、配置备份与异常回退方案</h2>
+        <ul>
+          <li><strong>操作前提</strong>：在修改自定义分流规则、开启 TUN 虚拟网卡或升级客户端大版本之前执行。</li>
+          <li><strong>执行步骤</strong>：导出当前稳定可用的规则/配置文件到本地安全目录（切勿上传至公开云盘或公开 Git 仓库）；记录当前正常工作的客户端版本号与代理模式。</li>
+          <li><strong>成功标志</strong>：当新规则导致国内网站打不开、DNS 泄漏或 TUN 冲突时，关闭 TUN/系统代理并重新导入备份配置后，1 分钟内恢复原有连通状态。</li>
+          <li><strong>失败处理与回退</strong>：若彻底异常，完全退出代理软件并在系统网络设置中将代理恢复为“关闭/自动检测”，确认直连恢复后再逐项重新排查。</li>
+        </ul>
+
+        <div class="callout callout-primary">
+          <p class="callout-title">延伸配套工具与知识页</p>
+          <p style="margin:0;">
+            查看<a href="/articles/">16 篇长尾实战指南</a>、<a href="/glossary/">机场核心术语百科</a>、<a href="/knowledge/client-compatibility/">28 款客户端官方入口矩阵</a>、<a href="/knowledge/network/">线路与协议科普</a>，或在配置遇阻时直接启动<a href="/tools/diagnosis/">交互式故障自查</a>。
+          </p>
+        </div>
+      </article>
+
+      <DeepTopicSection slug="guides" />
+    </div>
+  </div>
+</BaseLayout>

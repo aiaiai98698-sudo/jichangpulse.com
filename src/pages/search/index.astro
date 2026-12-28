@@ -1,0 +1,647 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPageByPath } from '@/lib/site';
+import { getAllCanonicalPages } from '@/lib/all-pages';
+
+const page = getPageByPath('/search/');
+const totalPages = getAllCanonicalPages().length;
+
+const directions = [
+  { idx: 0, name: '核心行业词', short: '核心行业', count: 692, href: '/stability/' },
+  { idx: 1, name: '商业选购词', short: '商业选购', count: 650, href: '/recommend/' },
+  { idx: 2, name: '品牌实体词', short: '品牌实体', count: 1291, href: '/airports/#search' },
+  { idx: 3, name: '套餐数据词', short: '套餐数据', count: 3448, href: '/compare/reset-cycles/' },
+  { idx: 4, name: '价格比较词', short: '价格比较', count: 1750, href: '/prices/' },
+  { idx: 5, name: '技术知识词', short: '技术知识', count: 832, href: '/knowledge/network/' },
+  { idx: 6, name: '自然语言问答词', short: '自然问答', count: 1479, href: '/articles/' },
+  { idx: 7, name: '动态增长词', short: '动态增长', count: 854, href: '/research/monthly-eligibility/' },
+];
+const totalKw = directions.reduce((s, d) => s + d.count, 0);
+---
+<BaseLayout
+  page={page}
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '站内搜索' }]}
+  noindexOverride={true}
+  isSearchable={false}
+>
+  <div class="container">
+    <div class="search-wide-wrap">
+      <header class="page-header" style="max-width:860px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <span class="badge badge-verified">Pagefind 纯本地离线索引</span>
+          <span class="badge badge-soft">{totalPages} 个规范页面</span>
+          <span class="badge badge-soft">8 大方向 · {totalKw.toLocaleString('zh-CN')} 个真实词库词</span>
+        </div>
+        <h1 class="page-h1">站内搜索与 8 大方向词库</h1>
+        <p class="page-lead">
+          支持同步检索全站 {totalPages} 个规范页面全文与 {totalKw.toLocaleString('zh-CN')} 条公开去重关键词（8 大搜索方向各 ≥ 500 词）；全部查询仅在浏览器本地执行，不向外部上传记录。
+        </p>
+      </header>
+
+      <section class="card" aria-label="站内搜索与词库筛选">
+        <div class="field">
+          <label for="jp-search-input">输入专题、品牌、套餐、症状、客户端、币种周期或长尾问题</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input
+              id="jp-search-input"
+              type="search"
+              placeholder="例如：机场推荐、稳定机场、光速云、月付资格、30天重置、OpenWrt、403、USD"
+              autocomplete="off"
+              style="flex:1 1 260px;"
+            />
+            <button id="jp-search-clear" type="button" class="btn btn-outline">清空</button>
+            <button id="jp-search-copy" type="button" class="btn btn-outline" style="white-space:nowrap;">复制检索链接</button>
+          </div>
+          <span class="field-hint" id="jp-search-hint">支持回车与 Esc 清空；查询与方向自动同步到 URL 参数（?q=...&amp;cat=...），方便直接分享。</span>
+        </div>
+
+        <div class="dir-tabs" role="tablist" aria-label="8 大核心搜索方向">
+          <button type="button" class="dir-tab is-active" role="tab" aria-selected="true" data-cat="-1">
+            <span class="dir-tab-name">全部方向</span>
+            <span class="dir-tab-count">{totalKw.toLocaleString('zh-CN')}</span>
+          </button>
+          {directions.map((d) => (
+            <button type="button" class="dir-tab" role="tab" aria-selected="false" data-cat={String(d.idx)}>
+              <span class="dir-tab-name">{d.name}</span>
+              <span class="dir-tab-count">{d.count.toLocaleString('zh-CN')}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="kw-panel" aria-live="polite">
+          <div class="kw-panel-head">
+            <div id="jp-kw-summary" class="kw-summary">正在加载 {totalKw.toLocaleString('zh-CN')} 条公开词库索引…</div>
+            <a id="jp-kw-target-link" href="/recommend/" class="kw-target-link">浏览专题目录 →</a>
+          </div>
+          <div id="jp-kw-list" class="kw-chip-grid"></div>
+          <div id="jp-kw-more-wrap" style="margin-top:10px;display:none;">
+            <button id="jp-kw-more" type="button" class="btn btn-outline kw-more-btn"></button>
+          </div>
+        </div>
+
+        <div class="results-divider"></div>
+
+        <div id="jp-search-status" role="status" aria-live="polite" style="font-size:0.92rem;font-weight:600;color:var(--jp-brand-dark);">
+          请输入关键词开始检索，或点击上方 8 大方向任意词条。
+        </div>
+        <div id="jp-search-results" style="margin-top:12px;display:flex;flex-direction:column;gap:12px;"></div>
+        <div id="jp-search-more-wrap" style="margin-top:14px;display:none;">
+          <button id="jp-search-more" type="button" class="btn btn-outline" style="width:100%;max-width:340px;"></button>
+        </div>
+      </section>
+
+      <noscript>
+        <div class="callout callout-warn" style="margin-top:20px;">
+          <p class="callout-title">当前浏览器未启用 JavaScript</p>
+          <p style="margin:0;">Pagefind 全文搜索与词库筛选需要浏览器脚本运行；你仍可通过 <a href="/sitemap/">HTML 网站地图</a> 直接浏览全站 {totalPages} 个规范页面，或进入 <a href="/articles/">深度文章总览</a> 与 <a href="/glossary/">术语百科</a>。</p>
+        </div>
+      </noscript>
+    </div>
+  </div>
+
+  <style>
+    .search-wide-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .badge-soft {
+      background: #F0F2FF;
+      color: var(--jp-brand-dark);
+      border: 1px solid var(--jp-border);
+    }
+    .dir-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+    @media (max-width: 820px) {
+      .dir-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 440px) {
+      .dir-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .dir-tab {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--jp-border);
+      background: #FAFAF8;
+      color: var(--jp-text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .dir-tab:hover {
+      border-color: var(--jp-primary);
+      background: #F0F2FF;
+    }
+    .dir-tab.is-active {
+      background: #10144D;
+      border-color: #10144D;
+      color: #FFFFFF;
+    }
+    .dir-tab-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dir-tab-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--jp-primary);
+      border: 1px solid var(--jp-border);
+      flex-shrink: 0;
+    }
+    .dir-tab.is-active .dir-tab-count {
+      background: #D5FA23;
+      color: #10144D;
+      border-color: #D5FA23;
+    }
+    .kw-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #F0F2FF;
+      border: 1px solid #DCE1EC;
+    }
+    .kw-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .kw-summary {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--jp-brand-dark);
+    }
+    .kw-target-link {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--jp-primary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .kw-target-link:hover {
+      text-decoration: underline;
+    }
+    .kw-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 2px 4px 2px 0;
+    }
+    .kw-chip-grid :global(.kw-chip) {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 1px solid #CFD6E6;
+      border-radius: 999px;
+      padding: 4px 5px 4px 12px;
+      font-size: 0.83rem;
+      line-height: 1.3;
+      color: #10203A;
+      max-width: 100%;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .kw-chip-grid :global(.kw-chip:hover) {
+      border-color: #173BEB;
+      background: #FFFFFF;
+    }
+    .kw-chip-grid :global(.kw-chip.is-active) {
+      background: #10144D;
+      border-color: #10144D;
+      color: #FFFFFF;
+    }
+    .kw-chip-grid :global(.kw-chip-btn) {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
+    }
+    .kw-chip-grid :global(.kw-chip-cat) {
+      font-size: 0.7rem;
+      line-height: 1.2;
+      color: #596477;
+      background: #F0F2FF;
+      border-radius: 999px;
+      padding: 2px 7px;
+      flex-shrink: 0;
+    }
+    .kw-chip-grid :global(.kw-chip.is-active .kw-chip-cat) {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+    .kw-chip-grid :global(.kw-chip-go) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #E8ECFF;
+      color: #173BEB;
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .kw-chip-grid :global(.kw-chip-go:hover) {
+      background: #173BEB;
+      color: #FFFFFF;
+    }
+    .kw-chip-grid :global(.kw-chip.is-active .kw-chip-go) {
+      background: #D5FA23;
+      color: #10144D;
+    }
+    .kw-more-btn {
+      min-height: 36px;
+      padding: 0 16px;
+      font-size: 0.84rem;
+    }
+    .results-divider {
+      height: 1px;
+      background: var(--jp-border);
+      margin: 18px 0 14px;
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      const DIR_LINKS = [
+        { href: '/stability/', label: '直达：稳定机场支柱 →' },
+        { href: '/recommend/', label: '直达：按需选机场 →' },
+        { href: '/airports/#search', label: '直达：79 品牌目录 →' },
+        { href: '/compare/reset-cycles/', label: '直达：重置周期对比 →' },
+        { href: '/prices/', label: '直达：套餐价格表 →' },
+        { href: '/knowledge/network/', label: '直达：线路与协议 →' },
+        { href: '/articles/', label: '直达：16 篇深度文章 →' },
+        { href: '/research/monthly-eligibility/', label: '直达：原创月付研究 →' },
+      ];
+
+      const input = document.getElementById('jp-search-input');
+      const clearBtn = document.getElementById('jp-search-clear');
+      const statusEl = document.getElementById('jp-search-status');
+      const resultsEl = document.getElementById('jp-search-results');
+      const moreWrap = document.getElementById('jp-search-more-wrap');
+      const moreBtn = document.getElementById('jp-search-more');
+      const tabBtns = document.querySelectorAll('.dir-tab');
+      const kwSummaryEl = document.getElementById('jp-kw-summary');
+      const kwTargetLink = document.getElementById('jp-kw-target-link');
+      const kwListEl = document.getElementById('jp-kw-list');
+      const kwMoreWrap = document.getElementById('jp-kw-more-wrap');
+      const kwMoreBtn = document.getElementById('jp-kw-more');
+
+      let kwData = null;
+      let kwLoadPromise = null;
+      let activeCat = -1;
+      let currentKwMatches = [];
+      let kwShown = 0;
+      const KW_BATCH = 36;
+
+      let pagefind = null;
+      let loadFailed = false;
+      let lastRawResults = [];
+      let renderedCount = 0;
+      let currentToken = 0;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function ensureKeywords() {
+        if (kwData) return Promise.resolve(kwData);
+        if (kwLoadPromise) return kwLoadPromise;
+        kwLoadPromise = fetch('/data/search-keywords.json')
+          .then((r) => r.json())
+          .then((json) => {
+            kwData = json;
+            renderKeywords(input.value.trim());
+            return kwData;
+          })
+          .catch(() => {
+            kwSummaryEl.textContent = '词库索引暂未加载，仍可直接通过下方站内全文检索查找页面。';
+            return null;
+          });
+        return kwLoadPromise;
+      }
+
+      function renderKeywordChips(items, activeQuery) {
+        const frag = document.createDocumentFragment();
+        const lowerActive = activeQuery.toLowerCase();
+        for (const row of items) {
+          const term = row[0];
+          const catIdx = row[1];
+          const url = kwData.u[row[2]] || '/';
+          const catName = kwData.c[catIdx] || '';
+          const chip = document.createElement('span');
+          chip.className = 'kw-chip' + (lowerActive && term.toLowerCase() === lowerActive ? ' is-active' : '');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kw-chip-btn jp-quick-term';
+          btn.setAttribute('data-term', term);
+          btn.title = `${term}（${catName}）— 点击搜索`;
+          btn.textContent = term;
+          btn.addEventListener('click', () => {
+            input.value = term;
+            renderKeywords(term);
+            runSearch(term);
+          });
+          chip.appendChild(btn);
+          if (activeCat === -1) {
+            const tag = document.createElement('span');
+            tag.className = 'kw-chip-cat';
+            tag.textContent = catName.replace(/词$/, '');
+            chip.appendChild(tag);
+          }
+          const go = document.createElement('a');
+          go.className = 'kw-chip-go';
+          go.href = url;
+          go.title = `直达承接页面：${url}`;
+          go.setAttribute('aria-label', `直达 ${term} 对应页面`);
+          go.textContent = '↗';
+          chip.appendChild(go);
+          frag.appendChild(chip);
+        }
+        kwListEl.appendChild(frag);
+      }
+
+      function updateKwMore() {
+        const rem = currentKwMatches.length - kwShown;
+        if (rem > 0) {
+          kwMoreWrap.style.display = 'block';
+          const step = Math.min(rem, 120);
+          kwMoreBtn.textContent = `展开更多词条（+${step}，剩余 ${rem.toLocaleString('zh-CN')} 条）`;
+        } else {
+          kwMoreWrap.style.display = 'none';
+        }
+      }
+
+      function renderKeywords(rawQuery) {
+        if (!kwData) return;
+        const q = (rawQuery || '').trim().toLowerCase();
+        kwListEl.innerHTML = '';
+        kwShown = 0;
+
+        if (activeCat >= 0) {
+          const info = DIR_LINKS[activeCat];
+          kwTargetLink.href = info.href;
+          kwTargetLink.textContent = info.label;
+        } else {
+          kwTargetLink.href = '/articles/';
+          kwTargetLink.textContent = '浏览 16 篇深度文章 →';
+        }
+
+        currentKwMatches = kwData.k.filter((row) => {
+          if (activeCat >= 0 && row[1] !== activeCat) return false;
+          if (!q) return true;
+          return row[0].toLowerCase().includes(q);
+        });
+
+        const scopeName = activeCat >= 0 ? kwData.c[activeCat] : '全部 8 大方向';
+        if (q) {
+          kwSummaryEl.textContent = `在「${scopeName}」中实时命中 ${currentKwMatches.length.toLocaleString('zh-CN')} 条相关关键词（点击词条检索，点 ↗ 直达承接页）`;
+        } else {
+          kwSummaryEl.textContent = `当前「${scopeName}」共 ${currentKwMatches.length.toLocaleString('zh-CN')} 条真实去重关键词（点击词条检索，点 ↗ 直达承接页）`;
+        }
+
+        if (currentKwMatches.length === 0) {
+          const empty = document.createElement('span');
+          empty.style.cssText = 'font-size:0.86rem;color:var(--jp-text-muted);';
+          empty.textContent = '当前方向下无精确包含该词的词库条目，可切换到「全部方向」或直接查看下方全文搜索结果。';
+          kwListEl.appendChild(empty);
+          kwMoreWrap.style.display = 'none';
+          return;
+        }
+
+        const first = currentKwMatches.slice(0, KW_BATCH);
+        renderKeywordChips(first, rawQuery || '');
+        kwShown = first.length;
+        updateKwMore();
+      }
+
+      kwMoreBtn.addEventListener('click', () => {
+        if (!kwData) return;
+        const next = currentKwMatches.slice(kwShown, kwShown + 120);
+        renderKeywordChips(next, input.value.trim());
+        kwShown += next.length;
+        updateKwMore();
+      });
+
+      function syncUrl() {
+        const u = new URL(window.location.href);
+        const q = input.value.trim();
+        if (q) u.searchParams.set('q', q);
+        else u.searchParams.delete('q');
+        if (activeCat >= 0) u.searchParams.set('cat', String(activeCat));
+        else u.searchParams.delete('cat');
+        window.history.replaceState({}, '', u.pathname + u.search);
+      }
+
+      document.getElementById('jp-search-copy')?.addEventListener('click', async (e) => {
+        syncUrl();
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          btn.textContent = '已复制链接';
+        } catch {
+          btn.textContent = '请手动复制地址栏';
+        }
+        setTimeout(() => { btn.textContent = '复制检索链接'; }, 1800);
+      });
+
+      tabBtns.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeCat = Number(tab.getAttribute('data-cat'));
+          tabBtns.forEach((t) => {
+            const on = t === tab;
+            t.classList.toggle('is-active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          syncUrl();
+          renderKeywords(input.value.trim());
+        });
+      });
+
+      async function ensurePagefind() {
+        if (pagefind) return pagefind;
+        if (loadFailed) return null;
+        try {
+          const mod = await import('/pagefind/pagefind.js');
+          if (mod && typeof mod.options === 'function') {
+            await mod.options({ excerptLength: 26 });
+          }
+          pagefind = mod;
+          return pagefind;
+        } catch (err) {
+          loadFailed = true;
+          statusEl.textContent = '站内搜索索引尚未加载（开发模式下请先运行静态构建与 search:index，或前往 HTML 网站地图浏览）。';
+          return null;
+        }
+      }
+
+      function appendItems(items) {
+        for (const item of items) {
+          const card = document.createElement('article');
+          card.className = 'card-subtle';
+          const title = escapeHtml(item.meta?.title || item.url);
+          const url = item.url;
+          const subLinks = (item.sub_results || [])
+            .filter((s) => s.url !== item.url && s.title)
+            .slice(0, 3);
+          const subHtml = subLinks.length
+            ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;font-size:0.84rem;">${subLinks
+                .map((s) => `<a href="${escapeHtml(s.url)}"># ${escapeHtml(s.title)}</a>`)
+                .join('')}</div>`
+            : '';
+          card.innerHTML = `
+            <h2 style="margin:0 0 6px;font-size:1.05rem;">
+              <a href="${escapeHtml(url)}">${title}</a>
+            </h2>
+            <p style="margin:0;font-size:0.9rem;color:var(--jp-text-muted);">${item.excerpt || ''}</p>
+            ${subHtml}
+          `;
+          resultsEl.appendChild(card);
+        }
+      }
+
+      function updateMoreButton() {
+        const remaining = lastRawResults.length - renderedCount;
+        if (remaining > 0) {
+          moreWrap.style.display = 'block';
+          moreBtn.textContent = `显示其余 ${remaining} 条匹配页面（共 ${lastRawResults.length} 条）`;
+        } else {
+          moreWrap.style.display = 'none';
+        }
+      }
+
+      async function runSearch(rawQuery) {
+        const myToken = ++currentToken;
+        const query = rawQuery.trim();
+        syncUrl();
+        resultsEl.innerHTML = '';
+        moreWrap.style.display = 'none';
+        lastRawResults = [];
+        renderedCount = 0;
+        if (!query) {
+          statusEl.textContent = '请输入关键词开始检索，或点击上方 8 大方向任意词条。';
+          return;
+        }
+        statusEl.textContent = '正在本地索引中检索…';
+        const pf = await ensurePagefind();
+        if (!pf || myToken !== currentToken) return;
+
+        const search = await pf.search(query);
+        if (myToken !== currentToken) return;
+        lastRawResults = search.results;
+        const total = lastRawResults.length;
+        if (total === 0) {
+          statusEl.textContent = `未找到与“${query}”匹配的公开页面。可尝试缩短关键词、更换同义词，或查看 HTML 网站地图。`;
+          return;
+        }
+        const batch = await Promise.all(lastRawResults.slice(0, 12).map((r) => r.data()));
+        if (myToken !== currentToken) return;
+        appendItems(batch);
+        renderedCount = batch.length;
+        updateMoreButton();
+        statusEl.textContent = `找到 ${total} 条匹配页面（按本地相关性排序）：`;
+      }
+
+      moreBtn.addEventListener('click', async () => {
+        const nextSlice = lastRawResults.slice(renderedCount);
+        if (!nextSlice.length) return;
+        moreBtn.disabled = true;
+        moreBtn.textContent = '正在展开其余结果…';
+        const batch = await Promise.all(nextSlice.map((r) => r.data()));
+        appendItems(batch);
+        renderedCount += batch.length;
+        moreBtn.disabled = false;
+        updateMoreButton();
+      });
+
+      let timer = null;
+      input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          renderKeywords(input.value);
+          runSearch(input.value);
+        }, 120);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          input.value = '';
+          renderKeywords('');
+          runSearch('');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.activeElement !== input && input.value) {
+          input.value = '';
+          renderKeywords('');
+          runSearch('');
+        }
+      });
+
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        input.focus();
+        renderKeywords('');
+        runSearch('');
+      });
+
+      ensureKeywords();
+
+      const params = new URLSearchParams(window.location.search);
+      const initCat = params.get('cat');
+      if (initCat !== null && /^[0-7]$/.test(initCat)) {
+        activeCat = Number(initCat);
+        tabBtns.forEach((t) => {
+          const on = Number(t.getAttribute('data-cat')) === activeCat;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      const q = params.get('q');
+      if (q) {
+        input.value = q;
+        runSearch(q);
+      }
+    })();
+  </script>
+</BaseLayout>

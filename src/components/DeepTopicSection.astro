@@ -1,0 +1,40 @@
+---
+import type { MarkdownInstance } from 'astro';
+
+interface Props {
+  slug: string;
+  tocTitle?: string;
+}
+
+const { slug, tocTitle = '本页深度研读目录' } = Astro.props;
+
+const modules = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
+  '../content/topics-deep/*.md',
+  { eager: true }
+);
+
+const matchKey = `../content/topics-deep/${slug}.md`;
+const mod = modules[matchKey];
+if (!mod) {
+  throw new Error(`DeepTopicSection: missing markdown file src/content/topics-deep/${slug}.md`);
+}
+
+const Content = mod.Content;
+const headings = mod.getHeadings().filter((h) => h.depth === 2);
+---
+{headings.length > 0 && (
+  <nav class="toc-box" aria-label={tocTitle} data-exclude-wordcount="true" data-pagefind-ignore="all">
+    <strong style="color:var(--jp-brand-dark);font-size:0.96rem;">{tocTitle}（目录不计入正文有效字数）</strong>
+    <ol>
+      {headings.map((h) => (
+        <li>
+          <a href={`#${h.slug}`}>{h.text}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<article class="article-body" data-main-content>
+  <Content />
+</article>

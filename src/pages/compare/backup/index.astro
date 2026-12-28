@@ -1,0 +1,106 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/compare/backup/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '续费与比较' }, { name: '备用机场' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">冗余策略 · A</span>
+          <span class="badge badge-warn">严禁凭品牌名不同推断底层线路独立</span>
+        </div>
+        <h1 class="page-h1">备用机场怎么配置？成本预算、切换清单与同源线路风险检查</h1>
+        <p class="page-lead">
+          真正有用的备用方案，不是在主力断网后才手忙脚乱去搜“哪个机场还能用”，而是平时以极低固定成本准备好切换预案，同时清醒识别“看似两家、实则同源”的虚假冗余。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-BACKUP-01"
+        question="配置备用机场最核心的成本原则与风控前提是什么？"
+        conclusion="主力用稳定周期套餐覆盖日常流量，备用优先用小额一次性不限时流量包（减少闲置月费浪费），并且必须在平时正常联网时就把备用订阅导入客户端、验证过一次真实连通。同时切记：不同品牌名称不必然意味着不同的上游机房、入口 IP 或专线供应商，未经验证不得假设双品牌一定不存在共同故障点。"
+        evidence="依据本站运营状态四层证据模型与成本控制方法学。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、先判断：你真的需要付费备用机场吗？</h2>
+        <p>
+          并非所有用户都需要同时维护两家服务。如果你只是偶尔查阅资料、允许中断半天等待主力维护恢复，多花一份钱买备用反而增加管理负担。但如果你满足以下任一条件，建立低成本主备机制的收益就远高于成本：
+        </p>
+        <ul>
+          <li><strong>远程办公、跨国会议或代码推送</strong>：会议前 10 分钟遇到主力入口维护，没有即时切换通道会直接造成工作中断；</li>
+          <li><strong>高频使用海外开发文档、AI 工具或云控制台</strong>：短暂波动期间需要立刻把关键会话切到第二套配置；</li>
+          <li><strong>即将续费大额长周期套餐</strong>：手里有备用通道，遇到主力短暂波动时才不会因为焦虑而冲动乱买新套餐。</li>
+        </ul>
+
+        <h2>二、主备方案的成本结构对比</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>主备组合模式</th>
+                <th>备用侧年化闲置成本</th>
+                <th>优势</th>
+                <th>主要风险与注意项</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>主力周期月付/年付 + 备用一次性总量包</strong></td>
+                <td>极低（平时不用不扣量，按次分摊）</td>
+                <td>应急随时顶上，不会因连续数月不用而浪费月费</td>
+                <td>需定期 1–2 个月拉取一次订阅并测试连通，防止旧配置域名过期</td>
+              </tr>
+              <tr>
+                <td><strong>主力周期套餐 + 备用小额年付轻量档</strong></td>
+                <td>固定 80–120 元/年</td>
+                <td>每月自带独立重置额度，适合兼作第二台设备分流</td>
+                <td>存在年付一次性首付敞口，需用 <a href="/tools/renewal/">续费试算器</a> 核算占比</td>
+              </tr>
+              <tr>
+                <td><strong>双主力月付并行</strong></td>
+                <td>较高（双倍月费）</td>
+                <td>可随时按晚高峰表现动态挑优并停掉较差的一家</td>
+                <td>适合刚切换服务商的 1–2 个月过渡观察期，长期维持成本偏高</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、为什么不能假设“不同品牌 = 不同底层基础设施”</h2>
+        <p>
+          这是配置备用机场时最常踩的隐形坑。中文机场生态中，许多品牌名称、官网模板与价格档位各不相同，但它们完全可能采购自同一家上游中转面板、同一批国内 BGP/IEPL 入口机房，甚至共享相同的境外落地自治系统（ASN）或同一套订阅托管 CDN。一旦该上游入口出现链路抖动、路由清洗或证书问题，你花两份钱买的两家机场会在同一分钟全部超时。
+        </p>
+        <p>
+          因此本站明确坚持一条风控底线：<strong>不得仅因为两个品牌名字不同，就推断它们使用彼此独立的基础设施</strong>。在实际核查中，用户可以通过以下合法的自我观测动作降低同源概率（切勿执行任何越权扫描）：
+        </p>
+        <ul>
+          <li>观察两套订阅中常用节点所使用的传输协议组合是否不同（例如一套以传统 Shadowsocks/Trojan 中转为主，另一套包含 VLESS Reality 或 Hysteria2 直连/多入口线路）；</li>
+          <li>确认客户端中两家订阅的域名体系与公告渠道相互独立，避免依赖同一个未保存的导航发布页；</li>
+          <li>如果两家在同一时段出现完全同步的全节点超时，先通过 <a href="/tools/diagnosis/">交互式故障自查</a> 排除你自己的本地宽带、DNS 或运营商出口波动。</li>
+        </ul>
+
+        <h2>四、备用切换前必须完成的 5 项演练清单</h2>
+        <ol>
+          <li><strong>提前导入配置</strong>：不要等主力断网后再去登备用官网找订阅——主力断网时备用官网本身也可能无法直连。</li>
+          <li><strong>独立配置文件管理</strong>：在 Clash Verge Rev、Mihomo、sing-box 或 Shadowrocket 中分别清晰命名“主力订阅”与“备用订阅”，切勿把两家节点混进同一个覆盖更新配置。</li>
+          <li><strong>离线留存官方入口与工单路径</strong>：在本地密码管理器安全保存两家的官方发布页与账号信息，避免断网时去搜索引擎点到钓鱼广告。</li>
+          <li><strong>每 30–60 天演练一次更新与连通</strong>：平时抽 2 分钟更新备用订阅并访问常规页面，防止真正应急时发现备用配置因半年未更新早已全部失效。</li>
+          <li><strong>异常后先核验再续费</strong>：主力故障切换至备用后，按 <a href="/knowledge/status-check/">运营状态四层证据框架</a> 冷静观察主力 24–72 小时，不要情绪化立即把备用升级成高价年付。</li>
+        </ol>
+      </article>
+
+      <DeepTopicSection slug="backup" />
+    </div>
+  </div>
+</BaseLayout>

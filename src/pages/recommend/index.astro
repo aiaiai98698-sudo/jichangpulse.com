@@ -1,0 +1,289 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import PromoBlock from '@/components/PromoBlock.astro';
+import { getPageByPath } from '@/lib/site';
+import plansCatalog from '@/data/public/plans-catalog.json';
+import stats from '@/data/public/site-stats.json';
+
+const page = getPageByPath('/recommend/');
+const activeRetailPlans = plansCatalog.plans.filter(
+  (p) => !p.hasConflict && !p.isHistorical && !p.isCustomDisplay && p.currency === 'CNY' && p.minUpfront !== null
+);
+const selectorPayload = JSON.stringify(
+  activeRetailPlans.map((p) => ({
+    planId: p.planId,
+    brandId: p.brandId,
+    brandName: p.brandName,
+    rawName: p.rawName,
+    rawPriceCycle: p.rawPriceCycle,
+    rawQuota: p.rawQuota,
+    minUpfront: p.minUpfront,
+    realMonthlyPrice: p.realMonthlyPrice,
+    amortizedMonthlyPrice: p.amortizedMonthlyPrice,
+    planMonthlyEligible: p.planMonthlyEligible,
+    hasOneTimeOffer: p.hasOneTimeOffer,
+    monthlyQuotaGB: p.monthlyQuotaGB,
+    onetimeQuotaGB: p.onetimeQuotaGB,
+    deviceLimitCategory: p.deviceLimitCategory,
+    deviceSummary: p.deviceSummary,
+    lineCategory: p.lineCategory,
+    evidenceStatus: p.evidenceStatus,
+    profilePath: p.profilePath,
+  }))
+);
+
+const faqs = [
+  {
+    question: '为什么机场推荐页不直接放一张“2026综合排名前十榜单”？',
+    answer: '因为缺乏同设备、同宽带、跨时段自有授权实测样本前，任何综合名次本质上都只是主观排序或佣金顺序。机场脉搏坚持先核验实际首付、月付资格、流量规则、设备条款与证据状态，让读者按自身条件筛选，而非把商业推广顺序写成综合实力排名。',
+  },
+  {
+    question: '新手第一次选机场，应该先选月付还是直接年付？',
+    answer: '建议优先选支持同套餐真实月付的方案先观察一个完整账期（含白天与晚高峰），确认当地运营商兼容性后再考虑长周期；如果预算只接受百元以内年付（如 99 元/年），下单前必须确认能够承担整笔首付的潜在敞口。',
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '推荐与评测' }, { name: '机场推荐' }]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">核心选购入口 · S+</span>
+          <span class="badge">数据基线：{stats.baselineDate}</span>
+          <span class="badge badge-warn">商业顺序与客观筛选完全分离</span>
+        </div>
+        <h1 class="page-h1">机场推荐怎么选？按预算、付款周期、流量与证据条件按需筛选</h1>
+        <p class="page-lead">
+          选机场没有放之四海而皆准的“第一名”。本页基于 {stats.brandsTotal} 家已登记品牌与 {activeRetailPlans.length} 条审核人民币在售结构套餐，先展示适合人群、限制与比较依据，再提供本地按需筛选器，禁止把推广顺序冒充综合排名。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-REC-01"
+        question="不同使用场景下，筛选机场最先要核对的五个条件是什么？"
+        conclusion="按优先级依次核对：① 当次实际首付上限（不要被年付折算月均迷惑）；② 当前所选套餐本身是否允许真实月付（而非仅看品牌其他档有月付）；③ 真实月耗流量或低频按次总量需求；④ 同时在线设备/公网 IP 条款（未知绝不当成无限制）；⑤ 近期运行状态与证据来源等级（区分商家声明与独立实测）。"
+        evidence="基于项目方核实数据库 V4.1.1（79 品牌 / 560 套餐 / 716 报价分支）与本站商业独立性规范；关闭全部推广位后下方筛选结果完全一致。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、先看适合人群、限制与比较依据</h2>
+        <p>
+          很多读者在搜索“机场推荐”时，最容易踩入两个误区：第一，把带有佣金排序的“十大排行榜”当成客观网络稳定性结论；第二，被“月均 7 元/月”的展示数字吸引，点进结算页才发现必须一次性年付且没有单月试错入口。本站原创复算表明，在 130 个含年付套餐中，有 72 个（55.38%）在资料中未见同套餐月付分支。
+        </p>
+        <p>
+          因此，机场脉搏将选购入口拆解为可验证的条件组合：无论你是否使用主推品牌，都可以按实际预算、付费周期、流量类型、设备限制与使用频率独立筛选，并直接跳转到<a href="/compare/">机场对比</a>、<a href="/prices/">机场价格总表</a>或<a href="/tools/renewal/">套餐试算器</a>完成二次核验。
+        </p>
+
+        <h2>二、交互式按需选型器（纯本地筛选，不含商业加权）</h2>
+        <p>
+          下方筛选器直接读取已审核脱敏套餐库（已自动排除 14 条双值冲突冻结项、历史归档与定制询价展示项），结果默认按“实际首付从低到高”呈现，不因是否参与商业合作调整排序。
+        </p>
+      </article>
+
+      <section class="card" aria-label="按需选机场筛选工具" style="margin:20px 0 28px;">
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="rec-cycle">首选付款与使用频率</label>
+            <select id="rec-cycle">
+              <option value="monthly_real" selected>按月试错（仅当前套餐支持真实月付）</option>
+              <option value="onetime">低频/备用（一次性按次总量包）</option>
+              <option value="any_retail">全部常规零售（含年付/季付/月付）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rec-budget">当次实际首付预算上限（CNY）</label>
+            <select id="rec-budget">
+              <option value="20">≤ ¥20</option>
+              <option value="40" selected>≤ ¥40</option>
+              <option value="100">≤ ¥100</option>
+              <option value="200">≤ ¥200</option>
+              <option value="99999">不限预算</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rec-quota">最低流量要求（GB）</label>
+            <select id="rec-quota">
+              <option value="0" selected>不限（含轻量档）</option>
+              <option value="100">≥ 100 GB</option>
+              <option value="200">≥ 200 GB</option>
+              <option value="500">≥ 500 GB（大流量）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rec-device">设备限制声明要求</label>
+            <select id="rec-device">
+              <option value="all" selected>全部（含未知与限设备数）</option>
+              <option value="unlimited_claimed">资料标注不限设备数</option>
+              <option value="limited_numeric">资料明确写出数字上限</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rec-line">线路声明类型（商家资料，未实测）</label>
+            <select id="rec-line">
+              <option value="all" selected>全部线路类型</option>
+              <option value="iepl_iplc_claimed">资料提及 IEPL / IPLC / 专线</option>
+              <option value="relay_claimed">资料提及中转 / BGP</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="button" id="rec-reset" class="btn btn-outline">重置筛选条件</button>
+          </div>
+        </div>
+
+        <div id="rec-summary" style="margin:14px 0 8px;font-size:0.9rem;color:var(--jp-text-muted);" aria-live="polite">
+          正在加载已审核套餐样本…
+        </div>
+
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>品牌与套餐</th>
+                <th>当次实际首付</th>
+                <th>同套餐月付资格</th>
+                <th>流量额度</th>
+                <th>设备条款摘录</th>
+                <th>证据与档案</th>
+              </tr>
+            </thead>
+            <tbody id="rec-tbody">
+              <tr>
+                <td colspan="6">启用脚本后可实时筛选 {activeRetailPlans.length} 条人民币在售审核套餐；无脚本环境请直接浏览下方分场景路径与<a href="/prices/">价格总表</a>。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <article class="article-body" data-main-content>
+        <h2>三、按核心任务分流：直接进入专项核查页</h2>
+        <div class="grid-2" style="margin:16px 0 24px;">
+          <div class="card-subtle">
+            <h3 style="margin:0 0 8px;">重视晚高峰体验与长期稳定</h3>
+            <p style="margin:0 0 10px;font-size:0.92rem;">先读<a href="/stability/">稳定机场万字核心指南</a>，掌握四层可达性与白天/晚高峰对照采样法，再用<a href="/knowledge/speed-test/">机场测速模板</a>自行验证当地宽带表现。</p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 8px;">控制当次预算、拒绝被年付折算误导</h3>
+            <p style="margin:0 0 10px;font-size:0.92rem;">进入<a href="/compare/budget/">便宜机场</a>与<a href="/compare/monthly/">月付机场</a>，配合<a href="/research/monthly-eligibility/">月付资格研究</a>区分品牌有月付与当前套餐可月付。</p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 8px;">低频使用、出差或搭建主备冗余</h3>
+            <p style="margin:0 0 10px;font-size:0.92rem;">查看<a href="/compare/traffic-packs/">不限时机场</a>与<a href="/compare/backup/">备用机场</a>，比较一次性总量包与周期套餐的持有成本。</p>
+          </div>
+          <div class="card-subtle">
+            <h3 style="margin:0 0 8px;">已有在用服务，评估是否续费或换线</h3>
+            <p style="margin:0 0 10px;font-size:0.92rem;">通过<a href="/renewal/">续费指南</a>、<a href="/knowledge/status-check/">机场状态核查</a>与<a href="/tools/renewal/">套餐试算器</a>评估是否续费或暂缓。</p>
+          </div>
+        </div>
+
+        <h2>四、商业推广展示区（与上方客观筛选物理隔离）</h2>
+        <p>
+          以下区域为本站主推品牌商业展示，单独标注推广披露与实测边界，不影响上方 79 家品牌筛选逻辑：
+        </p>
+        <PromoBlock compact={true} />
+
+        <h2>常见选型问答</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+
+      <DeepTopicSection slug="recommend" />
+    </div>
+  </div>
+
+  <script id="rec-plans-data" type="application/json" set:html={selectorPayload} />
+  <script is:inline>
+    (function () {
+      const plans = JSON.parse(document.getElementById('rec-plans-data')?.textContent || '[]');
+      const cycleEl = document.getElementById('rec-cycle');
+      const budgetEl = document.getElementById('rec-budget');
+      const quotaEl = document.getElementById('rec-quota');
+      const deviceEl = document.getElementById('rec-device');
+      const lineEl = document.getElementById('rec-line');
+      const resetEl = document.getElementById('rec-reset');
+      const summaryEl = document.getElementById('rec-summary');
+      const tbodyEl = document.getElementById('rec-tbody');
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function render() {
+        const cycle = cycleEl.value;
+        const maxBudget = Number(budgetEl.value);
+        const minQuota = Number(quotaEl.value);
+        const device = deviceEl.value;
+        const line = lineEl.value;
+
+        const matched = plans.filter((p) => {
+          if (cycle === 'monthly_real' && !p.planMonthlyEligible) return false;
+          if (cycle === 'onetime' && !p.hasOneTimeOffer) return false;
+          const relevantPrice = cycle === 'monthly_real' ? p.realMonthlyPrice : p.minUpfront;
+          if (relevantPrice === null || relevantPrice > maxBudget) return false;
+          const qVal = cycle === 'onetime' ? (p.onetimeQuotaGB ?? 0) : Math.max(p.monthlyQuotaGB ?? 0, p.onetimeQuotaGB ?? 0);
+          if (minQuota > 0 && qVal < minQuota) return false;
+          if (device !== 'all' && p.deviceLimitCategory !== device) return false;
+          if (line !== 'all' && p.lineCategory !== line) return false;
+          return true;
+        });
+
+        matched.sort((a, b) => {
+          const pa = cycle === 'monthly_real' ? (a.realMonthlyPrice ?? 999999) : (a.minUpfront ?? 999999);
+          const pb = cycle === 'monthly_real' ? (b.realMonthlyPrice ?? 999999) : (b.minUpfront ?? 999999);
+          return pa - pb;
+        });
+
+        summaryEl.textContent = `符合当前条件的审核人民币套餐共 ${matched.length} 条（下方展示前 ${Math.min(matched.length, 25)} 条，按实际首付升序，不含商业加权）。`;
+
+        if (matched.length === 0) {
+          tbodyEl.innerHTML = '<tr><td colspan="6">当前组合条件下暂无匹配的审核套餐，请放宽预算上限、流量或设备筛选条件。</td></tr>';
+          return;
+        }
+
+        tbodyEl.innerHTML = matched
+          .slice(0, 25)
+          .map((p) => {
+            const upfront = cycle === 'monthly_real' ? `¥${p.realMonthlyPrice} / 月` : `¥${p.minUpfront}（${esc(p.rawPriceCycle)}）`;
+            const mBadge = p.planMonthlyEligible
+              ? '<span class="badge badge-verified">支持真实月付</span>'
+              : '<span class="badge badge-warn">当前档未见月付</span>';
+            const linkHtml = p.profilePath
+              ? `<a href="${p.profilePath}">查看完整档案</a>`
+              : `<a href="/compare/?plans=${encodeURIComponent(p.planId)}">加入对比</a>`;
+            return `<tr>
+              <td><strong>${esc(p.brandName)}</strong> · ${esc(p.rawName)}<br><small style="color:var(--jp-text-muted);">${esc(p.planId)}</small></td>
+              <td><strong>${upfront}</strong></td>
+              <td>${mBadge}</td>
+              <td>${esc(p.rawQuota)}</td>
+              <td style="font-size:0.86rem;">${esc(p.deviceSummary)}</td>
+              <td>${esc(p.evidenceStatus)}<br>${linkHtml}</td>
+            </tr>`;
+          })
+          .join('');
+      }
+
+      [cycleEl, budgetEl, quotaEl, deviceEl, lineEl].forEach((el) => el.addEventListener('change', render));
+      resetEl.addEventListener('click', () => {
+        cycleEl.value = 'monthly_real';
+        budgetEl.value = '40';
+        quotaEl.value = '0';
+        deviceEl.value = 'all';
+        lineEl.value = 'all';
+        render();
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>

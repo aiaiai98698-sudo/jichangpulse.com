@@ -1,0 +1,135 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/knowledge/network/');
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '测速与技术' }, { name: '线路与协议' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">网络架构科普 · S</span>
+          <span class="badge">四层架构：物理线路 × 代理协议 × 客户端内核 × 服务形态</span>
+        </div>
+        <h1 class="page-h1">线路与协议科普：VPN 与机场区别、专线与中转、代理协议及客户端内核关系</h1>
+        <p class="page-lead">
+          很多网络选购误区源于把“物理线路”“代理协议”“客户端软件”和“服务形态”混为一谈。本页用四层架构理清它们各自的职责、兼容关系与适用边界。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-NET-01"
+        question="VPN、机场、IEPL/IPLC 专线、VLESS/Hysteria2 和 Mihomo/sing-box 分别处于哪一层？"
+        conclusion="它们分属四个独立层级：① 服务形态层（传统商业 VPN 客户端 vs 基于订阅分流的代理机场）；② 物理传输线路层（公网直连、国内 BGP 中转、IEPL/IPLC 跨境专线）；③ 代理传输协议层（Shadowsocks、VMess、VLESS、Trojan、Hysteria2 等）；④ 本地软件内核层（Mihomo、sing-box、Xray 等负责解析订阅与路由分流）。四层共同决定连通性与延迟，不能用单一层的名词替代整体体验。"
+        evidence="对照 28 款代理客户端官方内核资料（/knowledge/client-compatibility/）及专线核验规范（/compare/dedicated/）。"
+      />
+
+      <!-- Original Architecture SVG (Explicit width & height) -->
+      <figure class="card" style="margin:22px 0;" data-exclude-wordcount="true">
+        <figcaption style="font-weight:700;color:var(--jp-brand-dark);margin-bottom:10px;">
+          图 1：跨境代理网络四层架构与职责边界
+        </figcaption>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 760 154"
+          width="760"
+          height="154"
+          role="img"
+          aria-label="四层网络架构图：客户端与内核层 → 代理协议层 → 物理线路层 → 服务与账单形态层"
+          style="width:100%;height:auto;display:block;"
+        >
+          <rect x="0" y="0" width="760" height="154" fill="#F0F2FF" rx="12" />
+          <g>
+            <rect x="14" y="24" width="166" height="106" rx="10" fill="#FFFFFF" stroke="#173BEB" stroke-width="1.6" />
+            <text x="97" y="52" text-anchor="middle" fill="#10144D" font-size="13" font-weight="800">1. 客户端与内核</text>
+            <text x="97" y="76" text-anchor="middle" fill="#596477" font-size="11">Mihomo / sing-box / Xray</text>
+            <text x="97" y="96" text-anchor="middle" fill="#596477" font-size="11">分流规则 · DNS · TUN</text>
+          </g>
+          <path d="M180 77 H204" stroke="#173BEB" stroke-width="2" />
+          <polygon points="204,72 213,77 204,82" fill="#173BEB" />
+          <g>
+            <rect x="213" y="24" width="166" height="106" rx="10" fill="#FFFFFF" stroke="#173BEB" stroke-width="1.6" />
+            <text x="296" y="52" text-anchor="middle" fill="#10144D" font-size="13" font-weight="800">2. 代理传输协议</text>
+            <text x="296" y="76" text-anchor="middle" fill="#596477" font-size="11">SS / VMess / VLESS</text>
+            <text x="296" y="96" text-anchor="middle" fill="#596477" font-size="11">Trojan / Hysteria2 / TUIC</text>
+          </g>
+          <path d="M379 77 H403" stroke="#173BEB" stroke-width="2" />
+          <polygon points="403,72 412,77 403,82" fill="#173BEB" />
+          <g>
+            <rect x="412" y="24" width="166" height="106" rx="10" fill="#FFFFFF" stroke="#173BEB" stroke-width="1.6" />
+            <text x="495" y="52" text-anchor="middle" fill="#10144D" font-size="13" font-weight="800">3. 物理传输线路</text>
+            <text x="495" y="76" text-anchor="middle" fill="#596477" font-size="11">直连 / BGP 中转</text>
+            <text x="495" y="96" text-anchor="middle" fill="#596477" font-size="11">IEPL / IPLC 跨境电路</text>
+          </g>
+          <path d="M578 77 H602" stroke="#173BEB" stroke-width="2" />
+          <polygon points="602,72 611,77 602,82" fill="#173BEB" />
+          <g>
+            <rect x="611" y="24" width="136" height="106" rx="10" fill="#10144D" />
+            <text x="679" y="52" text-anchor="middle" fill="#D5FA23" font-size="13" font-weight="800">4. 服务与条款</text>
+            <text x="679" y="76" text-anchor="middle" fill="#FFFFFF" font-size="11">机场订阅 / 商业 VPN</text>
+            <text x="679" y="96" text-anchor="middle" fill="#FFFFFF" font-size="11">账期 · 倍率 · 并发限制</text>
+          </g>
+        </svg>
+      </figure>
+
+      <article class="article-body" data-main-content>
+        <h2>一、传统商业 VPN 与机场服务的实质区别</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th>传统商业 VPN</th>
+                <th>基于代理协议的机场服务</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>工作层级与分流</strong></td>
+                <td>通常为系统级虚拟网卡全局加密，分流能力相对有限</td>
+                <td>以规则分流（Rule）为核心，国内直连、海外走代理，避免拖慢本地业务</td>
+              </tr>
+              <tr>
+                <td><strong>客户端生态</strong></td>
+                <td>多使用厂商自研专用 App，开箱即用但扩展受限</td>
+                <td>支持 Clash Verge Rev、Mihomo、sing-box、Shadowrocket 等开放生态客户端</td>
+              </tr>
+              <tr>
+                <td><strong>计费模式</strong></td>
+                <td>多按订阅时长（常标称不限流量但限制并发设备数）</td>
+                <td>多按月度重置流量或一次性总量计费，叠加节点倍率规则</td>
+              </tr>
+              <tr>
+                <td><strong>网络适应性</strong></td>
+                <td>在复杂跨境环境下协议易受限，晚高峰表现因地区差异大</td>
+                <td>依托中转/专线入口与多协议组合，但实际稳定性仍取决于带宽余量与运维</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、主流代理协议与客户端内核兼容性边界</h2>
+        <ul>
+          <li><strong>Shadowsocks / VMess / Trojan</strong>：兼容性最广，几乎所有 Clash/Mihomo、Xray、sing-box 与 iOS 代理客户端均可原生支持；但仍需注意本机系统时间误差与 TLS 证书校验。</li>
+          <li><strong>VLESS（含 Reality）</strong>：需较新的 Xray、Mihomo 或 sing-box 内核支持，已停止维护的旧版 Clash for Windows 往往无法解析。</li>
+          <li><strong>Hysteria2 / TUIC（基于 UDP/QUIC）</strong>：在高丢包环境下具备更积极的拥塞控制策略，但部分运营商或企业/校园防火墙会对大流量 UDP 限速（QoS），需实测当地宽带是否友好。</li>
+        </ul>
+
+        <h2>三、为什么好协议救不了拥塞线路？</h2>
+        <p>
+          协议负责加密封装与连接管理，无法凭空变出物理带宽。如果中转服务器入口带宽在晚高峰已经打满，或跨境链路段出现持续丢包，更换协议最多略微缓解握手失败，却不能替代物理带宽扩容。判断真实表现请结合<a href="/compare/dedicated/">专线机场核验方法</a>与<a href="/knowledge/latency-loss/">延迟、抖动与丢包解析</a>。
+        </p>
+      </article>
+
+      <DeepTopicSection slug="network" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,281 @@
+{
+  "sourceDocument": "通用机场品牌数据库 V4.1.1（项目方核实通过版）",
+  "authorizedDate": "2026-12-28",
+  "disclosure": "含推广链接，通过链接注册可能为本站带来佣金。",
+  "totalAuthorizedBrands": 34,
+  "orderingNote": "按数据库实体编号 JC-001 至 JC-034 顺序展示，非综合实力排名。",
+  "links": [
+    {
+      "brandId": "JC-001",
+      "name": "光速云",
+      "promoUrl": "https://sahude.gsyvipaff.com/#/?code=keqgvT5Y",
+      "isCandidate": false,
+      "promoCode": "AMM",
+      "promoCodeRaw": "优惠码或邀请码：AMM"
+    },
+    {
+      "brandId": "JC-002",
+      "name": "暮光加速",
+      "promoUrl": "https://varnexa.twilightaff.com/#/?code=D1LHglg3",
+      "isCandidate": false,
+      "promoCode": "muguang5555",
+      "promoCodeRaw": "优惠码或邀请码：muguang5555"
+    },
+    {
+      "brandId": "JC-003",
+      "name": "飞猫云",
+      "promoUrl": "https://guangs.flycataff.com/#/?code=6uq0Xe9y",
+      "isCandidate": false,
+      "promoCode": "flycat888",
+      "promoCodeRaw": "优惠码或邀请码：flycat888"
+    },
+    {
+      "brandId": "JC-004",
+      "name": "微风网络",
+      "promoUrl": "https://edp01.breezenetaff.com/#/?code=t3huofyI",
+      "isCandidate": false,
+      "promoCode": "flat888",
+      "promoCodeRaw": "优惠码或邀请码：flat888"
+    },
+    {
+      "brandId": "JC-005",
+      "name": "大佬云",
+      "promoUrl": "https://qwerty.dalaoyunaff.com/#/?code=jCPLmoWN",
+      "isCandidate": false,
+      "promoCode": "dly88",
+      "promoCodeRaw": "优惠码或邀请码：dly88"
+    },
+    {
+      "brandId": "JC-006",
+      "name": "星岛梦",
+      "promoUrl": "https://guangs.xingdaomeng.com/#/?code=1TynBYnR",
+      "isCandidate": false,
+      "promoCode": "nmw888",
+      "promoCodeRaw": "优惠码或邀请码：nmw888"
+    },
+    {
+      "brandId": "JC-007",
+      "name": "极连云",
+      "promoUrl": "https://guangs.jlyvipaff.com/#/?code=VM1rKGUu",
+      "isCandidate": false,
+      "promoCode": "ji8888",
+      "promoCodeRaw": "优惠码或邀请码：ji8888"
+    },
+    {
+      "brandId": "JC-008",
+      "name": "速界",
+      "promoUrl": "https://guangs.speedworldaff.cc/#/register?code=xgXzEfZB",
+      "isCandidate": false,
+      "promoCode": "sss1111",
+      "promoCodeRaw": "优惠码或邀请码：sss1111"
+    },
+    {
+      "brandId": "JC-009",
+      "name": "隐形人",
+      "promoUrl": "https://yinxingren1.invisibleaff.com/#/?code=kcyEeoJT",
+      "isCandidate": false,
+      "promoCode": "yxr888、moon80",
+      "promoCodeRaw": "优惠码或邀请码：yxr888、moon80"
+    },
+    {
+      "brandId": "JC-010",
+      "name": "U1s1",
+      "promoUrl": "https://guangs.vipaff.cc/#/?code=xhX5X22f",
+      "isCandidate": false,
+      "promoCode": "akaka",
+      "promoCodeRaw": "优惠码或邀请码：akaka"
+    },
+    {
+      "brandId": "JC-011",
+      "name": "唯兔云",
+      "promoUrl": "https://guangs.v2yunvipaff.com/#/?code=xIutqOBA",
+      "isCandidate": false,
+      "promoCode": "weitu666",
+      "promoCodeRaw": "优惠码或邀请码：weitu666"
+    },
+    {
+      "brandId": "JC-012",
+      "name": "光年梯",
+      "promoUrl": "https://guangs.gntaff.com/#/?code=X1FoxjGE",
+      "isCandidate": false,
+      "promoCode": "gnt6666",
+      "promoCodeRaw": "优惠码或邀请码：gnt6666"
+    },
+    {
+      "brandId": "JC-013",
+      "name": "快狸",
+      "promoUrl": "https://work.kuailicloud.cc/#/?code=AiqyM8oG",
+      "isCandidate": false,
+      "promoCode": "kl888（八折）、kuaili101（三年付六折）",
+      "promoCodeRaw": "优惠码或邀请码：kl888（八折）、kuaili101（三年付六折）"
+    },
+    {
+      "brandId": "JC-014",
+      "name": "二猫云",
+      "promoUrl": "https://guangs.2maoyunaff.cc/#/?code=7mjvgGbW",
+      "isCandidate": false,
+      "promoCode": "ermao5555",
+      "promoCodeRaw": "优惠码或邀请码：ermao5555"
+    },
+    {
+      "brandId": "JC-015",
+      "name": "Roxi",
+      "promoUrl": "https://www.roxi123.us/leon",
+      "isCandidate": false,
+      "promoCode": "leon（邀请码）",
+      "promoCodeRaw": "优惠码或邀请码：leon（邀请码）"
+    },
+    {
+      "brandId": "JC-016",
+      "name": "小明Cloud",
+      "promoUrl": "https://gs.xiaomingtg.com",
+      "isCandidate": false,
+      "promoCode": "xm688",
+      "promoCodeRaw": "优惠码或邀请码：xm688"
+    },
+    {
+      "brandId": "JC-017",
+      "name": "无忧链接",
+      "promoUrl": "https://wep01.worryfreeaff.com/#/?code=4ZoSbLdL",
+      "isCandidate": false,
+      "promoCode": "wuyou666",
+      "promoCodeRaw": "优惠码或邀请码：wuyou666"
+    },
+    {
+      "brandId": "JC-018",
+      "name": "Firefly",
+      "promoUrl": "https://vip02.fireflyaff.com/#/?code=2n7VURre",
+      "isCandidate": false,
+      "promoCode": "firefly（新用户八折，年付版除外）",
+      "promoCodeRaw": "优惠码或邀请码：firefly（新用户八折，年付版除外）"
+    },
+    {
+      "brandId": "JC-019",
+      "name": "宇宙云",
+      "promoUrl": "https://wzjc.yuzoucloud.cc/#/?code=yrThwMP1",
+      "isCandidate": false,
+      "promoCode": "YUZHOU553（新用户八折）",
+      "promoCodeRaw": "优惠码或邀请码：YUZHOU553（新用户八折）"
+    },
+    {
+      "brandId": "JC-020",
+      "name": "灵猫网络",
+      "promoUrl": "https://vip01.civetnet.com/#/?code=Xn87CtPJ",
+      "isCandidate": false,
+      "promoCode": "lmao888、lingmao（后者八折，年付小包除外）",
+      "promoCodeRaw": "优惠码或邀请码：lmao888、lingmao（后者八折，年付小包除外）"
+    },
+    {
+      "brandId": "JC-021",
+      "name": "一翻云",
+      "promoUrl": "https://guangs.1flyunaff.cc/#/register?code=Yr7FhB7r",
+      "isCandidate": false,
+      "promoCode": "1FLYYUN（九折）",
+      "promoCodeRaw": "优惠码或邀请码：1FLYYUN（九折）"
+    },
+    {
+      "brandId": "JC-022",
+      "name": "SOGO云",
+      "promoUrl": "https://guangs.sogoyunaff.cc/#/?code=327Vs0w7",
+      "isCandidate": false,
+      "promoCode": "SOGO10000、sss777（前者九折）",
+      "promoCodeRaw": "优惠码或邀请码：SOGO10000、sss777（前者九折）"
+    },
+    {
+      "brandId": "JC-023",
+      "name": "可信云",
+      "promoUrl": "https://guangs.kosingaff.com/#/register?code=UYDtNlCY",
+      "isCandidate": false,
+      "promoCode": "kkk333",
+      "promoCodeRaw": "优惠码或邀请码：kkk333"
+    },
+    {
+      "brandId": "JC-024",
+      "name": "闪跃",
+      "promoUrl": "https://vip02.flashleapaff.com/#/?code=3lgzm9mm",
+      "isCandidate": false,
+      "promoCode": "shanyue（闪动、飞跃、瞬移、跃迁八折）",
+      "promoCodeRaw": "优惠码或邀请码：shanyue（闪动、飞跃、瞬移、跃迁八折）"
+    },
+    {
+      "brandId": "JC-025",
+      "name": "全球云",
+      "promoUrl": "https://guangs.gcvipaff.com/#/?code=Ov2nvU9C",
+      "isCandidate": false,
+      "promoCode": "qq88、qqy7777（前者八折）",
+      "promoCodeRaw": "优惠码或邀请码：qq88、qqy7777（前者八折）"
+    },
+    {
+      "brandId": "JC-026",
+      "name": "闪电鼠",
+      "promoUrl": "https://qwerty.shandianshuaff.com/#/?code=rUE75iYh",
+      "isCandidate": false,
+      "promoCode": "sd88",
+      "promoCodeRaw": "优惠码或邀请码：sd88"
+    },
+    {
+      "brandId": "JC-027",
+      "name": "云界线",
+      "promoUrl": "https://qwerty.yunjiexianaff.com/?code=aycnwNUi",
+      "isCandidate": true,
+      "promoCode": "yjx888（常规套餐首单八折）",
+      "promoCodeRaw": "优惠码或邀请码：yjx888（常规套餐首单八折）"
+    },
+    {
+      "brandId": "JC-028",
+      "name": "榴莲云",
+      "promoUrl": "https://qwerty.liulianyunaff.com#/?code=hS5pvbfE",
+      "isCandidate": false,
+      "promoCode": "ll88",
+      "promoCodeRaw": "优惠码或邀请码：ll88"
+    },
+    {
+      "brandId": "JC-029",
+      "name": "神行加速",
+      "promoUrl": "https://qwerty.shenxingaff.com/#/?code=gawDQqVE",
+      "isCandidate": false,
+      "promoCode": "xs0077",
+      "promoCodeRaw": "优惠码或邀请码：xs0077"
+    },
+    {
+      "brandId": "JC-030",
+      "name": "环球梯",
+      "promoUrl": "https://qwerty.huanqiutiaff.com/?code=9I4KRNPH",
+      "isCandidate": false,
+      "promoCode": "HQ66（限量八折）",
+      "promoCodeRaw": "优惠码或邀请码：HQ66（限量八折）"
+    },
+    {
+      "brandId": "JC-031",
+      "name": "梯子云",
+      "promoUrl": "https://tiziyun3.ladderaff.com/#/?code=7EmnpHs0",
+      "isCandidate": false,
+      "promoCode": "tiziyun",
+      "promoCodeRaw": "优惠码或邀请码：tiziyun"
+    },
+    {
+      "brandId": "JC-032",
+      "name": "灵动云",
+      "promoUrl": "https://varnexa.lingdongaff.com/#/?code=wZvEhEoI",
+      "isCandidate": false,
+      "promoCode": null,
+      "promoCodeRaw": null
+    },
+    {
+      "brandId": "JC-033",
+      "name": "浪网（WaveNet）",
+      "promoUrl": "https://varnexa.wavenetaff.com/#/?code=xwAM4tTd",
+      "isCandidate": false,
+      "promoCode": null,
+      "promoCodeRaw": null
+    },
+    {
+      "brandId": "JC-034",
+      "name": "边缘节点",
+      "promoUrl": "https://work.edgenovaaff.cc/#/register?code=cl3iB5YG",
+      "isCandidate": true,
+      "promoCode": "TH888（八折，待确认）",
+      "promoCodeRaw": "优惠码或邀请码：TH888（八折，待确认）"
+    }
+  ]
+}

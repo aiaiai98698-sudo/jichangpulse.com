@@ -1,0 +1,109 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/knowledge/latency-loss/');
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '测试与知识' }, { name: '延迟与丢包' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">网络指标解析 · A</span>
+          <span class="badge">按真实任务敏感度评估，不虚构一刀切阈值</span>
+        </div>
+        <h1 class="page-h1">延迟、抖动与丢包如何影响实际体验？按任务类型理解网络质量指标</h1>
+        <p class="page-lead">
+          为什么 180ms 零丢包的美国线路有时比 55ms 但偶发丢包的近端线路用起来更稳？本文拆解延迟（RTT）、抖动（Jitter）与丢包率（Packet Loss）的物理机制与任务差异。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-LAT-01"
+        question="延迟、抖动和丢包三个指标里，哪一项最容易让日常体验瞬间崩坏？"
+        conclusion="在大多数日常任务中，持续丢包与剧烈抖动对体验的破坏力远大于偏高但平稳的延迟。丢包会迫使 TCP 拥塞控制迅速缩小发送窗口并触发超时重传，让网页加载卡在半截、SSH 终端敲字停顿、语音通话断字；而平稳但略高的延迟通常只增加首包响应时间，并不会直接摧毁连接连续性。"
+        evidence="依据传输层拥塞控制基本原理与分任务网络敏感度分析；本站不虚构适用于所有场景的单一绝对数字阈值。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、三个核心指标的物理含义</h2>
+        <ul>
+          <li><strong>延迟（RTT，往返时延）</strong>：一个数据包从你的设备发出、经中转与落地到达目标服务器再返回所需的总毫秒数。它受物理光纤光速距离下限与路由跳数制约，跨洲线路天然比近邻地区更高。</li>
+          <li><strong>抖动（Jitter）</strong>：连续多个数据包延迟之间的波动幅度。例如延迟始终稳定在 90ms–95ms 的链路抖动极小；而在 40ms 与 420ms 之间剧烈跳动的链路，即便平均延迟看起来不高，实际语音、视频会议和交互终端体验也会非常糟糕。</li>
+          <li><strong>丢包率（Packet Loss）</strong>：发出的网络数据包在中途队列溢出、路由拥塞或链路故障中未能抵达目标的比例。TCP 协议把丢包视为网络拥塞信号，往往会立刻把传输速率腰斩并等待重传超时（RTO），造成显著停顿。</li>
+        </ul>
+
+        <h2>二、不同使用任务的敏感度矩阵</h2>
+        <p>
+          本站<strong>拒绝虚构“延迟低于 X 毫秒就算优秀、高于 Y 毫秒就算垃圾”的通用绝对阈值</strong>，因为不同任务对同一条线路的容忍度截然不同：
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>典型使用任务</th>
+                <th>对低延迟依赖</th>
+                <th>对低抖动/零丢包依赖</th>
+                <th>对持续吞吐依赖</th>
+                <th>核心体验特征</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>网页阅读与图文资料检索</strong></td>
+                <td>中（影响首屏打开速度）</td>
+                <td>中高（丢包会导致页面资源卡死转圈）</td>
+                <td>低至中</td>
+                <td>最怕 TLS 握手丢包与 DNS 解析慢</td>
+              </tr>
+              <tr>
+                <td><strong>AI 文本对话与流式输出</strong></td>
+                <td>中（决定首字吐出时间）</td>
+                <td>高（长连接断流会直接报错中断生成）</td>
+                <td>低</td>
+                <td>需要稳定长连接与干净落地出口，不追求极高带宽</td>
+              </tr>
+              <tr>
+                <td><strong>高清/4K 点播流媒体</strong></td>
+                <td>低（播放器有数秒缓冲池）</td>
+                <td>中（缓冲足够可吸收轻度抖动）</td>
+                <td>高（须满足持续稳定码率）</td>
+                <td>看重晚高峰中位数吞吐与缓冲持续性</td>
+              </tr>
+              <tr>
+                <td><strong>SSH 终端 / 代码仓库 / 远程桌面</strong></td>
+                <td>中高（交互回显手感）</td>
+                <td>极高（轻微丢包就会敲字卡顿或断线）</td>
+                <td>中（拉取大镜像时高）</td>
+                <td>宁可选平稳 120ms 零丢包，也不要飘忽 40ms 高丢包</td>
+              </tr>
+              <tr>
+                <td><strong>实时音视频会议与低延迟联机</strong></td>
+                <td>高</td>
+                <td>极高（抖动缓冲区溢出直接卡音/掉帧）</td>
+                <td>中</td>
+                <td>同时对延迟、抖动、丢包与 UDP 转发质量敏感</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、遇到高抖动或疑似丢包时如何验证？</h2>
+        <ol>
+          <li>先按 <a href="/troubleshoot/peak-hours/">晚高峰卡顿对照法</a> 确认你的本地家庭宽带与 Wi-Fi 直连本身没有丢包；无线弱信号造成的本地丢包常常被冤枉到机场头上。</li>
+          <li>对比同一家服务的 2–3 个不同地区节点，观察是单一地区拥塞还是全线路由波动。</li>
+          <li>参考 <a href="/knowledge/speed-test/">测速怎么看</a> 的中位数与失败率口径做连续多日记录，而不是凭单次 Ping 值下结论。</li>
+        </ol>
+      </article>
+
+      <DeepTopicSection slug="latency-loss" />
+    </div>
+  </div>
+</BaseLayout>

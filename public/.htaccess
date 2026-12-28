@@ -1,0 +1,57 @@
+# Apache 2.4 Static Deployment Configuration for jichangpulse.com
+# Requires: mod_dir, mod_mime, mod_headers, mod_rewrite, mod_deflate (or mod_brotli), mod_expires
+# Ensure AllowOverride FileInfo Indexes Options=MultiViews (or equivalent) is enabled on DocumentRoot.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# MIME types for Pagefind chunks, WebAssembly, and modern fonts
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType application/octet-stream .pf_fragment .pf_index .pf_meta .pagefind
+  AddType image/svg+xml .svg .svgz
+  AddType font/woff2 .woff2
+  AddType application/json .json
+  AddType application/xml .xml
+  AddCharset utf-8 .html .css .js .json .xml .txt .svg
+</IfModule>
+
+# Single-hop canonical HTTPS & non-www redirect (enable in production vhost when SSL is active)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Redirect www.jichangpulse.com or HTTP to canonical https://jichangpulse.com/ in a single hop:
+  # RewriteCond %{HTTPS} !=on [OR]
+  # RewriteCond %{HTTP_HOST} ^www\.jichangpulse\.com$ [NC]
+  # RewriteRule ^ https://jichangpulse.com%{REQUEST_URI} [R=301,L]
+
+  # Enforce trailing slash on existing directories
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+</IfModule>
+
+# Security and cache headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  <FilesMatch "^robots\.txt$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "^sitemap\.xml$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|woff2|svg|png|webp|jpg|jpeg)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(wasm|pf_fragment|pf_index|pf_meta|pagefind)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript application/json image/svg+xml application/wasm
+</IfModule>

@@ -1,0 +1,144 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import {
+  ALL_CLIENT_ENTITIES,
+  getClientPageManifestEntries,
+  type ClientEntityRecord,
+} from '@/lib/clients-pages';
+import { CLIENT_UNIQUE_PROFILES } from '@/data/client-notes';
+
+export function getStaticPaths() {
+  const entries = getClientPageManifestEntries();
+  return ALL_CLIENT_ENTITIES.map((client, idx) => ({
+    params: { id: client.clientId },
+    props: {
+      client,
+      page: entries[idx],
+      siblings: ALL_CLIENT_ENTITIES.filter(
+        (other) =>
+          other.clientId !== client.clientId &&
+          other.platforms.some((p) => client.platforms.includes(p))
+      ).slice(0, 6),
+    },
+  }));
+}
+
+interface Props {
+  client: ClientEntityRecord;
+  page: ReturnType<typeof getClientPageManifestEntries>[number];
+  siblings: ClientEntityRecord[];
+}
+
+const { client, page, siblings } = Astro.props;
+const profile = CLIENT_UNIQUE_PROFILES[client.clientId];
+if (!profile) {
+  throw new Error(`Missing unique technical profile in src/data/client-notes.ts for ${client.clientId}`);
+}
+
+const faqs = [
+  {
+    question: `${client.name} 适合什么平台和内核？`,
+    answer: `${profile.positioning} 官方记录平台为 ${client.platforms.join('、')}，内核归属 ${client.kernels.join('、')}（基线 ${client.evidenceDate}，暂未实测）。`,
+  },
+  {
+    question: `${client.name} 应该使用什么订阅格式？`,
+    answer: `${profile.subscriptionTip} 对应格式标注：${client.subscriptionFormats}。`,
+  },
+  {
+    question: `${client.name} 下载渠道与关键注意事项是什么？`,
+    answer: `${profile.platformCaveats} 唯一登记渠道为 ${client.officialChannel}（见本页参数表外链，勿使用陌生搬运包）。`,
+  },
+  {
+    question: `${client.name} 遇到异常怎么快速排查？`,
+    answer: `${profile.troubleshootTip}`,
+  },
+];
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场客户端', href: '/knowledge/client-compatibility/' },
+    { name: client.name },
+  ]}
+  faqs={faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">客户端档案 · {client.clientId}</span>
+          <span class="badge">基线：{client.evidenceDate}</span>
+          <span class="badge badge-warn">验证状态：{client.siteVerificationStatus.replace(/（NOT_RUN）/g, "")}</span>
+        </div>
+        <h1 class="page-h1">{client.name} 官方入口、特点与订阅兼容指南</h1>
+        <p class="page-lead">{profile.positioning}</p>
+      </header>
+
+      <AnswerCard
+        answerId={page.answerIds[0]}
+        question={`${client.name} 最核心的使用定位与前置限制是什么？`}
+        conclusion={`${profile.keyStrengths} ${profile.platformCaveats}`}
+        evidence={`官方记录：${client.officialDeclaration}（核验基线 ${client.evidenceDate}；本站暂未实测）。`}
+      />
+
+      <section class="card" aria-label="客户端核心规格总览" style="margin:20px 0 26px;">
+        <h2 style="margin:0 0 12px;font-size:1.18rem;color:var(--jp-brand-dark);">{client.name} 核验参数与官方入口</h2>
+        <div class="table-wrap" style="margin:0;">
+          <table>
+            <tbody>
+              <tr><th>正式名称与别名</th><td><strong>{client.name}</strong>{client.aliases.length > 0 ? `（别名：${client.aliases.join('、')}）` : '（暂无额外别名）'}</td></tr>
+              <tr><th>实体编号</th><td><code>{client.clientId}</code></td></tr>
+              <tr><th>适用平台</th><td>{client.platforms.join('、')}（原文：{client.platformRaw}）</td></tr>
+              <tr><th>代理内核分类</th><td>{client.kernels.join('、')}</td></tr>
+              <tr><th>适配订阅格式</th><td>{client.subscriptionFormats}</td></tr>
+              <tr><th>核验官方渠道</th><td><a href={client.officialUrl} target="_blank" rel="noopener noreferrer">{client.officialChannel} ↗</a></td></tr>
+              <tr><th>本站实机验证</th><td><span class="badge badge-warn">{client.siteVerificationStatus.replace(/（NOT_RUN）/g, "")}</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <article class="article-body" data-main-content>
+        <h2>{client.name} 定位与生态特点</h2>
+        <p>{profile.keyStrengths}</p>
+        <p>资料核验原文：{client.officialDeclaration}</p>
+
+        <h2>平台限制与下载避坑</h2>
+        <p>{profile.platformCaveats}</p>
+        <p>
+          请仅通过上方参数表中的 <a href={client.officialUrl} target="_blank" rel="noopener noreferrer">{client.officialChannel}</a> 获取发行版；本站未在各系统实机安装验证全部版本，当前状态统一标为暂未实测。
+        </p>
+
+        <h2>{client.name} 订阅导入要点</h2>
+        <p>{profile.subscriptionTip}</p>
+
+        <h2>{client.name} 典型报错与回退建议</h2>
+        <p>{profile.troubleshootTip}</p>
+        <p>
+          需要进一步交叉诊断时，可对照<a href="/troubleshoot/subscription/">订阅更新失败排查</a>、<a href="/troubleshoot/all-timeout/">节点全部超时排查</a>或使用<a href="/tools/diagnosis/">交互式故障自查工具</a>。
+        </p>
+
+        <h2>同平台可比客户端</h2>
+        <ul>
+          {siblings.map((sib) => (
+            <li>
+              <a href={`/clients/${sib.clientId}/`}><strong>{sib.name}</strong></a>（{sib.platforms.join(' / ')}｜{sib.kernels.join(' / ')}）
+            </li>
+          ))}
+        </ul>
+
+        <h2>常见问题解答（FAQ）</h2>
+        {faqs.map((f) => (
+          <div>
+            <h3 data-faq-question="true">{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</BaseLayout>

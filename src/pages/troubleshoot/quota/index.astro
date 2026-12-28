@@ -1,0 +1,90 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/troubleshoot/quota/');
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '故障与恢复' }, { name: '流量用完了' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">账期与额度核对 · A</span>
+          <span class="badge badge-warn">无明确条款前不得假设提前续费立即重置流量</span>
+        </div>
+        <h1 class="page-h1">机场流量用完了怎么办？核对重置日、倍率扣减、流量加购与提前续费规则</h1>
+        <p class="page-lead">
+          当后台提示流量耗尽或突然断流时，先别急着直接再续一年——不同面板的刷新日算法、倍率扣减规则、加购重置包与提前续费逻辑差异极大，买错一次可能白白浪费整期费用。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-TS-QUOTA-01"
+        question="流量提前用完时，提前续费原套餐会自动立刻重置当月流量吗？"
+        conclusion="绝对不能默认会立刻重置！部分面板系统在提前续费时仅延长套餐到期时间，而不会重置当前计费周期已用完的流量（需要另购“流量重置包”或等待下一个 30 天刷新日）。在商家页面未写明书面规则前，务必先向客服工单核实。"
+        evidence="依据项目方核实数据库 V4.1.1 中多品牌重置规则差异及 JC-001 刷新条款（购买日起每 30 天刷新）。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、先核对用户后台的四项关键字段</h2>
+        <ol>
+          <li><strong>套餐类型</strong>：是“周期刷新套餐”（例如 <code>JC-001-P02</code> 的 69 GB/月），还是“一次性总量包”（例如 <code>JC-001-P01</code> 的共 247 GB 总量，用完即止且不自动刷新）？</li>
+          <li><strong>真实重置日</strong>：明确区分“购买日起每 30 天刷新”与“自然月 1 日刷新”。例如你在 1 月 15 日购买了每 30 天刷新的套餐，下次刷新日大约在 2 月 14 日而非 2 月 1 日。</li>
+          <li><strong>分时段流量明细与节点倍率</strong>：检查是否连续使用了 2x、3x 或更高倍率节点——实际传输 10 GB 在 2x 节点上会扣减 20 GB 计费流量。</li>
+          <li><strong>是否存在未授权消耗</strong>：如果确认自己全用 1x 节点、未开全局代理、无大文件同步却突然暴增几十 GB，立即在后台重置订阅链接并修改登录密码，排查订阅泄露风险。</li>
+        </ol>
+
+        <h2>二、为什么流量总是比预期消耗得更快？四个高频排查点</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>常见耗流元凶</th>
+                <th>识别特征</th>
+                <th>应对与修正方法</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>高倍率节点计费</strong></td>
+                <td>节点名旁带 <code>2x</code>、<code>3x</code>、<code>5x</code> 或专线倍率说明</td>
+                <td>日常大文件下载/视频尽量切换 1x 节点；使用 <a href="/tools/renewal/#onetime-calc">倍率计算器</a> 核对真实扣减</td>
+              </tr>
+              <tr>
+                <td><strong>客户端误开全局代理</strong></td>
+                <td>国内视频、网盘同步、系统更新全部计入代理流量</td>
+                <td>切回“规则模式（Rule）”，核查直连分流规则是否生效</td>
+              </tr>
+              <tr>
+                <td><strong>云盘 / 照片备份 / 游戏更新</strong></td>
+                <td>iCloud、OneDrive、Google Drive、Steam 后台静默跑满带宽</td>
+                <td>查看客户端实时连接列表与流量统计，把同步进程或域名加入直连</td>
+              </tr>
+              <tr>
+                <td><strong>误把一次性总量当月流量</strong></td>
+                <td>以为下个月会自动补回，结果余额持续递减归零</td>
+                <td>核对 <a href="/compare/traffic-packs/">一次性总量与周期刷新分表</a>，规划补购或切换周期档</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>三、面对流量耗尽的三种处置选择（核实后再下单）</h2>
+        <ul>
+          <li><strong>选择 1：距离刷新日只剩 1–3 天</strong>。优先控制非必要大流量或启用已准备好的小额 <a href="/compare/backup/">备用不限时流量包</a> 过渡，性价比通常高于单独买重置包。</li>
+          <li><strong>选择 2：购买单独的流量重置包 / 加购包</strong>。先核对重置包单价与有效期限——部分面板的重置包仅清零当期已用流量，不会延长总到期日，且剩余天数越少，单位时间成本越高。</li>
+          <li><strong>选择 3：升级更高流量档位或折算变更</strong>。如果连续 2–3 个月都在刷新日前耗尽，说明当前档位长期偏小。下单升级前务必确认旧套餐剩余天数如何折抵，并先用 <a href="/tools/renewal/">续费试算器</a> 算清升级后的月均实付变化。</li>
+        </ul>
+      </article>
+
+      <DeepTopicSection slug="quota" />
+    </div>
+  </div>
+</BaseLayout>

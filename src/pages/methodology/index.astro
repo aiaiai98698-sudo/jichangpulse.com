@@ -1,0 +1,109 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DeepTopicSection from '@/components/DeepTopicSection.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import { getPageByPath } from '@/lib/site';
+
+const page = getPageByPath('/methodology/');
+---
+<BaseLayout
+  page={page}
+  schemaType="Article"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '研究方法与统计口径' }]}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <span class="badge badge-verified">方法学公开 · 版本 1.0.0</span>
+        <h1 class="page-h1">研究方法与统计口径说明</h1>
+        <p class="page-lead">
+          公开机场脉搏的数据来源分级、报价周期拆分口径、网络测速成功率公式、双值冲突冻结规则、纠错机制与商业独立性验证方法。
+        </p>
+      </header>
+
+      <AnswerCard
+        answerId="ANS-METH-01"
+        question="机场脉搏如何区分“商家宣传”“项目方核实资料”与“本站独立实测”？"
+        conclusion="全站所有事实字段均绑定来源标签与证据日期：项目方核实资料仅证明导入来源与标价原文准确，绝不自动升级为“本站亲测”；尚未在自有授权测试环境中执行的网络测速与长期可用率，一律明确标注“暂未实测”或“暂缺授权实测环境”。"
+        evidence="依据本站数据审计规范与可复验构建检查脚本（scripts/data-validate.ts、scripts/promotion-independence.ts）。"
+      />
+
+      <article class="article-body" data-main-content>
+        <h2>一、事实证据六级来源分类</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>证据来源级别</th>
+                <th>含义与适用范围</th>
+                <th>禁止混淆事项</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. 本站独立实测</strong></td>
+                <td>在自有或明确授权环境中记录时间、地区、运营商、客户端、样本量与失败率后的测量结果</td>
+                <td>当前无授权实测环境时严禁虚构，必须标注暂未实测</td>
+              </tr>
+              <tr>
+                <td><strong>2. 计算推导</strong></td>
+                <td>由公开公式与本地复算脚本从结构化数据源生成的统计值（如月均折算、55.38% 占比、回本月份）</td>
+                <td>折算月均不得冒充独立月付价；比例成本不得冒充退款额</td>
+              </tr>
+              <tr>
+                <td><strong>3. 项目方确认</strong></td>
+                <td>经项目方核实通过并授权导入的品牌/套餐/推广资料（如数据库 V4.1.1）</td>
+                <td>不等于本站实测速度或当前实时在售担保</td>
+              </tr>
+              <tr>
+                <td><strong>4. 官方声明</strong></td>
+                <td>客户端 GitHub 仓库、App Store、官方发布说明或服务商公开条款</td>
+                <td>官方宣称支持协议不自动等同特定机场零报错兼容</td>
+              </tr>
+              <tr>
+                <td><strong>5. 第三方观察</strong></td>
+                <td>公开行业研究、技术文档或第三方评测线索，仅作对照参考</td>
+                <td>严禁将第三方评测转写为本站亲测，严禁复制原文图表</td>
+              </tr>
+              <tr>
+                <td><strong>6. 未核实报告 / 编辑判断</strong></td>
+                <td>单次用户反馈或方法学排查建议，须注明前提条件与待核实项</td>
+                <td>单次超时或单次官网打不开严禁定性为跑路</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>二、网络性能与成功率统计口径</h2>
+        <p>
+          对于任何具备授权测试环境的网络可用率与测速研究，机场脉搏强制执行以下统计约束（已写入单元测试 <code>src/lib/metrics.ts</code>）：
+        </p>
+        <ul>
+          <li><strong>成功率分母规则</strong>：成功率 = 成功次数 ÷（成功次数 + 失败次数）。超时、连接重置、握手报错等失败样本必须计入分母；因脚本中断、未安排或网络权限缺失导致的“未执行”样本不得计入分母；有效分母为 0 时必须返回“未知”。</li>
+          <li><strong>稳健统计量</strong>：延迟、吞吐、抖动与丢包按独立有效样本分别计算中位数与高分位数（P90/P95），并公开样本量 <code>n</code> 与线性插值算法，绝不以单次最高峰值冒充常态体验。</li>
+          <li><strong>不可跨条件混排</strong>：不同地区、不同运营商（电信/联通/移动/海外宽带）、不同时间段（白天 vs 晚高峰）与不同客户端内核的数据不得合并成单一“全网总榜”。</li>
+          <li><strong>禁止伪造历史</strong>：缺乏连续多日自有实测记录前，绝不生成 7 天、30 天、90 天或 365 天监控折线图。</li>
+        </ul>
+
+        <h2>三、价格资格、周期与冲突冻结规则</h2>
+        <ul>
+          <li><strong>按天与自然月分离</strong>：30 天、31 天、90 天、92 天等周期独立记录，不自动视作自然月付。</li>
+          <li><strong>一次性总量与月度刷新分离</strong>：一次性总量包（如 147 元/次，共 247 GB）单独建表与核算，严禁写成 GB/月；已计费流量严禁重复乘倍率。</li>
+          <li><strong>双值冲突冻结</strong>：凡卡片价/额度与详情价/额度存在冲突（如 <code>JC-030-P11</code> 的 650GB 与 1000GB），原样保留双值并暂停单位流量比价，直到核实出唯一有效值。</li>
+          <li><strong>过期优惠剔除</strong>：已过有效期或未核实适用资格的优惠不进入有效零售报价区。</li>
+        </ul>
+
+        <h2>四、商业独立性与纠错流程</h2>
+        <p>
+          主推合作身份仅决定指定商业展示区（带明确推广披露与 <code>nofollow sponsored noopener</code> 属性），绝不参与研究样本筛选、价格比较排序或故障自查决策树。工程端通过 <code>npm run promotion:independence</code> 在“开启推广”与“关闭全部推广”两种模式下重复运行复算与工具测试，强制断言输出结果逐字节一致。
+        </p>
+        <p>
+          若你发现任何套餐标价已变更、客户端官方仓库迁移或统计口径存在疏漏，请通过 <a href="/contact/">联系与纠错</a> 页面提交可复核线索，我们核实后将更新对应事实记录并保留真实变更日期，绝不通过自动刷新构建时间戳制造虚假更新。
+        </p>
+      </article>
+
+      <DeepTopicSection slug="methodology" />
+    </div>
+  </div>
+</BaseLayout>

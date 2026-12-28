@@ -1,0 +1,106 @@
+---
+import type { MarkdownInstance } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnswerCard from '@/components/AnswerCard.astro';
+import {
+  getArticlePageManifestEntries,
+  LONG_TAIL_ARTICLES,
+  type ArticleEntry,
+} from '@/lib/articles-registry';
+
+export function getStaticPaths() {
+  const entries = getArticlePageManifestEntries();
+  return LONG_TAIL_ARTICLES.map((article, idx) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      page: entries[idx],
+      siblings: LONG_TAIL_ARTICLES.filter(
+        (other) => other.slug !== article.slug && other.category === article.category
+      ).slice(0, 4),
+    },
+  }));
+}
+
+interface Props {
+  article: ArticleEntry;
+  page: ReturnType<typeof getArticlePageManifestEntries>[number];
+  siblings: ArticleEntry[];
+}
+
+const { article, page, siblings } = Astro.props;
+
+const modules = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
+  '../../content/articles-deep/*.md',
+  { eager: true }
+);
+const mod = modules[`../../content/articles-deep/${article.slug}.md`];
+if (!mod) {
+  throw new Error(`Missing deep article markdown: src/content/articles-deep/${article.slug}.md`);
+}
+const Content = mod.Content;
+const headings = mod.getHeadings().filter((h) => h.depth === 2);
+---
+<BaseLayout
+  page={page}
+  schemaType="TechArticle"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '长尾实战指南', href: '/articles/' },
+    { name: article.shortTitle },
+  ]}
+  faqs={article.faqs}
+  isSearchable={true}
+>
+  <div class="container">
+    <div class="prose-container">
+      <header class="page-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge badge-verified">{article.category}</span>
+          <span class="badge">核心关键词：{article.primaryKeyword}</span>
+          <span class="badge">复核日期：{page.dateModified}</span>
+        </div>
+        <h1 class="page-h1">{article.title}</h1>
+        <p class="page-lead">{article.description}</p>
+      </header>
+
+      <AnswerCard
+        answerId={page.answerIds[0]}
+        question={article.faqs[0].question}
+        conclusion={article.faqs[0].answer}
+        evidence={`所属父级专题：${article.parentLabel}（${article.parentPath}）。本文依据项目方核实数据库 V4.1.1（2026-12-27）、28 款官方客户端矩阵与本站研究口径撰写，不含任何虚构测速排名。`}
+      />
+
+      {headings.length > 0 && (
+        <nav class="toc-box" aria-label="本文章节目录" data-exclude-wordcount="true" data-pagefind-ignore="all">
+          <strong style="color:var(--jp-brand-dark);font-size:0.96rem;">本文核心章节目录（目录不计入正文有效字数）</strong>
+          <ol>
+            {headings.map((h) => (
+              <li><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <article class="article-body" data-main-content>
+        <Content />
+
+        <h2>同分类延伸阅读与父级入口</h2>
+        <ul>
+          <li>返回上级专题：<a href={article.parentPath}><strong>{article.parentLabel}</strong></a></li>
+          {siblings.map((s) => (
+            <li><a href={`/articles/${s.slug}/`}><strong>{s.title}</strong></a></li>
+          ))}
+        </ul>
+
+        <h2>常见问题解答（FAQ）</h2>
+        {article.faqs.map((f) => (
+          <div>
+            <h3 data-faq-question="true">{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </article>
+    </div>
+  </div>
+</BaseLayout>
